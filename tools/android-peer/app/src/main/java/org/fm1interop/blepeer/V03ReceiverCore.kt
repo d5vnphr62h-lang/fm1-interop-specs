@@ -52,12 +52,14 @@ internal class V03ReceiverCore(
         val count = body[4]
         val payload = body.drop(5).map { it.toByte() }.toByteArray()
         if (type != 1) return null
+        // Once a message has been rejected, suppress all its later fragments.
+        // A fresh seq=0 explicitly starts a new attempt and clears the slot.
+        if (seq == 0 && rejectedId == id) rejectedId = -1
+        if (seq > 0 && rejectedId == id) return null
         if (count !in 1..127 || seq >= count) {
             if (activeId == id) { activeId = -1; total = 0; parts.clear() }
             return nack(id, 1)
         }
-        if (seq == 0 && rejectedId == id) rejectedId = -1
-        if (seq > 0 && rejectedId == id) return null
         if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
         if (activeId == -1) {
             if (seq != 0) return nack(id, 2)
