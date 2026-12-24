@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Catalogue checks only; this does not test a production parser."""
+"""Fixture semantics are intentionally separate from parser conformance."""
 import json
 from pathlib import Path
 
