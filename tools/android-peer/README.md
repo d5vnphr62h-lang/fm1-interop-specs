@@ -18,7 +18,7 @@ GitHub Actions builds a debug APK and publishes it as an artifact. No local comp
 - Test-only receiver; no FM-1, firmware, product code or Phase B.
 - First target is P3 only (iPhone Bluefy central ↔ Android peripheral). P1/P2 are not covered.
 - The app is not yet physically tested on the Nubia or with Bluefy.
-- The v0.3 receiver core has 15 JVM unit tests; CI runs `:app:testDebugUnitTest` before assembling the APK. Latest successful run: https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51601094317.
-- See `REVIEW_UPDATE_2026-12-24.md` for the current receiver source, test suite and CI evidence.
+- The v0.3 receiver core and BLE-MIDI SysEx packet decoder have 22 JVM unit tests; CI runs `:app:testDebugUnitTest` before assembling the APK. Latest successful code-validation run: https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683.
+- See `REVIEW_UPDATE_2026-12-24.md` for the current BLE packet review, source links, test suite and CI evidence.
 - BLE-MIDI packet framing must be verified against Bluefy on-device. The peer accepts the packet shape emitted by the current PR #10 test sender, but this is not a claim of full BLE-MIDI interoperability.
 - No protocol timeout/retry/backoff values are finalized here. The 30-second cache is a fixed acceptance boundary; measure the entire sender retry window including lost ACKs and backoff.
