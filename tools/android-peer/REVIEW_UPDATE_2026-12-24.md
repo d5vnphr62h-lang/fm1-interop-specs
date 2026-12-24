@@ -9,10 +9,10 @@
 
 ## Current CI evidence
 
-- [GitHub Actions run 51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683): **SUCCESS**.
+- [GitHub Actions run 51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51607183985): **SUCCESS**.
 - The workflow runs `gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`.
 - Android compile/build, JVM unit tests and APK upload all passed.
-- Unit-test suite: **22 tests** — 15 v0.3 receiver-core tests and 8 BLE-MIDI SysEx packet-decoder tests.
+- Unit-test suite: **23 tests** — 15 v0.3 receiver-core tests and 8 BLE-MIDI SysEx packet-decoder tests.
 - APK artifact: `fm1-ble-midi-peer-debug-apk`, ID `17776902098`, size 839,667 bytes.
 - Artifact ZIP SHA-256: `d959b6d682ac2f027fdbce4a4478177f77ae1fafe9e882f21551b0973fa62244`.
 - [Download artifact from the Actions run](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683).
