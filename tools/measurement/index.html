@@ -35,7 +35,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border-bottom:1
   <label>Role <select id="role"><option value="sender">Sender / measurement host</option><option value="receiver">Receiver / computer peer</option></select></label>
   <div id="senderControls">
     <div class="row">
-      <label>Payload size <select id="size"><option value="16">16 bytes / 1 frame</option><option value="128">128 bytes / 8 frames</option><option value="512">512 bytes / 32 frames</option><option value="2032">2032 bytes / 127 frames</option></select></label>
+      <label>Profile <select id="profile"><option value="P1">P1 · Android USB-MIDI</option><option value="P2">P2 · Android BLE-MIDI</option><option value="P3">P3 · iOS Bluefy BLE-MIDI</option></select></label>\n      <label>Payload size <select id="size"><option value="16">16 bytes / 1 frame</option><option value="128">128 bytes / 8 frames</option><option value="512">512 bytes / 32 frames</option><option value="2032">2032 bytes / 127 frames</option></select></label>
       <label>Transfers <input id="count" type="number" min="1" max="10000" value="1"></label>
       <label>Response timeout (ms) <input id="responseTimeout" type="number" min="100" max="30000" value="1500"></label>
       <label>Retries <input id="retries" type="number" min="0" max="10" value="2"></label>
@@ -67,7 +67,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border-bottom:1
 "use strict";
 const $ = id => document.getElementById(id);
 let midi = null, inputPort = null, outputPort = null, running = false, stopRequested = false;
-let pending = null, active = null, rejectedId = null, cache = [], reassemblyTimer = null, stressTimer = null;
+let pending = null, active = null, rejectedId = null, cache = [], reassemblyTimer = null, stressTimer = null, nextMsgId = 0;
 const records = [], commits = [];
 const VERSION=0x03, DATA=0x01, ACK=0x02, NACK=0x03;
 const REASONS={1:"INVALID_FIELD",2:"SEQUENCE",3:"BUSY",4:"ID_CONFLICT",5:"TIMEOUT",6:"TOO_LARGE",7:"APP_REJECTED"};
@@ -149,7 +149,7 @@ $("run").onclick=async()=>{if(running)return;if(!inputPort||!outputPort){log("Se
  running=true;stopRequested=false;$("run").disabled=true;$("stop").disabled=false;
  const size=Number($("size").value),count=Math.max(1,Math.min(10000,Number($("count").value)||1)),timeout=Number($("responseTimeout").value),retries=Number($("retries").value),backoff=Number($("backoff").value);
  if($("load").checked)stressTimer=setInterval(()=>{const until=performance.now()+5;while(performance.now()<until){}},16);
- try{for(let i=0;i<count&&!stopRequested;i++){const id=(Date.now()+i)&0x7f;const r=await transfer(size,id,timeout,retries,backoff);records.push({profile:"manual",size,id,...r,when:new Date().toISOString()});renderSummary();log((r.ok?"ACK":"FAIL")+" "+size+" bytes msg_id="+id+" attempts="+r.attempts+" response="+(r.responseMs?.toFixed(1)||"—")+"ms "+(r.reason||""));await sleep(20);}}
+ try{for(let i=0;i<count&&!stopRequested;i++){const id=nextMsgId;nextMsgId=(nextMsgId+1)&0x7f;const r=await transfer(size,id,timeout,retries,backoff);records.push({profile:$("profile").value,size,id,...r,when:new Date().toISOString()});renderSummary();log((r.ok?"ACK":"FAIL")+" "+size+" bytes msg_id="+id+" attempts="+r.attempts+" response="+(r.responseMs?.toFixed(1)||"—")+"ms "+(r.reason||""));await sleep(20);}}
  catch(e){log("RUN ERROR "+e.message);}finally{if(stressTimer)clearInterval(stressTimer);stressTimer=null;running=false;$("run").disabled=false;$("stop").disabled=true;}}
 $("stop").onclick=()=>{stopRequested=true;};
 $("clearCache").onclick=()=>{cache=[];log("Completion cache cleared by operator");};
