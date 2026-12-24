@@ -41,3 +41,7 @@ TV-05 is 24 total bytes: F0(1) + 7D(1) + msg_id/seq/total(3) + payload(17) + che
 The proposed schema/catalogue workflow should parse JSON, validate Draft 2020-12 structure, run catalogue semantic checks for checksum/7-bit/sequence/length expectations, and check required stateful preconditions.
 
 It must not claim to execute a production parser or firmware. Hardware tests remain separate until a safe, reproducible harness is explicitly designed.
+
+## v0.3 scenarios
+
+V3-01 to V3-22 in `test-vectors/v0.3-vectors.json` cover the v0.3 header, ACK/NACK and retransmission. `at_ms` is simulated time; a `timeout` step stands for the unset reassembly timeout. Not covered: frames arriving while the application is still committing, and stream decoding of v0.3 frames (the byte-stream rules are unchanged from SD-01 to SD-08).
