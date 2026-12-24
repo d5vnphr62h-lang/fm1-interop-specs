@@ -5,14 +5,20 @@ on:
     branches: [main]
     paths:
       - "schemas/v0.2-core-vectors.schema.json"
+      - "schemas/v0.2-stream-vectors.schema.json"
       - "test-vectors/v0.2-core-vectors.json"
+      - "test-vectors/v0.2-stream-vectors.json"
       - "scripts/validate_vectors.py"
+      - "scripts/validate_stream_vectors.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
       - "schemas/v0.2-core-vectors.schema.json"
+      - "schemas/v0.2-stream-vectors.schema.json"
       - "test-vectors/v0.2-core-vectors.json"
+      - "test-vectors/v0.2-stream-vectors.json"
       - "scripts/validate_vectors.py"
+      - "scripts/validate_stream_vectors.py"
       - ".github/workflows/schema-validation.yml"
   workflow_dispatch:
 
@@ -39,3 +45,10 @@ jobs:
             test-vectors/v0.2-core-vectors.json
       - name: Validate fixture catalogue semantics
         run: python scripts/validate_vectors.py
+      - name: Validate stream fixture structure
+        run: |
+          check-jsonschema \
+            --schemafile schemas/v0.2-stream-vectors.schema.json \
+            test-vectors/v0.2-stream-vectors.json
+      - name: Validate stream fixture semantics
+        run: python scripts/validate_stream_vectors.py
