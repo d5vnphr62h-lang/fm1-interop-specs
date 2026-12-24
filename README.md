@@ -18,7 +18,6 @@ This repository is a standalone proposal for transport-independent interoperabil
 - No automatic dependency from any product repository.
 - No firmware flashing, deployment, or device configuration.
 - No claim of parser conformance or hardware validation.
-- No license is selected by this repository yet; adding a LICENSE file requires explicit owner approval.
 
 ## Protocol baseline
 
@@ -51,6 +50,10 @@ v0.2 is superseded by v0.3 and is not compatible with it.
 A schema or catalogue check can establish that the fixture files are structurally valid and internally consistent under the checks implemented here. It does **not** prove that a production parser, reassembler, transport, firmware, or physical FM-1 conforms.
 
 Stateful fixtures must declare their initial reassembly state. Invalid or incomplete transfers must not mutate active application/DSP state; application-layer commit is a separate operation.
+
+## License
+
+[Apache License 2.0](LICENSE), chosen by the owner on 2026-12-24.
 
 ## Related projects — informational links only
 
