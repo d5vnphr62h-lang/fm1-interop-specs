@@ -1,0 +1,34 @@
+name: Validate v0.2 Specification Vectors
+
+on:
+  pull_request:
+    paths:
+      - "schemas/v0.2-core-vectors.schema.json"
+      - "test-vectors/v0.2-core-vectors.json"
+      - "scripts/validate_vectors.py"
+      - ".github/workflows/schema-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema-and-vector-catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JSON Schema validator
+        run: python -m pip install "check-jsonschema>=0.40,<0.41"
+      - name: Validate fixture structure
+        run: |
+          check-jsonschema \
+            --schemafile schemas/v0.2-core-vectors.schema.json \
+            test-vectors/v0.2-core-vectors.json
+      - name: Validate fixture catalogue semantics
+        run: python scripts/validate_vectors.py
