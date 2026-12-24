@@ -137,7 +137,7 @@ async function transfer(size,seqId,timeout,retries,backoff){
  for(let attempt=0;attempt<=retries;attempt++){
   if(stopRequested)throw Error("Stopped by operator");
   const responsePromise=waitResponse(seqId,timeout);
-  const sentAt=performance.now();for(const f of frames)send(f);
+  for(const f of frames)send(f);const sentAt=performance.now();
   const response=await responsePromise;
   if(response?.type===ACK)return {ok:true,attempts:attempt+1,totalMs:performance.now()-start,responseMs:performance.now()-sentAt};
   if(response?.type===NACK){lastError=REASONS[response.payload[0]]||"UNKNOWN_NACK";if(lastError!=="SEQUENCE"&&lastError!=="TIMEOUT"&&lastError!=="BUSY")return {ok:false,reason:lastError,attempts:attempt+1,totalMs:performance.now()-start};}
@@ -147,7 +147,7 @@ async function transfer(size,seqId,timeout,retries,backoff){
  return {ok:false,reason:lastError,attempts:retries+1,totalMs:performance.now()-start};
 }
 function percentile(a,p){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.ceil(p*s.length)-1)];}
-function renderSummary(){const ok=records.filter(r=>r.ok),bad=records.length-ok.length,vals=ok.map(r=>r.responseMs);
+function renderSummary(){const ok=records.filter(r=>r.ok),bad=records.length-ok.length,vals=ok.filter(r=>r.role!=="receiver"&&Number.isFinite(r.responseMs)).map(r=>r.responseMs);
  $("summary").textContent=records.length+" transfers · "+ok.length+" ACK · "+bad+" failed · response median "+percentile(vals,.5).toFixed(1)+" ms · p99 "+percentile(vals,.99).toFixed(1)+" ms · max "+(vals.length?Math.max(...vals).toFixed(1):"—")+" ms";}
 $("run").onclick=async()=>{if(running)return;if(!inputPort||!outputPort){log("Select input and output ports first");return;}
  running=true;stopRequested=false;$("run").disabled=true;$("stop").disabled=false;
