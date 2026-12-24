@@ -128,6 +128,11 @@ class MainActivity : Activity() {
             status.text = "Could not register BLE-MIDI GATT service"
             return
         }
+        status.text = "Registering BLE-MIDI GATT service…"
+        log("Registering service $serviceUuid")
+    }
+
+    private fun beginAdvertising() {
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
             .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
@@ -140,7 +145,6 @@ class MainActivity : Activity() {
             .build()
         advertiser?.startAdvertising(settings, data, advertiseCallback)
         status.text = "Starting BLE-MIDI peripheral…"
-        log("Starting service $serviceUuid")
     }
 
     private val advertiseCallback = object : AdvertiseCallback() {
@@ -162,6 +166,18 @@ class MainActivity : Activity() {
     }
 
     private val serverCallback = object : BluetoothGattServerCallback() {
+        override fun onServiceAdded(statusCode: Int, service: BluetoothGattService) {
+            if (service.uuid != serviceUuid) return
+            if (statusCode == BluetoothGatt.GATT_SUCCESS) {
+                runOnUiThread { beginAdvertising() }
+            } else {
+                runOnUiThread {
+                    status.text = "GATT service registration failed: $statusCode"
+                    log("SERVICE_ADD_FAIL code=$statusCode")
+                }
+            }
+        }
+
         override fun onConnectionStateChange(device: android.bluetooth.BluetoothDevice, statusCode: Int, newState: Int) {
             runOnUiThread {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
@@ -209,6 +225,8 @@ class MainActivity : Activity() {
         ) {
             if (descriptor.uuid == cccdUuid && value.size >= 2) {
                 notificationsEnabled = value[0].toInt() == 1
+                @Suppress("DEPRECATION")
+                descriptor.value = value
                 if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
                 log("NOTIFICATIONS ${if (notificationsEnabled) "enabled" else "disabled"}")
             } else if (responseNeeded) {
