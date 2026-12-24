@@ -17,8 +17,10 @@ internal class BleMidiSysExPacketDecoder {
         var index = 1
         var inSysEx = sysexInProgress
         if (!sysexInProgress) {
-            require(index < packet.size && isHighBit(packet[index])) {
-                "Initial BLE-MIDI SysEx packet is missing timestamp"
+            require(index + 1 < packet.size &&
+                isHighBit(packet[index]) &&
+                (packet[index + 1].toInt() and 0xFF) == 0xF0) {
+                "Initial BLE-MIDI SysEx packet must contain timestamp followed by F0"
             }
             index++
         }
