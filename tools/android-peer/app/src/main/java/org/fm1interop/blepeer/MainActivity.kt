@@ -116,10 +116,11 @@ class MainActivity : Activity() {
         val service = BluetoothGattService(serviceUuid, BluetoothGattService.SERVICE_TYPE_PRIMARY)
         midiCharacteristic = BluetoothGattCharacteristic(
             midiUuid,
-            BluetoothGattCharacteristic.PROPERTY_WRITE or
+            BluetoothGattCharacteristic.PROPERTY_READ or
+                BluetoothGattCharacteristic.PROPERTY_WRITE or
                 BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE or
                 BluetoothGattCharacteristic.PROPERTY_NOTIFY,
-            BluetoothGattCharacteristic.PERMISSION_WRITE
+            BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE
         )
         midiCharacteristic!!.addDescriptor(
             BluetoothGattDescriptor(cccdUuid, BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE)
@@ -168,6 +169,22 @@ class MainActivity : Activity() {
     }
 
     private val serverCallback = object : BluetoothGattServerCallback() {
+        override fun onCharacteristicReadRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            offset: Int,
+            characteristic: BluetoothGattCharacteristic
+        ) {
+            if (characteristic.uuid != midiUuid || offset != 0) {
+                gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
+                return
+            }
+            // BLE-MIDI 1.0 requires an empty response to the initial
+            // MIDI I/O characteristic read after connection.
+            gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, byteArrayOf())
+            log("CHARACTERISTIC_READ empty response")
+        }
+
         override fun onServiceAdded(statusCode: Int, service: BluetoothGattService) {
             if (service.uuid != serviceUuid) return
             if (statusCode == BluetoothGatt.GATT_SUCCESS) {
