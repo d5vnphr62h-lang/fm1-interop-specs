@@ -1,6 +1,13 @@
 name: Validate v0.2 Specification Vectors
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "schemas/v0.2-core-vectors.schema.json"
+      - "test-vectors/v0.2-core-vectors.json"
+      - "scripts/validate_vectors.py"
+      - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
       - "schemas/v0.2-core-vectors.schema.json"
@@ -24,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install JSON Schema validator
-        run: python -m pip install "check-jsonschema>=0.40,<0.41"
+        run: python -m pip install check-jsonschema==0.40.0
       - name: Validate fixture structure
         run: |
           check-jsonschema \
