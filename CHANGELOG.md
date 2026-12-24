@@ -7,4 +7,6 @@ All entries describe this specification repository, not product firmware release
 - Established the standalone interoperability proposal baseline.
 - Documented provisional v0.2 framing, transport separation, buffer ownership, and reassembly rules.
 - Added reviewed core fixture catalogue and catalogue-level validation plan.
+- Added completion and `seq >= total` fixtures (TV-10 to TV-12); TV-05 now counts a protocol error instead of an overflow error.
+- Specified handling of real-time and other status bytes during SysEx decoding.
 - No parser, firmware, or hardware implementation is included.
