@@ -343,8 +343,11 @@ private class V03Receiver(private val commit: (ByteArray) -> Unit) {
     }
 
     fun accept(frame: ByteArray): ByteArray? {
-        fun nack(id: Int, reason: Int): ByteArray = makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
-        if (frame.size < 9 || (frame[0].toInt() and 0xFF) != 0xF0 ||
+        fun nack(id: Int, reason: Int): ByteArray {
+            rejectedId = id
+            return makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
+        }
+        if (frame.size < 9 || frame.size > 25 || (frame[0].toInt() and 0xFF) != 0xF0 ||
             (frame[1].toInt() and 0xFF) != 0x7D || (frame.last().toInt() and 0xFF) != 0xF7) {
             logDrop("bad envelope"); return null
         }
