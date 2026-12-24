@@ -1,258 +1,81 @@
-# Android BLE-MIDI peer — review update (24 Dec 2026)
+# Android BLE-MIDI peer — current review update
 
-This update supersedes the Android source snapshot in COMPLETE_REVIEW_PACKAGE_FOR_GEMINI.md. The original package still contains the authoritative SPEC v0.3, vectors, PR #10 harness and topology.
+**Date:** 24 December 2026  
+**Repository:** `d5vnphr62h-lang/fm1-interop-specs`  
+**PR:** [#12 — Android BLE-MIDI GATT test peer](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/12)  
+**Branch:** `chatgpt/android-ble-midi-peer`  
+**Current head:** `d3fddd43c23f3c972cd7f50339efbff62664c886`  
+**State:** Open / Draft / Unmerged
 
-## Current state
+## Current CI evidence
 
-- PR #12 remains Draft, open and unmerged.
-- Current head: `47764b8dfb2d62c5c1c31c7f16a038063e62f321`.
-- CI run 51601094317: SUCCESS. Android build, JVM unit tests and APK upload all passed.
-- 15 JVM tests cover single/multi-frame transfer, ACK/re-ACK, ID conflict, cache expiry/eviction, BUSY, sequence gaps, duplicate frames, TOO_LARGE, APP_REJECTED, disconnect reset, invalid envelope/checksum, invalid sequence fields and ACK/NACK ignore.
-- APK artifact ID: 17775065081; size 838,323 bytes; ZIP SHA-256 `820bb7f1ecb65288c3d7c1efaa9b3e0a2448119eadf0a6056b2cd3d048b1065e`.
-- No physical Android/Bluefy validation has occurred. BLE-MIDI timestamp and fragmentation interoperability remains open.
-- Reassembly timeout remains unspecified because SPEC v0.3 leaves it open pending measurement.
+- [GitHub Actions run 51606727683](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683): **SUCCESS**.
+- The workflow runs `gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`.
+- Android compile/build, JVM unit tests and APK upload all passed.
+- Unit-test suite: **22 tests** — 15 v0.3 receiver-core tests and 7 BLE-MIDI SysEx packet-decoder tests.
+- APK artifact: `fm1-ble-midi-peer-debug-apk`, ID `17777095906`, size 839,668 bytes.
+- Artifact ZIP SHA-256: `a2a07a8c796995b2386599bcc49941c6a9d3e99f4790dd09d7b5ec7ab5fbe687`.
+- [Download artifact from the Actions run](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683).
 
-## Current receiver core
+## BLE-MIDI packet review
 
-File: `tools/android-peer/app/src/main/java/org/fm1interop/blepeer/V03ReceiverCore.kt`
+The implementation was checked against BLE-MIDI 1.0 (MMA/AMEI RP-052), especially the packet format and multi-packet SysEx rules:
 
-```kotlin
-package org.fm1interop.blepeer
+- Every BLE characteristic packet begins with a header byte; bit 7 is set and reserved bit 6 is clear.
+- The first packet of a SysEx message carries a timestamp byte before F0.
+- A SysEx continuation packet starts with the BLE header and raw SysEx data; it does **not** carry a timestamp byte.
+- System Real-Time messages may interrupt SysEx and must have their own timestamp byte.
+- The final F7 must be preceded by a timestamp byte.
+- Characteristic values must fit within negotiated ATT MTU minus 3 bytes.
 
-/**
- * Transport-independent v0.3 DATA receiver core.
- * The caller supplies a monotonic clock and an application commit function.
- * Reassembly timeout is intentionally not invented; SPEC v0.3 leaves it open.
- */
-internal class V03ReceiverCore(
-    private val maxSize: Int = 2032,
-    private val nowMs: () -> Long,
-    private val commit: (ByteArray) -> Boolean
-) {
-    private data class CacheEntry(val id: Int, val data: ByteArray, val at: Long)
-    private var activeId = -1
-    private var total = 0
-    private val parts = ArrayList<ByteArray>()
-    private val cache = ArrayDeque<CacheEntry>()
-    private var rejectedId = -1
+The existing PR #10 sender uses the expected SysEx pattern: timestamp + F0 at the start, header-only continuation packets, and timestamp + F7 at the end. Its JS round-trip fixture does cover split frames, but it does not prove Android interoperability. The Android receiver now has independent packet-level tests for these cases.
 
-    init { require(maxSize in 0..2032) }
+### Corrections made in PR #12
 
-    fun resetConnection() {
-        activeId = -1
-        total = 0
-        parts.clear()
-        cache.clear()
-        rejectedId = -1
-    }
+1. Added `BleMidiSysExPacketDecoder.kt`, a transport-only decoder for the SysEx path.
+2. Enforced BLE header reserved-bit validation.
+3. Removed timestamp bytes from the SysEx byte stream while preserving System Real-Time bytes for the common MIDI stream layer.
+4. Consumed timestamp/status pairs atomically. This avoids treating a high-valued timestamp byte as a second timestamp when it precedes a real-time byte followed by another timestamp (including the upper timestamp range).
+5. Corrected the SysEx stream handling in `MainActivity.kt`: real-time bytes are logged and excluded from SysEx payload; a non-real-time status other than F7 aborts the current SysEx; F0 restarts it.
+6. Bounded the untrusted SysEx frame accumulator to the v0.3 maximum of 25 bytes, including F0/F7.
+7. Added the BLE-MIDI characteristic READ property and an empty read response for the initial characteristic read.
 
-    fun accept(frame: ByteArray): ByteArray? {
-        fun nack(id: Int, reason: Int): ByteArray {
-            rejectedId = id
-            return makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
-        }
-        // Keep validation in the SPEC's defined order.
-        if (frame.size < 9 || frame.size > 25 ||
-            (frame[0].toInt() and 0xFF) != 0xF0 ||
-            (frame.last().toInt() and 0xFF) != 0xF7) return null
-        if ((frame[1].toInt() and 0xFF) != 0x7D) return null
-        if ((frame[2].toInt() and 0xFF) != 3) return null
-        val payloadLength = frame.size - 9
-        if (payloadLength !in 0..16) return null
-        val body = frame.sliceArray(2 until frame.size - 2).map { it.toInt() and 0xFF }
-        if (body.any { it > 0x7F }) return null
-        var check = 0x2A
-        body.forEach { check = check xor it }
-        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0xFF)) return null
-        val type = body[1]
-        if (type !in 1..3) return null
-        val id = body[2]
-        val seq = body[3]
-        val count = body[4]
-        val payload = body.drop(5).map { it.toByte() }.toByteArray()
-        if (type != 1) return null
-        // Once a message has been rejected, suppress all its later fragments.
-        // A fresh seq=0 explicitly starts a new attempt and clears the slot.
-        if (seq == 0 && rejectedId == id) rejectedId = -1
-        if (seq > 0 && rejectedId == id) return null
-        if (count !in 1..127 || seq >= count) {
-            if (activeId == id) { activeId = -1; total = 0; parts.clear() }
-            return nack(id, 1)
-        }
-        if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
-        if (activeId == -1) {
-            if (seq != 0) return nack(id, 2)
-            if (count * 16 > maxSize) return nack(id, 6)
-            activeId = id
-            total = count
-            parts.clear()
-        }
-        if (count != total) return null
-        if (seq < parts.size) return null // identical and conflicting duplicates both preserve transfer
-        if (seq > parts.size) {
-            activeId = -1; total = 0; parts.clear()
-            return nack(id, 2)
-        }
-        parts.add(payload)
-        if (parts.size < total) return null
+### BLE packet decoder test coverage
 
-        val assembled = parts.fold(ByteArray(0)) { acc, part -> acc + part }
-        activeId = -1; total = 0; parts.clear()
-        val now = nowMs()
-        while (cache.isNotEmpty() && now - cache.first().at >= 30_000L) cache.removeFirst()
-        val hit = cache.firstOrNull { it.id == id }
-        if (hit != null) {
-            return if (hit.data.contentEquals(assembled)) makeFrame(2, id, 0, 1, byteArrayOf())
-            else nack(id, 4)
-        }
-        if (!commit(assembled)) return nack(id, 7)
-        cache.addLast(CacheEntry(id, assembled.copyOf(), now))
-        while (cache.size > 8) cache.removeFirst()
-        return makeFrame(2, id, 0, 1, byteArrayOf())
-    }
+File: `tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoderTest.kt`
 
-    private fun makeFrame(type: Int, id: Int, seq: Int, total: Int, payload: ByteArray): ByteArray {
-        val body = byteArrayOf(3, type.toByte(), id.toByte(), seq.toByte(), total.toByte()) + payload
-        var check = 0x2A
-        body.forEach { check = check xor (it.toInt() and 0xFF) }
-        return byteArrayOf(0xF0.toByte(), 0x7D) + body + byteArrayOf((check and 0x7F).toByte(), 0xF7.toByte())
-    }
-}
+- Single-packet SysEx with both timestamps stripped.
+- Multi-packet continuation without an inserted timestamp.
+- Timestamped System Real-Time byte inside SysEx.
+- Continuation packet beginning with timestamped System Real-Time.
+- Continuation packet beginning with raw SysEx data.
+- Invalid reserved header bit and missing initial timestamp.
+- High timestamp values around real-time and EOX, guarding against an ambiguous-byte parsing regression.
 
-```
+### Current implementation files
 
-## Current JVM tests
+- [BLE-MIDI SysEx packet decoder](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoder.kt)
+- [Android GATT peer and SysEx ingress](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/MainActivity.kt)
+- [BLE-MIDI packet decoder tests](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoderTest.kt)
+- [v0.3 receiver core](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/V03ReceiverCore.kt)
+- [v0.3 receiver tests](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/test/java/org/fm1interop/blepeer/V03ReceiverCoreTest.kt)
 
-File: `tools/android-peer/app/src/test/java/org/fm1interop/blepeer/V03ReceiverCoreTest.kt`
+## Still open — do not claim hardware conformance
 
-```kotlin
-package org.fm1interop.blepeer
+- No physical Nubia Android 16 ↔ iPhone Bluefy connection has been tested.
+- No real negotiated MTU or connection-interval measurement has been captured.
+- No physical confirmation that Bluefy sends the exact continuation/timestamp pattern assumed by the sender-side implementation.
+- No timing reconstruction is implemented; timestamp bytes are transport framing and are removed before the v0.3 SysEx parser. This is acceptable for the current framed SysEx test path, but must not be generalized to arbitrary MIDI timing.
+- Reassembly timeout, response timeout, retry count and backoff remain measurement-dependent and open.
+- PR #10's sender and its BLE encoder remain a separate dependency; `tools/measure/**` was not modified.
 
-import org.junit.Assert.*
-import org.junit.Test
+## Scope and governance
 
-class V03ReceiverCoreTest {
-    private var now = 0L
-    private var commits = 0
-    private var rejectCommit = false
-    private val receiver = V03ReceiverCore(nowMs = { now }, commit = { commits++; !rejectCommit })
+- Android peer is test tooling only.
+- No FM-1 firmware, product code, presets, or Phase B changes.
+- No changes to `tools/measure/**`.
+- PR #12 remains Draft and unmerged. Do not merge it independently of PR #10 and owner approval.
 
-    private fun frame(type: Int, id: Int, seq: Int, total: Int, vararg payload: Int): ByteArray {
-        val body = listOf(3, type, id, seq, total) + payload.toList()
-        var x = 0x2A
-        body.forEach { x = x xor it }
-        return (listOf(0xF0, 0x7D) + body + listOf(x and 0x7F, 0xF7)).map { it.toByte() }.toByteArray()
-    }
-    private fun ack(id: Int) = frame(2, id, 0, 1)
-    private fun nack(id: Int, reason: Int) = frame(3, id, 0, 1, reason)
+## Reference
 
-    @Test fun singleFrameCommitsAndAcks() {
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
-        assertEquals(1, commits)
-    }
-
-    @Test fun multiFrameCommitsOnlyAfterLastFrame() {
-        assertNull(receiver.accept(frame(1,1,0,2,0x10,0x20)))
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x30,0x40)))
-        assertEquals(1, commits)
-    }
-
-    @Test fun sameMessageWithinCacheIsReAckedWithoutSecondCommit() {
-        val f = frame(1,1,0,1,0x10,0x20)
-        assertArrayEquals(ack(1), receiver.accept(f))
-        now = 1_000
-        assertArrayEquals(ack(1), receiver.accept(f))
-        assertEquals(1, commits)
-    }
-
-    @Test fun sameIdDifferentContentIsConflict() {
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
-        now = 1_000
-        assertArrayEquals(nack(1,4), receiver.accept(frame(1,1,0,1,0x30,0x40)))
-        assertEquals(1, commits)
-    }
-
-    @Test fun cacheExpiresAtThirtySeconds() {
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
-        now = 30_000
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x30,0x40)))
-        assertEquals(2, commits)
-    }
-
-    @Test fun busyDoesNotDestroyActiveTransfer() {
-        assertNull(receiver.accept(frame(1,1,0,2,0x10)))
-        assertArrayEquals(nack(2,3), receiver.accept(frame(1,2,0,1,0x20)))
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x30)))
-    }
-
-    @Test fun sequenceGapNacksAndRejectsRemainder() {
-        assertNull(receiver.accept(frame(1,1,0,3,0x10)))
-        assertArrayEquals(nack(1,2), receiver.accept(frame(1,1,2,3,0x30)))
-        assertNull(receiver.accept(frame(1,1,1,3,0x20)))
-    }
-
-    @Test fun conflictingDuplicatePreservesTransfer() {
-        assertNull(receiver.accept(frame(1,1,0,2,0x10)))
-        assertNull(receiver.accept(frame(1,1,0,2,0x11)))
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x20)))
-        assertEquals(1, commits)
-    }
-
-    @Test fun tooLargeIsRejectedBeforeReassembly() {
-        val small = V03ReceiverCore(maxSize = 32, nowMs = { now }, commit = { commits++; true })
-        assertArrayEquals(nack(1,6), small.accept(frame(1,1,0,3,0x10)))
-        assertEquals(0, commits)
-    }
-
-    @Test fun applicationRejectIsNotCached() {
-        rejectCommit = true
-        assertArrayEquals(nack(1,7), receiver.accept(frame(1,1,0,1,0x10)))
-        rejectCommit = false
-        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10)))
-        assertEquals(2, commits)
-    }
-
-    @Test fun disconnectClearsCompletionCache() {
-        val f = frame(1,1,0,1,0x10)
-        assertArrayEquals(ack(1), receiver.accept(f))
-        receiver.resetConnection()
-        assertArrayEquals(ack(1), receiver.accept(f))
-        assertEquals(2, commits)
-    }
-
-    @Test fun invalidEnvelopeAndChecksumAreDropped() {
-        val f = frame(1,1,0,1,0x10)
-        val bad = f.copyOf().also { it[it.lastIndex - 1] = 0 }
-        assertNull(receiver.accept(bad))
-        assertNull(receiver.accept(f.copyOfRange(0, 8)))
-        assertEquals(0, commits)
-    }
-
-    @Test fun ninthCommitEvictsOldestCacheEntry() {
-        for (id in 0..8) assertArrayEquals(ack(id), receiver.accept(frame(1,id,0,1,id)))
-        now = 100
-        assertArrayEquals(ack(0), receiver.accept(frame(1,0,0,1,0x55)))
-        assertEquals(10, commits)
-    }
-
-    @Test fun invalidSequenceFieldsReturnInvalidFieldNack() {
-        assertArrayEquals(nack(1,1), receiver.accept(frame(1,1,1,1,0x10)))
-        assertNull(receiver.accept(frame(1,1,2,1,0x20)))
-        assertEquals(0, commits)
-    }
-
-    @Test fun incomingAckAndNackAreNeverAnswered() {
-        assertNull(receiver.accept(ack(1)))
-        assertNull(receiver.accept(nack(1,2)))
-        assertEquals(0, commits)
-    }
-
-}
-
-```
-
-## CI command
-
-`gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`
-
-Do not interpret the CI PASS as physical BLE interoperability. Do not merge PR #12 or alter firmware/product code.
+The BLE-MIDI 1.0 packet format and SysEx continuation requirements are documented in the MMA specification, particularly §§7–8. The v0.3 frame protocol remains defined by the repository's `SPEC.md`; this BLE transport work does not change it.
