@@ -9,4 +9,5 @@ All entries describe this specification repository, not product firmware release
 - Added reviewed core fixture catalogue and catalogue-level validation plan.
 - Added completion and `seq >= total` fixtures (TV-10 to TV-12); TV-05 now counts a protocol error instead of an overflow error.
 - Specified handling of real-time and other status bytes during SysEx decoding.
+- Added stream-decoding fixtures (SD-01 to SD-08) with schema and consistency check.
 - No parser, firmware, or hardware implementation is included.

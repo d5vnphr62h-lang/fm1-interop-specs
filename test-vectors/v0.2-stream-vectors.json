@@ -1,0 +1,14 @@
+{
+  "protocol_version": "0.2",
+  "status": "Proposed — not executed",
+  "vectors": [
+    {"id":"SD-01","name":"Plain message","chunks":["F0 7D 01 00 02 10 20 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{}}},
+    {"id":"SD-02","name":"Timing clock inside message","chunks":["F0 7D 01 00 F8 02 10 20 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{}}},
+    {"id":"SD-03","name":"Several real-time bytes inside message","chunks":["F0 FE 7D 01 00 02 FA 10 20 FF 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{}}},
+    {"id":"SD-04","name":"Channel status byte aborts message","chunks":["F0 7D 01 00 90"],"expected":{"messages":[],"counter_delta":{"framing_or_7bit_errors":1}}},
+    {"id":"SD-05","name":"New F0 aborts and restarts","chunks":["F0 7D 01 00 F0 7D 01 00 02 10 20 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{"framing_or_7bit_errors":1}}},
+    {"id":"SD-06","name":"Byte 0x80 aborts message (stream view of TV-03)","chunks":["F0 7D 01 00 02 80"],"expected":{"messages":[],"counter_delta":{"framing_or_7bit_errors":1}}},
+    {"id":"SD-07","name":"Message split across chunks","chunks":["F0 7D 01","00 02 10","20 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{}}},
+    {"id":"SD-08","name":"Back-to-back messages","chunks":["F0 7D 01 00 02 10 20 33 F7 F0 7D 01 00 02 10 20 33 F7"],"expected":{"messages":["F0 7D 01 00 02 10 20 33 F7","F0 7D 01 00 02 10 20 33 F7"],"counter_delta":{}}}
+  ]
+}
