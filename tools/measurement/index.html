@@ -35,7 +35,8 @@ table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border-bottom:1
   <label>Role <select id="role"><option value="sender">Sender / measurement host</option><option value="receiver">Receiver / computer peer</option></select></label>
   <div id="senderControls">
     <div class="row">
-      <label>Profile <select id="profile"><option value="P1">P1 · Android USB-MIDI</option><option value="P2">P2 · Android BLE-MIDI</option><option value="P3">P3 · iOS Bluefy BLE-MIDI</option></select></label>\n      <label>Payload size <select id="size"><option value="16">16 bytes / 1 frame</option><option value="128">128 bytes / 8 frames</option><option value="512">512 bytes / 32 frames</option><option value="2032">2032 bytes / 127 frames</option></select></label>
+      <label>Profile <select id="profile"><option value="P1">P1 · Android USB-MIDI</option><option value="P2">P2 · Android BLE-MIDI</option><option value="P3">P3 · iOS Bluefy BLE-MIDI</option></select></label>
+      <label>Payload size <select id="size"><option value="16">16 bytes / 1 frame</option><option value="128">128 bytes / 8 frames</option><option value="512">512 bytes / 32 frames</option><option value="2032">2032 bytes / 127 frames</option></select></label>
       <label>Transfers <input id="count" type="number" min="1" max="10000" value="1"></label>
       <label>Response timeout (ms) <input id="responseTimeout" type="number" min="100" max="30000" value="1500"></label>
       <label>Retries <input id="retries" type="number" min="0" max="10" value="2"></label>
@@ -107,22 +108,23 @@ async function receiveData(f){
  if(f.seq===0&&rejectedId===f.id)rejectedId=null;
  if(!active){if(f.seq!==0){nack(f.id,2);log("NACK SEQUENCE msg_id="+f.id);return;}active={id:f.id,total:f.total,next:0,payload:[],frames:new Map()};}
  if(active.id!==f.id){if(f.seq===0){nack(f.id,3);log("NACK BUSY msg_id="+f.id);}return;}
+ if(active.committing)return;
  if(active.total!==f.total){log("DROP total conflict msg_id="+f.id);return;}
  if(f.seq<active.next){const old=active.frames.get(f.seq);if(old&&old.length===f.payload.length&&old.every((x,i)=>x===f.payload[i]))return;log("DROP conflicting duplicate seq="+f.seq);return;}
  if(f.seq!==active.next){const id=active.id;resetActive();rejectedId=id;nack(id,2);log("NACK SEQUENCE msg_id="+id);return;}
  active.frames.set(f.seq,f.payload);active.payload.push(...f.payload);active.next++;touchTimeout();
  if(active.next!==active.total)return;
- const done=active;resetActive();
+ const done=active;done.committing=true;if(reassemblyTimer){clearTimeout(reassemblyTimer);reassemblyTimer=null;}
  try{
   const hash=await digest(done.payload), now=Date.now();
   cache=cache.filter(c=>now-c.committedAt<30000);
   const old=cache.find(c=>c.id===done.id);
   if(old){if(old.length===done.payload.length&&old.hash===hash){send(frame(ACK,done.id,0,1,[]));log("DEDUP ACK msg_id="+done.id+" (no second commit)");}
-    else{nack(done.id,4);log("NACK ID_CONFLICT msg_id="+done.id);}return;}
+    else{nack(done.id,4);log("NACK ID_CONFLICT msg_id="+done.id);}resetActive();return;}
   commits.push({id:done.id,at:now,length:done.payload.length,hash});
   cache.push({id:done.id,committedAt:now,length:done.payload.length,hash});if(cache.length>8)cache.shift();
-  send(frame(ACK,done.id,0,1,[]));log("COMMIT "+done.payload.length+" bytes; ACK msg_id="+done.id);
- }catch(e){try{nack(done.id,7);}catch(_){}log("APP_REJECTED "+e.message);}
+  send(frame(ACK,done.id,0,1,[]));log("COMMIT "+done.payload.length+" bytes; ACK msg_id="+done.id);resetActive();
+ }catch(e){try{nack(done.id,7);}catch(_){}log("APP_REJECTED "+e.message);resetActive();}
 }
 function waitResponse(id,timeout){return new Promise(resolve=>{const timer=setTimeout(()=>{if(pending?.id===id)pending=null;resolve(null);},timeout);pending={id,resolve:f=>{clearTimeout(timer);pending=null;resolve(f);}};});}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
