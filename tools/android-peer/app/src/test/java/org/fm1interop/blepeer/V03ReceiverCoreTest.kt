@@ -99,4 +99,24 @@ class V03ReceiverCoreTest {
         assertNull(receiver.accept(f.copyOfRange(0, 8)))
         assertEquals(0, commits)
     }
+
+    @Test fun ninthCommitEvictsOldestCacheEntry() {
+        for (id in 0..8) assertArrayEquals(ack(id), receiver.accept(frame(1,id,0,1,id)))
+        now = 100
+        assertArrayEquals(ack(0), receiver.accept(frame(1,0,0,1,0x55)))
+        assertEquals(10, commits)
+    }
+
+    @Test fun invalidSequenceFieldsReturnInvalidFieldNack() {
+        assertArrayEquals(nack(1,1), receiver.accept(frame(1,1,1,1,0x10)))
+        assertNull(receiver.accept(frame(1,1,2,1,0x20)))
+        assertEquals(0, commits)
+    }
+
+    @Test fun incomingAckAndNackAreNeverAnswered() {
+        assertNull(receiver.accept(ack(1)))
+        assertNull(receiver.accept(nack(1,2)))
+        assertEquals(0, commits)
+    }
+
 }
