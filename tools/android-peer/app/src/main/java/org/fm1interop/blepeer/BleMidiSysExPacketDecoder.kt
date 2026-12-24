@@ -1,0 +1,51 @@
+package org.fm1interop.blepeer
+
+/**
+ * BLE-MIDI 1.0 packet decoder for the SysEx-only Phase A peer.
+ *
+ * It strips packet headers/timestamps, preserves MIDI real-time bytes for the
+ * common stream layer, and recognizes SysEx continuation packets (header then
+ * data, with no timestamp). This class deliberately does not decode channel
+ * voice/running-status MIDI.
+ */
+internal class BleMidiSysExPacketDecoder {
+    fun decode(packet: ByteArray, sysexInProgress: Boolean): ByteArray {
+        require(packet.size >= 2) { "BLE-MIDI packet is too short" }
+        val header = packet[0].toInt() and 0xFF
+        require((header and 0xC0) == 0x80) { "Invalid BLE-MIDI header/reserved bit" }
+
+        var index = 1
+        if (!sysexInProgress) {
+            require(index < packet.size && isHighBit(packet[index])) {
+                "Initial BLE-MIDI SysEx packet is missing timestamp"
+            }
+            index++
+        } else if (index + 1 < packet.size &&
+            isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
+            // A continuation normally starts with raw SysEx data. A timestamp
+            // is present here only when it prefixes a real-time byte or EOX.
+            index++
+        }
+
+        val out = ArrayList<Byte>(packet.size)
+        while (index < packet.size) {
+            val value = packet[index].toInt() and 0xFF
+            if (sysexInProgress && index + 1 < packet.size &&
+                isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
+                // In a SysEx stream, timestamps are only required before
+                // System Real-Time messages and the terminating F7.
+                index++
+                continue
+            }
+            out.add(packet[index])
+            index++
+        }
+        return out.toByteArray()
+    }
+
+    private fun isHighBit(value: Byte): Boolean = (value.toInt() and 0x80) != 0
+    private fun isTimestampFollower(value: Byte): Boolean {
+        val v = value.toInt() and 0xFF
+        return v == 0xF7 || v in 0xF8..0xFF
+    }
+}
