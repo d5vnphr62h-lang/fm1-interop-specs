@@ -1,0 +1,38 @@
+# Test and acceptance matrix
+
+**Status: Proposal — Not Implemented / Not Hardware-Validated**
+
+## Validation layers
+
+| Stage | What it establishes | What it does not establish |
+|---|---|---|
+| JSON parse | Fixture file is syntactically valid JSON | Schema or protocol correctness |
+| JSON Schema | Declared structure, types, patterns, required/forbidden fields | Checksum, 7-bit semantics, parser behavior |
+| Catalogue semantic checks | Checks implemented in fixture validator | Production parser/reassembler conformance |
+| Parser unit tests | Behavior of a specific parser build against fixtures | Transport or hardware behavior |
+| Reassembly tests | Stateful session, ordering, duplicate, timeout behavior | Physical transport performance |
+| Hardware acceptance | Measured behavior on named device/firmware/transport combinations | Untested devices or profiles |
+
+## Core fixtures
+
+- TV-01: valid first frame; accepted, incomplete.
+- TV-02: checksum mismatch; reject.
+- TV-03: invalid 8-bit payload; reject without masking.
+- TV-04: first received sequence is 1; stateful reassembly rejection.
+- TV-05: 17-byte payload exceeds 16-byte standard profile; parser/length rejection.
+- TV-06: total is zero; protocol rejection.
+- TV-07: total conflicts with existing session; preserve session.
+- TV-08: duplicate sequence with conflicting payload; preserve existing payload.
+- TV-09: identical duplicate; idempotently ignore without second store.
+
+TV-04 and TV-07 through TV-09 require explicit initial session state. TV-05 and TV-06 are stateless parser/length checks.
+
+## TV-05 byte accounting
+
+TV-05 is 24 total bytes: F0(1) + 7D(1) + msg_id/seq/total(3) + payload(17) + checksum(1) + F7(1). The payload is 17 bytes, exceeding the standard 16-byte limit. The supplied XOR checksum is 0x03.
+
+## CI scope
+
+The proposed schema/catalogue workflow should parse JSON, validate Draft 2020-12 structure, run catalogue semantic checks for checksum/7-bit/sequence/length expectations, and check required stateful preconditions.
+
+It must not claim to execute a production parser or firmware. Hardware tests remain separate until a safe, reproducible harness is explicitly designed.
