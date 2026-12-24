@@ -1388,3 +1388,756 @@ jobs:
 
 ---
 End of complete review package. Embedded source files were fetched from the branch refs stated above on 2026-12-24.
+---
+
+# APPENDIX D — Current BLE-MIDI transport implementation (24 Dec 2026)
+
+Current code head: `3b1c9395b2ce8f3a497d54190f219f9ab6e637bf`.
+
+PR #12 remains Draft/open/unmerged. The current review update is `tools/android-peer/REVIEW_UPDATE_2026-12-24.md`.
+
+## Current MainActivity.kt
+
+```kotlin
+package org.fm1interop.blepeer
+
+import android.Manifest
+import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothServerSocket
+import android.bluetooth.le.AdvertiseCallback
+import android.bluetooth.le.AdvertiseSettings
+import android.bluetooth.le.AdvertisingSet
+import android.bluetooth.le.AdvertisingSetCallback
+import android.bluetooth.le.AdvertisingSetParameters
+import android.bluetooth.le.BluetoothLeAdvertiser
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothGattServer
+import android.bluetooth.BluetoothGattServerCallback
+import android.bluetooth.BluetoothGattService
+import android.bluetooth.BluetoothProfile
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.ParcelUuid
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import java.security.MessageDigest
+import java.util.ArrayDeque
+import java.util.UUID
+
+/**
+ * Phone-only Phase A peer. Test tooling only; it is not an FM-1 implementation.
+ * Implements the BLE-MIDI GATT peripheral role and the v0.3 DATA/ACK/NACK subset
+ * needed to exercise the Bluefy central path.
+ */
+class MainActivity : Activity() {
+    private val serviceUuid = UUID.fromString("03b80e5a-ede8-4b33-a751-6ce34ec4c700")
+    private val midiUuid = UUID.fromString("7772e5db-3868-4112-a1a9-f2669d106bf3")
+    private val cccdUuid = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+    private lateinit var status: TextView
+    private lateinit var logView: TextView
+    private lateinit var toggle: Button
+    private var gatt: BluetoothGattServer? = null
+    private var advertiser: BluetoothLeAdvertiser? = null
+    private var activeDevice: android.bluetooth.BluetoothDevice? = null
+    private var midiCharacteristic: BluetoothGattCharacteristic? = null
+    private var advertising = false
+    private var notificationsEnabled = false
+    private val logLines = ArrayDeque<String>()
+    private val receiver = V03ReceiverCore(nowMs = { android.os.SystemClock.elapsedRealtime() }) { bytes ->
+        log("COMMIT size=${bytes.size} sha256=${sha256(bytes).take(16)}")
+        true
+    }
+    private val sysex = ArrayList<Byte>()
+    private val bleMidiDecoder = BleMidiSysExPacketDecoder()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
+        }
+        status = TextView(this).apply { textSize = 17f; text = "Stopped" }
+        toggle = Button(this).apply {
+            text = "Start BLE-MIDI peripheral"
+            setOnClickListener { if (advertising) stopPeer() else startPeer() }
+        }
+        val note = TextView(this).apply {
+            text = "Phase A test peer only. Connect from iPhone Bluefy. No FM-1 / firmware."
+            textSize = 14f
+        }
+        logView = TextView(this).apply { textSize = 12f }
+        val scroll = ScrollView(this).apply { addView(logView) }
+        root.addView(status)
+        root.addView(toggle)
+        root.addView(note)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+        ensurePermissions()
+    }
+
+    private fun ensurePermissions() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            val missing = arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+                .filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 40)
+        }
+    }
+
+    private fun hasBluetoothPermissions(): Boolean =
+        Build.VERSION.SDK_INT < 31 ||
+            (checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED &&
+             checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED)
+
+    private fun startPeer() {
+        if (!hasBluetoothPermissions()) {
+            status.text = "Bluetooth permissions required"
+            ensurePermissions()
+            return
+        }
+        val manager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        val adapter = manager.adapter
+        if (adapter == null || !adapter.isEnabled) {
+            status.text = "Bluetooth is unavailable or switched off"
+            return
+        }
+        advertiser = adapter.bluetoothLeAdvertiser
+        if (advertiser == null) {
+            status.text = "BLE advertising is not supported on this device"
+            return
+        }
+        val service = BluetoothGattService(serviceUuid, BluetoothGattService.SERVICE_TYPE_PRIMARY)
+        midiCharacteristic = BluetoothGattCharacteristic(
+            midiUuid,
+            BluetoothGattCharacteristic.PROPERTY_READ or
+                BluetoothGattCharacteristic.PROPERTY_WRITE or
+                BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE or
+                BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+            BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE
+        )
+        midiCharacteristic!!.addDescriptor(
+            BluetoothGattDescriptor(cccdUuid, BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE)
+        )
+        service.addCharacteristic(midiCharacteristic)
+        gatt = manager.openGattServer(this, serverCallback)
+        if (gatt?.addService(service) != true) {
+            status.text = "Could not register BLE-MIDI GATT service"
+            return
+        }
+        status.text = "Registering BLE-MIDI GATT service…"
+        log("Registering service $serviceUuid")
+    }
+
+    private fun beginAdvertising() {
+        val settings = AdvertiseSettings.Builder()
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+            .setConnectable(true)
+            .setTimeout(0)
+            .build()
+        val data = android.bluetooth.le.AdvertiseData.Builder()
+            .setIncludeDeviceName(false)
+            .addServiceUuid(ParcelUuid(serviceUuid))
+            .build()
+        advertiser?.startAdvertising(settings, data, advertiseCallback)
+        status.text = "Starting BLE-MIDI peripheral…"
+    }
+
+    private val advertiseCallback = object : AdvertiseCallback() {
+        override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
+            advertising = true
+            runOnUiThread {
+                status.text = "Advertising: FM1-BLE-PEER"
+                toggle.text = "Stop peripheral"
+                log("Advertising started")
+            }
+        }
+        override fun onStartFailure(errorCode: Int) {
+            runOnUiThread {
+                status.text = "Advertising failed: $errorCode"
+                log("ADVERTISE_FAIL code=$errorCode")
+                gatt?.close(); gatt = null
+            }
+        }
+    }
+
+    private val serverCallback = object : BluetoothGattServerCallback() {
+        override fun onCharacteristicReadRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            offset: Int,
+            characteristic: BluetoothGattCharacteristic
+        ) {
+            if (characteristic.uuid != midiUuid || offset != 0) {
+                gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
+                return
+            }
+            // BLE-MIDI 1.0 requires an empty response to the initial
+            // MIDI I/O characteristic read after connection.
+            gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, byteArrayOf())
+            log("CHARACTERISTIC_READ empty response")
+        }
+
+        override fun onServiceAdded(statusCode: Int, service: BluetoothGattService) {
+            if (service.uuid != serviceUuid) return
+            if (statusCode == BluetoothGatt.GATT_SUCCESS) {
+                runOnUiThread { beginAdvertising() }
+            } else {
+                runOnUiThread {
+                    status.text = "GATT service registration failed: $statusCode"
+                    log("SERVICE_ADD_FAIL code=$statusCode")
+                }
+            }
+        }
+
+        override fun onConnectionStateChange(device: android.bluetooth.BluetoothDevice, statusCode: Int, newState: Int) {
+            runOnUiThread {
+                if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    activeDevice = device
+                    receiver.resetConnection()
+                    sysex.clear()
+                    notificationsEnabled = false
+                    log("CENTRAL_CONNECTED")
+                    status.text = "Connected: ${device.address}"
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    activeDevice = null
+                    receiver.resetConnection()
+                    sysex.clear()
+                    log("CENTRAL_DISCONNECTED")
+                    status.text = if (advertising) "Advertising: FM1-BLE-PEER" else "Stopped"
+                }
+            }
+        }
+
+        override fun onCharacteristicWriteRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            characteristic: BluetoothGattCharacteristic,
+            preparedWrite: Boolean,
+            responseNeeded: Boolean,
+            offset: Int,
+            value: ByteArray
+        ) {
+            if (characteristic.uuid != midiUuid || preparedWrite || offset != 0) {
+                if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
+                return
+            }
+            if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
+            runOnUiThread { handleBlePacket(value) }
+        }
+
+        override fun onDescriptorWriteRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            descriptor: BluetoothGattDescriptor,
+            preparedWrite: Boolean,
+            responseNeeded: Boolean,
+            offset: Int,
+            value: ByteArray
+        ) {
+            if (descriptor.uuid == cccdUuid && value.size >= 2) {
+                notificationsEnabled = value[0].toInt() == 1
+                @Suppress("DEPRECATION")
+                descriptor.value = value
+                if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
+                log("NOTIFICATIONS ${if (notificationsEnabled) "enabled" else "disabled"}")
+            } else if (responseNeeded) {
+                gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
+            }
+        }
+    }
+
+    private fun handleBlePacket(packet: ByteArray) {
+        val decoded = try {
+            bleMidiDecoder.decode(packet, sysex.isNotEmpty())
+        } catch (e: IllegalArgumentException) {
+            log("DROP BLE-MIDI packet: ${e.message}")
+            return
+        }
+
+        for (b in decoded) {
+            val value = b.toInt() and 0xFF
+            // MIDI System Real-Time bytes are out-of-band: they may occur
+            // inside SysEx but must never become part of the SysEx payload.
+            if (value >= 0xF8) {
+                log("REALTIME 0x${value.toString(16)}")
+                continue
+            }
+            if (value == 0xF0) {
+                if (sysex.isNotEmpty()) log("SYSEX_ABORT_RESTART")
+                sysex.clear()
+                sysex.add(b)
+            } else if (sysex.isNotEmpty()) {
+                if (value >= 0x80 && value != 0xF7) {
+                    // Any non-realtime status other than F7 aborts SysEx.
+                    log("SYSEX_ABORT status=0x${value.toString(16)}")
+                    sysex.clear()
+                } else {
+                    // A v0.3 frame is at most 25 bytes including F0/F7.
+                    // Bound the transport accumulator before appending untrusted input.
+                    if (sysex.size >= 25) {
+                        log("SYSEX_DROP frame exceeds 25-byte v0.3 limit")
+                        sysex.clear()
+                        continue
+                    }
+                    sysex.add(b)
+                    if (value == 0xF7) {
+                        val result = receiver.accept(sysex.toByteArray())
+                        if (result != null) notifyCentral(encodeBleMidi(result))
+                        sysex.clear()
+                    }
+                }
+            } else if (value >= 0x80) {
+                log("DROP MIDI status outside SysEx: 0x${value.toString(16)}")
+            }
+        }
+    }
+
+    private fun notifyCentral(packet: ByteArray) {
+        if (!notificationsEnabled) {
+            log("ACK/NACK not sent: central has not enabled notifications")
+            return
+        }
+        val server = gatt ?: return
+        val device = activeDevice ?: return
+        val characteristic = midiCharacteristic ?: return
+        if (Build.VERSION.SDK_INT >= 33) {
+            server.notifyCharacteristicChanged(device, characteristic, false, packet)
+        } else {
+            @Suppress("DEPRECATION")
+            characteristic.value = packet
+            @Suppress("DEPRECATION")
+            server.notifyCharacteristicChanged(device, characteristic, false)
+        }
+        log("NOTIFY bytes=${packet.size}")
+    }
+
+    private fun encodeBleMidi(sysexMessage: ByteArray): ByteArray {
+        val ms = (android.os.SystemClock.elapsedRealtime() and 0x1FFF).toInt()
+        val header = (0x80 or ((ms shr 7) and 0x3F)).toByte()
+        val timestamp = (0x80 or (ms and 0x7F)).toByte()
+        return byteArrayOf(header, timestamp) + sysexMessage
+    }
+
+    private fun stopPeer() {
+        if (!hasBluetoothPermissions()) return
+        try { advertiser?.stopAdvertising(advertiseCallback) } catch (_: Exception) {}
+        gatt?.close()
+        gatt = null
+        activeDevice = null
+        advertising = false
+        notificationsEnabled = false
+        status.text = "Stopped"
+        toggle.text = "Start BLE-MIDI peripheral"
+        log("Stopped")
+    }
+
+    private fun log(message: String) {
+        val line = "${System.currentTimeMillis()} $message"
+        logLines.addFirst(line)
+        while (logLines.size > 80) logLines.removeLast()
+        runOnUiThread { logView.text = logLines.joinToString("\n") }
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    override fun onDestroy() {
+        stopPeer()
+        super.onDestroy()
+    }
+}
+
+```
+
+## Current BLE-MIDI SysEx packet decoder
+
+```kotlin
+package org.fm1interop.blepeer
+
+/**
+ * BLE-MIDI 1.0 packet decoder for the SysEx-only Phase A peer.
+ *
+ * It strips packet headers/timestamps, preserves MIDI real-time bytes for the
+ * common stream layer, and recognizes SysEx continuation packets (header then
+ * data, with no timestamp). This class deliberately does not decode channel
+ * voice/running-status MIDI.
+ */
+internal class BleMidiSysExPacketDecoder {
+    fun decode(packet: ByteArray, sysexInProgress: Boolean): ByteArray {
+        require(packet.size >= 2) { "BLE-MIDI packet is too short" }
+        val header = packet[0].toInt() and 0xFF
+        require((header and 0xC0) == 0x80) { "Invalid BLE-MIDI header/reserved bit" }
+
+        var index = 1
+        var inSysEx = sysexInProgress
+        if (!sysexInProgress) {
+            require(index + 1 < packet.size &&
+                isHighBit(packet[index]) &&
+                (packet[index + 1].toInt() and 0xFF) == 0xF0) {
+                "Initial BLE-MIDI SysEx packet must contain timestamp followed by F0"
+            }
+            index++
+        }
+
+        val out = ArrayList<Byte>(packet.size)
+        while (index < packet.size) {
+            val value = packet[index].toInt() and 0xFF
+            if (inSysEx && index + 1 < packet.size &&
+                isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
+                // Consume timestamp + its status as a pair. Advancing over
+                // both is important when timestampLow itself is >= 0x78:
+                // otherwise the following real-time status could be mistaken
+                // for a timestamp before the next SysEx status.
+                val follower = packet[index + 1]
+                val followerValue = follower.toInt() and 0xFF
+                out.add(follower)
+                if (followerValue == 0xF7) inSysEx = false
+                index += 2
+                continue
+            }
+            out.add(packet[index])
+            if (value == 0xF0) inSysEx = true
+            else if (value == 0xF7) inSysEx = false
+            else if (value in 0x80..0xF6) inSysEx = false
+            index++
+        }
+        return out.toByteArray()
+    }
+
+    private fun isHighBit(value: Byte): Boolean = (value.toInt() and 0x80) != 0
+    private fun isTimestampFollower(value: Byte): Boolean {
+        val v = value.toInt() and 0xFF
+        return v == 0xF7 || v in 0xF8..0xFF
+    }
+}
+
+```
+
+## Current BLE-MIDI packet decoder tests
+
+```kotlin
+package org.fm1interop.blepeer
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class BleMidiSysExPacketDecoderTest {
+    private val decoder = BleMidiSysExPacketDecoder()
+
+    @Test fun decodesSinglePacketAndStripsBothTimestamps() {
+        val packet = bytes(0x80, 0x85, 0xF0, 0x7D, 0x03, 0x01, 0x01, 0x00, 0x01, 0x10, 0x85, 0xF7)
+        assertArrayEquals(bytes(0xF0, 0x7D, 0x03, 0x01, 0x01, 0x00, 0x01, 0x10, 0xF7),
+            decoder.decode(packet, false))
+    }
+
+    @Test fun decodesSysExContinuationWithoutInventingTimestamp() {
+        val first = bytes(0x80, 0x85, 0xF0, 0x7D, 0x03, 0x01)
+        val middle = bytes(0x80, 0x02, 0x03, 0x04, 0x05)
+        val last = bytes(0x80, 0x06, 0x85, 0xF7)
+        assertArrayEquals(bytes(0xF0, 0x7D, 0x03, 0x01), decoder.decode(first, false))
+        assertArrayEquals(bytes(0x02, 0x03, 0x04, 0x05), decoder.decode(middle, true))
+        assertArrayEquals(bytes(0x06, 0xF7), decoder.decode(last, true))
+    }
+
+    @Test fun stripsTimestampBeforeRealtimeInsideSysExAndPreservesRealtime() {
+        val packet = bytes(0x80, 0x85, 0xF0, 0x01, 0x82, 0xF8, 0x02, 0x85, 0xF7)
+        assertArrayEquals(bytes(0xF0, 0x01, 0xF8, 0x02, 0xF7), decoder.decode(packet, false))
+    }
+
+    @Test fun continuationMayBeginWithTimestampedRealtime() {
+        val packet = bytes(0x80, 0x82, 0xF8, 0x03, 0x85, 0xF7)
+        assertArrayEquals(bytes(0xF8, 0x03, 0xF7), decoder.decode(packet, true))
+    }
+
+    @Test fun continuationMayBeginWithRawData() {
+        val packet = bytes(0x80, 0x01, 0x02, 0x03)
+        assertArrayEquals(bytes(0x01, 0x02, 0x03), decoder.decode(packet, true))
+    }
+
+    @Test fun rejectsReservedHeaderBitAndMissingInitialTimestamp() {
+        try {
+            decoder.decode(bytes(0xC0, 0x80, 0xF0), false)
+            fail("reserved header bit must be clear")
+        } catch (_: IllegalArgumentException) {}
+        try {
+            decoder.decode(bytes(0x80, 0xF0), false)
+            fail("initial timestamp is required")
+        } catch (_: IllegalArgumentException) {}
+    }
+
+
+    @Test fun decodesMaximumV03FrameAsTwoTwentyByteAttPayloads() {
+        val first = bytes(
+            0x80, 0x85, 0xF0, 0x7D, 0x03, 0x01, 0x01, 0x00, 0x01, 0x00,
+            0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A
+        )
+        val second = bytes(0x80, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x28, 0x85, 0xF7)
+        val expected = bytes(
+            0xF0, 0x7D, 0x03, 0x01, 0x01, 0x00, 0x01, 0x00, 0x01, 0x02,
+            0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C,
+            0x0D, 0x0E, 0x0F, 0x28, 0xF7
+        )
+        assertEquals(20, first.size)
+        assertArrayEquals(expected.copyOfRange(0, 18), decoder.decode(first, false))
+        assertArrayEquals(expected.copyOfRange(18, expected.size), decoder.decode(second, true))
+    }
+
+    @Test fun highTimestampValuesDoNotEatRealtimeOrFollowingEox() {
+        val packet = bytes(0x80, 0x85, 0xF0, 0x01, 0xF8, 0xF8, 0xF9, 0xF7)
+        assertArrayEquals(bytes(0xF0, 0x01, 0xF8, 0xF7), decoder.decode(packet, false))
+    }
+
+    private fun bytes(vararg values: Int) = values.map { it.toByte() }.toByteArray()
+}
+
+```
+
+## Current v0.3 receiver core and tests
+
+```kotlin
+package org.fm1interop.blepeer
+
+/**
+ * Transport-independent v0.3 DATA receiver core.
+ * The caller supplies a monotonic clock and an application commit function.
+ * Reassembly timeout is intentionally not invented; SPEC v0.3 leaves it open.
+ */
+internal class V03ReceiverCore(
+    private val maxSize: Int = 2032,
+    private val nowMs: () -> Long,
+    private val commit: (ByteArray) -> Boolean
+) {
+    private data class CacheEntry(val id: Int, val data: ByteArray, val at: Long)
+    private var activeId = -1
+    private var total = 0
+    private val parts = ArrayList<ByteArray>()
+    private val cache = ArrayDeque<CacheEntry>()
+    private var rejectedId = -1
+
+    init { require(maxSize in 0..2032) }
+
+    fun resetConnection() {
+        activeId = -1
+        total = 0
+        parts.clear()
+        cache.clear()
+        rejectedId = -1
+    }
+
+    fun accept(frame: ByteArray): ByteArray? {
+        fun nack(id: Int, reason: Int): ByteArray {
+            rejectedId = id
+            return makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
+        }
+        // Keep validation in the SPEC's defined order.
+        if (frame.size < 9 || frame.size > 25 ||
+            (frame[0].toInt() and 0xFF) != 0xF0 ||
+            (frame.last().toInt() and 0xFF) != 0xF7) return null
+        if ((frame[1].toInt() and 0xFF) != 0x7D) return null
+        if ((frame[2].toInt() and 0xFF) != 3) return null
+        val payloadLength = frame.size - 9
+        if (payloadLength !in 0..16) return null
+        val body = frame.sliceArray(2 until frame.size - 2).map { it.toInt() and 0xFF }
+        if (body.any { it > 0x7F }) return null
+        var check = 0x2A
+        body.forEach { check = check xor it }
+        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0xFF)) return null
+        val type = body[1]
+        if (type !in 1..3) return null
+        val id = body[2]
+        val seq = body[3]
+        val count = body[4]
+        val payload = body.drop(5).map { it.toByte() }.toByteArray()
+        if (type != 1) return null
+        // Once a message has been rejected, suppress all its later fragments.
+        // A fresh seq=0 explicitly starts a new attempt and clears the slot.
+        if (seq == 0 && rejectedId == id) rejectedId = -1
+        if (seq > 0 && rejectedId == id) return null
+        if (count !in 1..127 || seq >= count) {
+            if (activeId == id) { activeId = -1; total = 0; parts.clear() }
+            return nack(id, 1)
+        }
+        if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
+        if (activeId == -1) {
+            if (seq != 0) return nack(id, 2)
+            if (count * 16 > maxSize) return nack(id, 6)
+            activeId = id
+            total = count
+            parts.clear()
+        }
+        if (count != total) return null
+        if (seq < parts.size) return null // identical and conflicting duplicates both preserve transfer
+        if (seq > parts.size) {
+            activeId = -1; total = 0; parts.clear()
+            return nack(id, 2)
+        }
+        parts.add(payload)
+        if (parts.size < total) return null
+
+        val assembled = parts.fold(ByteArray(0)) { acc, part -> acc + part }
+        activeId = -1; total = 0; parts.clear()
+        val now = nowMs()
+        while (cache.isNotEmpty() && now - cache.first().at >= 30_000L) cache.removeFirst()
+        val hit = cache.firstOrNull { it.id == id }
+        if (hit != null) {
+            return if (hit.data.contentEquals(assembled)) makeFrame(2, id, 0, 1, byteArrayOf())
+            else nack(id, 4)
+        }
+        if (!commit(assembled)) return nack(id, 7)
+        cache.addLast(CacheEntry(id, assembled.copyOf(), now))
+        while (cache.size > 8) cache.removeFirst()
+        return makeFrame(2, id, 0, 1, byteArrayOf())
+    }
+
+    private fun makeFrame(type: Int, id: Int, seq: Int, total: Int, payload: ByteArray): ByteArray {
+        val body = byteArrayOf(3, type.toByte(), id.toByte(), seq.toByte(), total.toByte()) + payload
+        var check = 0x2A
+        body.forEach { check = check xor (it.toInt() and 0xFF) }
+        return byteArrayOf(0xF0.toByte(), 0x7D) + body + byteArrayOf((check and 0x7F).toByte(), 0xF7.toByte())
+    }
+}
+
+```
+
+```kotlin
+package org.fm1interop.blepeer
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class V03ReceiverCoreTest {
+    private var now = 0L
+    private var commits = 0
+    private var rejectCommit = false
+    private val receiver = V03ReceiverCore(nowMs = { now }, commit = { commits++; !rejectCommit })
+
+    private fun frame(type: Int, id: Int, seq: Int, total: Int, vararg payload: Int): ByteArray {
+        val body = listOf(3, type, id, seq, total) + payload.toList()
+        var x = 0x2A
+        body.forEach { x = x xor it }
+        return (listOf(0xF0, 0x7D) + body + listOf(x and 0x7F, 0xF7)).map { it.toByte() }.toByteArray()
+    }
+    private fun ack(id: Int) = frame(2, id, 0, 1)
+    private fun nack(id: Int, reason: Int) = frame(3, id, 0, 1, reason)
+
+    @Test fun singleFrameCommitsAndAcks() {
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
+        assertEquals(1, commits)
+    }
+
+    @Test fun multiFrameCommitsOnlyAfterLastFrame() {
+        assertNull(receiver.accept(frame(1,1,0,2,0x10,0x20)))
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x30,0x40)))
+        assertEquals(1, commits)
+    }
+
+    @Test fun sameMessageWithinCacheIsReAckedWithoutSecondCommit() {
+        val f = frame(1,1,0,1,0x10,0x20)
+        assertArrayEquals(ack(1), receiver.accept(f))
+        now = 1_000
+        assertArrayEquals(ack(1), receiver.accept(f))
+        assertEquals(1, commits)
+    }
+
+    @Test fun sameIdDifferentContentIsConflict() {
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
+        now = 1_000
+        assertArrayEquals(nack(1,4), receiver.accept(frame(1,1,0,1,0x30,0x40)))
+        assertEquals(1, commits)
+    }
+
+    @Test fun cacheExpiresAtThirtySeconds() {
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10,0x20)))
+        now = 30_000
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x30,0x40)))
+        assertEquals(2, commits)
+    }
+
+    @Test fun busyDoesNotDestroyActiveTransfer() {
+        assertNull(receiver.accept(frame(1,1,0,2,0x10)))
+        assertArrayEquals(nack(2,3), receiver.accept(frame(1,2,0,1,0x20)))
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x30)))
+    }
+
+    @Test fun sequenceGapNacksAndRejectsRemainder() {
+        assertNull(receiver.accept(frame(1,1,0,3,0x10)))
+        assertArrayEquals(nack(1,2), receiver.accept(frame(1,1,2,3,0x30)))
+        assertNull(receiver.accept(frame(1,1,1,3,0x20)))
+    }
+
+    @Test fun conflictingDuplicatePreservesTransfer() {
+        assertNull(receiver.accept(frame(1,1,0,2,0x10)))
+        assertNull(receiver.accept(frame(1,1,0,2,0x11)))
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x20)))
+        assertEquals(1, commits)
+    }
+
+    @Test fun tooLargeIsRejectedBeforeReassembly() {
+        val small = V03ReceiverCore(maxSize = 32, nowMs = { now }, commit = { commits++; true })
+        assertArrayEquals(nack(1,6), small.accept(frame(1,1,0,3,0x10)))
+        assertEquals(0, commits)
+    }
+
+    @Test fun applicationRejectIsNotCached() {
+        rejectCommit = true
+        assertArrayEquals(nack(1,7), receiver.accept(frame(1,1,0,1,0x10)))
+        rejectCommit = false
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,0,1,0x10)))
+        assertEquals(2, commits)
+    }
+
+    @Test fun disconnectClearsCompletionCache() {
+        val f = frame(1,1,0,1,0x10)
+        assertArrayEquals(ack(1), receiver.accept(f))
+        receiver.resetConnection()
+        assertArrayEquals(ack(1), receiver.accept(f))
+        assertEquals(2, commits)
+    }
+
+    @Test fun invalidEnvelopeAndChecksumAreDropped() {
+        val f = frame(1,1,0,1,0x10)
+        val bad = f.copyOf().also { it[it.lastIndex - 1] = 0 }
+        assertNull(receiver.accept(bad))
+        assertNull(receiver.accept(f.copyOfRange(0, 8)))
+        assertEquals(0, commits)
+    }
+
+    @Test fun ninthCommitEvictsOldestCacheEntry() {
+        for (id in 0..8) assertArrayEquals(ack(id), receiver.accept(frame(1,id,0,1,id)))
+        now = 100
+        assertArrayEquals(ack(0), receiver.accept(frame(1,0,0,1,0x55)))
+        assertEquals(10, commits)
+    }
+
+    @Test fun invalidSequenceFieldsReturnInvalidFieldNack() {
+        assertArrayEquals(nack(1,1), receiver.accept(frame(1,1,1,1,0x10)))
+        assertNull(receiver.accept(frame(1,1,2,1,0x20)))
+        assertEquals(0, commits)
+    }
+
+    @Test fun incomingAckAndNackAreNeverAnswered() {
+        assertNull(receiver.accept(ack(1)))
+        assertNull(receiver.accept(nack(1,2)))
+        assertEquals(0, commits)
+    }
+
+}
+
+```
+
+## Review status
+
+- BLE-MIDI 1.0 packet framing corrections are implemented and covered by JVM fixtures.
+- Test suite now contains 23 tests: 15 receiver-core and 8 BLE packet decoder tests.
+- The maximum 25-byte v0.3 frame is tested over two 20-byte ATT payloads.
+- A separate CI run for this exact source head is pending; do not cite earlier CI as validation of this exact revision.
+- Physical Android/Bluefy interoperability remains untested.
