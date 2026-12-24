@@ -51,8 +51,9 @@ class MainActivity : Activity() {
     private var advertising = false
     private var notificationsEnabled = false
     private val logLines = ArrayDeque<String>()
-    private val receiver = V03Receiver { bytes ->
+    private val receiver = V03ReceiverCore(nowMs = { android.os.SystemClock.elapsedRealtime() }) { bytes ->
         log("COMMIT size=${bytes.size} sha256=${sha256(bytes).take(16)}")
+        true
     }
     private val sysex = ArrayList<Byte>()
 
@@ -327,87 +328,4 @@ class MainActivity : Activity() {
         stopPeer()
         super.onDestroy()
     }
-}
-
-/** Minimal v0.3 receiver for DATA frames, stop-and-wait, and 8-entry/30 s dedup cache. */
-private class V03Receiver(private val commit: (ByteArray) -> Unit) {
-    private data class CacheEntry(val id: Int, val data: ByteArray, val at: Long)
-    private var activeId = -1
-    private var total = 0
-    private val parts = ArrayList<ByteArray>()
-    private val cache = ArrayDeque<CacheEntry>()
-    private var rejectedId = -1
-
-    fun resetConnection() {
-        activeId = -1; total = 0; parts.clear(); cache.clear(); rejectedId = -1
-    }
-
-    fun accept(frame: ByteArray): ByteArray? {
-        fun nack(id: Int, reason: Int): ByteArray {
-            rejectedId = id
-            return makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
-        }
-        if (frame.size < 9 || frame.size > 25 || (frame[0].toInt() and 0xFF) != 0xF0 ||
-            (frame[1].toInt() and 0xFF) != 0x7D || (frame.last().toInt() and 0xFF) != 0xF7) {
-            logDrop("bad envelope"); return null
-        }
-        val body = frame.sliceArray(2 until frame.size - 2).map { it.toInt() and 0xFF }
-        if (body.size < 5 || body[0] != 3 || body.any { it > 0x7F }) {
-            logDrop("bad version/7-bit"); return null
-        }
-        var check = 0x2A
-        body.forEach { check = check xor it }
-        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0x7F)) {
-            logDrop("checksum"); return null
-        }
-        val type = body[1]; val id = body[2]; val seq = body[3]; val count = body[4]
-        val payload = body.drop(5).map { it.toByte() }.toByteArray()
-        if (type != 1) return null
-        if (count !in 1..127 || seq >= count) {
-            if (activeId == id) { activeId = -1; parts.clear() }
-            rejectedId = id
-            return nack(id, 1)
-        }
-        if (seq == 0 && rejectedId == id) rejectedId = -1
-        if (seq > 0 && rejectedId == id) return null
-        if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
-        if (activeId == -1) {
-            if (seq != 0) return nack(id, 2)
-            if (count * 16 > 2032) return nack(id, 6)
-            activeId = id; total = count; parts.clear()
-        }
-        if (count != total) return null
-        if (seq < parts.size) {
-            if (!parts[seq].contentEquals(payload)) return null
-            return null
-        }
-        if (seq > parts.size) {
-            activeId = -1; parts.clear(); rejectedId = id
-            return nack(id, 2)
-        }
-        parts.add(payload)
-        if (parts.size < total) return null
-        val assembled = parts.fold(ByteArray(0)) { acc, part -> acc + part }
-        activeId = -1; total = 0; parts.clear()
-        val now = android.os.SystemClock.elapsedRealtime()
-        while (cache.isNotEmpty() && now - cache.first().at >= 30_000) cache.removeFirst()
-        val hit = cache.firstOrNull { it.id == id }
-        if (hit != null) {
-            return if (hit.data.contentEquals(assembled)) makeFrame(2, id, 0, 1, byteArrayOf())
-            else nack(id, 4)
-        }
-        commit(assembled)
-        cache.addLast(CacheEntry(id, assembled, now))
-        while (cache.size > 8) cache.removeFirst()
-        return makeFrame(2, id, 0, 1, byteArrayOf())
-    }
-
-    private fun makeFrame(type: Int, id: Int, seq: Int, total: Int, payload: ByteArray): ByteArray {
-        val body = byteArrayOf(3, type.toByte(), id.toByte(), seq.toByte(), total.toByte()) + payload
-        var check = 0x2A
-        body.forEach { check = check xor (it.toInt() and 0xFF) }
-        return byteArrayOf(0xF0.toByte(), 0x7D) + body + byteArrayOf((check and 0x7F).toByte(), 0xF7.toByte())
-    }
-
-    private fun logDrop(why: String) { /* parser drops are intentionally silent on wire */ }
 }
