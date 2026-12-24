@@ -36,7 +36,7 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build debug APK
         working-directory: tools/android-peer
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
