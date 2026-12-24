@@ -275,17 +275,24 @@ class MainActivity : Activity() {
                 sysex.clear()
                 sysex.add(b)
             } else if (sysex.isNotEmpty()) {
-                if (value == 0xF7) {
-                    sysex.add(b)
-                    val result = receiver.accept(sysex.toByteArray())
-                    if (result != null) notifyCentral(encodeBleMidi(result))
-                    sysex.clear()
-                } else if (value >= 0x80) {
+                if (value >= 0x80 && value != 0xF7) {
                     // Any non-realtime status other than F7 aborts SysEx.
                     log("SYSEX_ABORT status=0x${value.toString(16)}")
                     sysex.clear()
                 } else {
+                    // A v0.3 frame is at most 25 bytes including F0/F7.
+                    // Bound the transport accumulator before appending untrusted input.
+                    if (sysex.size >= 25) {
+                        log("SYSEX_DROP frame exceeds 25-byte v0.3 limit")
+                        sysex.clear()
+                        continue
+                    }
                     sysex.add(b)
+                    if (value == 0xF7) {
+                        val result = receiver.accept(sysex.toByteArray())
+                        if (result != null) notifyCentral(encodeBleMidi(result))
+                        sysex.clear()
+                    }
                 }
             } else if (value >= 0x80) {
                 log("DROP MIDI status outside SysEx: 0x${value.toString(16)}")
