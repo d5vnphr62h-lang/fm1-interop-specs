@@ -24,8 +24,13 @@
 - TV-07: total conflicts with existing session; preserve session.
 - TV-08: duplicate sequence with conflicting payload; preserve existing payload.
 - TV-09: identical duplicate; idempotently ignore without second store.
+- TV-10: single-frame message; accepted and complete.
+- TV-11: final frame of a two-frame message; accepted and complete.
+- TV-12: seq is not below total; protocol rejection.
 
-TV-04 and TV-07 through TV-09 require explicit initial session state. TV-05 and TV-06 are stateless parser/length checks.
+TV-03 feeds a raw buffer to the frame parser. A conforming stream decoder would abort the SysEx at byte 0x80 first. No fixture yet covers stream decoding, including interleaved real-time bytes.
+
+TV-04, TV-07 through TV-09 and TV-11 require explicit initial session state. TV-05, TV-06 and TV-12 are stateless parser/length checks.
 
 ## TV-05 byte accounting
 

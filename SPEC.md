@@ -14,6 +14,11 @@ This is a provisional framing and transfer contract, not a production implementa
 
 USB-MIDI Event Packets and BLE-MIDI GATT frames are not interchangeable. Decode each transport separately before common SysEx parsing. Parsing, reassembly, and application commit must run outside audio/DSP ISR and callbacks.
 
+### SysEx stream decoding
+
+- MIDI System Real-Time bytes (F8-FF) may appear inside a SysEx message. The decoder routes or ignores them separately; they are not stored in the frame and do not end the message.
+- Any other status byte (80-F7) ends the current SysEx. F7 completes it. Any other such byte aborts it: discard the partial message and count a framing error. An aborting F0 starts a new message.
+
 ## 2. v0.2 frame
 
     F0 7D msg_id seq total payload[0..N-1] xor_chk F7
@@ -81,7 +86,7 @@ Exact ACK/NACK opcodes, semantics, retry count, timeout, backoff, duplicate ACK 
 - Perform size_t bounds checks before narrowing casts.
 - Guard public APIs against null pointers and invalid lengths.
 - Use fixed RX rings and bounded reassembly pools; no dynamic allocation in ISR/audio callbacks.
-- Keep distinct counters for overflow, dropped bytes, framing/7-bit errors, checksum errors, sequence errors, duplicate conflicts, and timeouts. Define ownership and reset behavior.
+- Keep distinct counters for overflow, dropped bytes, framing/7-bit errors, checksum errors, protocol/field errors, sequence errors, duplicate conflicts, and timeouts. Define ownership and reset behavior.
 
 ## 7. Timing and transport profiles
 
