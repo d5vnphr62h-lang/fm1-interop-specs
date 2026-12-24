@@ -56,6 +56,7 @@ class MainActivity : Activity() {
         true
     }
     private val sysex = ArrayList<Byte>()
+    private val bleMidiDecoder = BleMidiSysExPacketDecoder()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -237,40 +238,40 @@ class MainActivity : Activity() {
     }
 
     private fun handleBlePacket(packet: ByteArray) {
-        if (packet.isEmpty() || ((packet[0].toInt() and 0xC0) != 0x80)) {
-            log("DROP invalid BLE-MIDI packet")
+        val decoded = try {
+            bleMidiDecoder.decode(packet, sysex.isNotEmpty())
+        } catch (e: IllegalArgumentException) {
+            log("DROP BLE-MIDI packet: ${e.message}")
             return
         }
-        val bytes = ArrayList<Byte>()
-        var i = 1
-        // BLE-MIDI timestamp immediately follows the packet header. The existing
-        // browser test encoder may omit a fresh timestamp on continuation packets;
-        // accept both forms so this peer can expose that behavior in the test log.
-        if (i < packet.size && packet[i].toInt() and 0x80 != 0) i++
-        while (i < packet.size) {
-            val b = packet[i]
-            // A timestamp may precede the terminating F7 in a SysEx packet.
-            if (i + 1 < packet.size && (b.toInt() and 0x80) != 0 && (packet[i + 1].toInt() and 0xFF) == 0xF7) {
-                i++
+
+        for (b in decoded) {
+            val value = b.toInt() and 0xFF
+            // MIDI System Real-Time bytes are out-of-band: they may occur
+            // inside SysEx but must never become part of the SysEx payload.
+            if (value >= 0xF8) {
+                log("REALTIME 0x${value.toString(16)}")
                 continue
             }
-            bytes.add(b)
-            i++
-        }
-        for (b in bytes) {
-            val v = b.toInt() and 0xFF
-            if (v == 0xF0) {
+            if (value == 0xF0) {
+                if (sysex.isNotEmpty()) log("SYSEX_ABORT_RESTART")
                 sysex.clear()
                 sysex.add(b)
             } else if (sysex.isNotEmpty()) {
-                sysex.add(b)
-                if (v == 0xF7) {
+                if (value == 0xF7) {
+                    sysex.add(b)
                     val result = receiver.accept(sysex.toByteArray())
                     if (result != null) notifyCentral(encodeBleMidi(result))
                     sysex.clear()
+                } else if (value >= 0x80) {
+                    // Any non-realtime status other than F7 aborts SysEx.
+                    log("SYSEX_ABORT status=0x${value.toString(16)}")
+                    sysex.clear()
+                } else {
+                    sysex.add(b)
                 }
-            } else if (v >= 0xF8) {
-                log("REALTIME 0x${v.toString(16)}")
+            } else if (value >= 0x80) {
+                log("DROP MIDI status outside SysEx: 0x${value.toString(16)}")
             }
         }
     }
