@@ -135,8 +135,9 @@ async function transfer(size,seqId,timeout,retries,backoff){
  let lastError="";const start=performance.now();
  for(let attempt=0;attempt<=retries;attempt++){
   if(stopRequested)throw Error("Stopped by operator");
-  for(const f of frames)send(f);
-  const sentAt=performance.now(),response=await waitResponse(seqId,timeout);
+  const responsePromise=waitResponse(seqId,timeout);
+  const sentAt=performance.now();for(const f of frames)send(f);
+  const response=await responsePromise;
   if(response?.type===ACK)return {ok:true,attempts:attempt+1,totalMs:performance.now()-start,responseMs:performance.now()-sentAt};
   if(response?.type===NACK){lastError=REASONS[response.payload[0]]||"UNKNOWN_NACK";if(lastError!=="SEQUENCE"&&lastError!=="TIMEOUT"&&lastError!=="BUSY")return {ok:false,reason:lastError,attempts:attempt+1,totalMs:performance.now()-start};}
   else lastError="RESPONSE_TIMEOUT";
