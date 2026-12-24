@@ -49,6 +49,7 @@ class MainActivity : Activity() {
     private var activeDevice: android.bluetooth.BluetoothDevice? = null
     private var midiCharacteristic: BluetoothGattCharacteristic? = null
     private var advertising = false
+    private var notificationsEnabled = false
     private val logLines = ArrayDeque<String>()
     private val receiver = V03Receiver { bytes ->
         log("COMMIT size=${bytes.size} sha256=${sha256(bytes).take(16)}")
@@ -134,7 +135,7 @@ class MainActivity : Activity() {
             .setTimeout(0)
             .build()
         val data = android.bluetooth.le.AdvertiseData.Builder()
-            .setIncludeDeviceName(true)
+            .setIncludeDeviceName(false)
             .addServiceUuid(ParcelUuid(serviceUuid))
             .build()
         advertiser?.startAdvertising(settings, data, advertiseCallback)
@@ -167,6 +168,7 @@ class MainActivity : Activity() {
                     activeDevice = device
                     receiver.resetConnection()
                     sysex.clear()
+                    notificationsEnabled = false
                     log("CENTRAL_CONNECTED")
                     status.text = "Connected: ${device.address}"
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -206,8 +208,9 @@ class MainActivity : Activity() {
             value: ByteArray
         ) {
             if (descriptor.uuid == cccdUuid && value.size >= 2) {
+                notificationsEnabled = value[0].toInt() == 1
                 if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
-                log("NOTIFICATIONS ${if (value[0].toInt() == 1) "enabled" else "disabled"}")
+                log("NOTIFICATIONS ${if (notificationsEnabled) "enabled" else "disabled"}")
             } else if (responseNeeded) {
                 gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
             }
@@ -215,7 +218,7 @@ class MainActivity : Activity() {
     }
 
     private fun handleBlePacket(packet: ByteArray) {
-        if (packet.isEmpty() || packet[0].toInt() and 0xC0 != 0x80) {
+        if (packet.isEmpty() || ((packet[0].toInt() and 0xC0) != 0x80)) {
             log("DROP invalid BLE-MIDI packet")
             return
         }
@@ -228,7 +231,7 @@ class MainActivity : Activity() {
         while (i < packet.size) {
             val b = packet[i]
             // A timestamp may precede the terminating F7 in a SysEx packet.
-            if (i + 1 < packet.size && b.toInt() and 0x80 != 0 && packet[i + 1].toInt() and 0xFF == 0xF7) {
+            if (i + 1 < packet.size && (b.toInt() and 0x80) != 0 && (packet[i + 1].toInt() and 0xFF) == 0xF7) {
                 i++
                 continue
             }
@@ -254,6 +257,10 @@ class MainActivity : Activity() {
     }
 
     private fun notifyCentral(packet: ByteArray) {
+        if (!notificationsEnabled) {
+            log("ACK/NACK not sent: central has not enabled notifications")
+            return
+        }
         val server = gatt ?: return
         val device = activeDevice ?: return
         val characteristic = midiCharacteristic ?: return
@@ -282,6 +289,7 @@ class MainActivity : Activity() {
         gatt = null
         activeDevice = null
         advertising = false
+        notificationsEnabled = false
         status.text = "Stopped"
         toggle.text = "Start BLE-MIDI peripheral"
         log("Stopped")
