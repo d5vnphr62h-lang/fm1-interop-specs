@@ -112,7 +112,8 @@ async function receiveData(f){
  if(active.total!==f.total){log("DROP total conflict msg_id="+f.id);return;}
  if(f.seq<active.next){const old=active.frames.get(f.seq);if(old&&old.length===f.payload.length&&old.every((x,i)=>x===f.payload[i])){active.duplicateFrames++;log("DUPLICATE identical frame seq="+f.seq);return;}log("DROP conflicting duplicate seq="+f.seq);return;}
  if(f.seq!==active.next){const id=active.id;resetActive();rejectedId=id;nack(id,2);log("NACK SEQUENCE msg_id="+id);return;}
- const frameAt=performance.now();if(active.lastFrameAt!==null)active.maxGapMs=Math.max(active.maxGapMs,frameAt-active.lastFrameAt);active.lastFrameAt=frameAt;\n active.frames.set(f.seq,f.payload);active.payload.push(...f.payload);active.next++;touchTimeout();
+ const frameAt=performance.now();if(active.lastFrameAt!==null)active.maxGapMs=Math.max(active.maxGapMs,frameAt-active.lastFrameAt);active.lastFrameAt=frameAt;
+ active.frames.set(f.seq,f.payload);active.payload.push(...f.payload);active.next++;touchTimeout();
  if(active.next!==active.total)return;
  const done=active;done.committing=true;if(reassemblyTimer){clearTimeout(reassemblyTimer);reassemblyTimer=null;}
  try{
