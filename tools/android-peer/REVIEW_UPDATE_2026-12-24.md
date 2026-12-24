@@ -4,17 +4,17 @@
 **Repository:** `d5vnphr62h-lang/fm1-interop-specs`  
 **PR:** [#12 — Android BLE-MIDI GATT test peer](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/12)  
 **Branch:** `chatgpt/android-ble-midi-peer`  
-**Current head:** `d3fddd43c23f3c972cd7f50339efbff62664c886`  
+**Current PR head:** `ef2768073738919672f340feb23da54f421520af` (documentation-only commits after the validated code head `3b1c9395b2ce8f3a497d54190f219f9ab6e637bf`)  
 **State:** Open / Draft / Unmerged
 
 ## Current CI evidence
 
-- [GitHub Actions run 51606727683](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683): **SUCCESS**.
+- [GitHub Actions run 51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683): **SUCCESS**.
 - The workflow runs `gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`.
 - Android compile/build, JVM unit tests and APK upload all passed.
-- Unit-test suite: **22 tests** — 15 v0.3 receiver-core tests and 7 BLE-MIDI SysEx packet-decoder tests.
-- APK artifact: `fm1-ble-midi-peer-debug-apk`, ID `17777095906`, size 839,668 bytes.
-- Artifact ZIP SHA-256: `a2a07a8c796995b2386599bcc49941c6a9d3e99f4790dd09d7b5ec7ab5fbe687`.
+- Unit-test suite: **22 tests** — 15 v0.3 receiver-core tests and 8 BLE-MIDI SysEx packet-decoder tests.
+- APK artifact: `fm1-ble-midi-peer-debug-apk`, ID `17776902098`, size 839,667 bytes.
+- Artifact ZIP SHA-256: `d959b6d682ac2f027fdbce4a4478177f77ae1fafe9e882f21551b0973fa62244`.
 - [Download artifact from the Actions run](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683).
 
 ## BLE-MIDI packet review
@@ -51,10 +51,11 @@ File: `tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExP
 - Continuation packet beginning with raw SysEx data.
 - Invalid reserved header bit and missing initial timestamp.
 - High timestamp values around real-time and EOX, guarding against an ambiguous-byte parsing regression.
+- A maximum 25-byte v0.3 frame split across two 20-byte ATT payloads (20-byte first packet, 9-byte continuation).
 
 ### Current implementation files
 
-- [BLE-MIDI SysEx packet decoder](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoder.kt)
+- [BLE-MIDI SysEx packet decoder](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/3b1c9395b2ce8f3a497d54190f219f9ab6e637bf/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoder.kt)
 - [Android GATT peer and SysEx ingress](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/MainActivity.kt)
 - [BLE-MIDI packet decoder tests](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoderTest.kt)
 - [v0.3 receiver core](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/V03ReceiverCore.kt)
