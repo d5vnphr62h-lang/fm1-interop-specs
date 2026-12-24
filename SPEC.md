@@ -100,3 +100,10 @@ Any 10 ms latency target must identify its boundary: DSP-only, transport one-way
 ## 9. Conformance status
 
 A schema/catalogue PASS proves only the checks actually performed on fixture files. It does not prove a production parser, transport adapter, reassembler, firmware, or physical FM-1 conforms.
+
+## 10. Acceptance semantics for fixtures
+
+- frame_accepted = true means the envelope, header, length, strict 7-bit validation, and checksum are valid.
+- reassembly_accepted = true means this frame is newly admitted into the reassembly session and stored for its sequence.
+- An identical duplicate is recognized and ignored idempotently. It is frame_accepted = true but reassembly_accepted = false; it must not be stored twice. An ACK may be retransmitted where the eventual ACK contract requires it.
+- A conflicting duplicate is frame_accepted = true but reassembly_accepted = false; the existing session payload is preserved and the conflict counter increments.
