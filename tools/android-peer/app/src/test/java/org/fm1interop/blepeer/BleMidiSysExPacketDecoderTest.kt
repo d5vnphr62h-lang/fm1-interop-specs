@@ -47,5 +47,11 @@ class BleMidiSysExPacketDecoderTest {
         } catch (_: IllegalArgumentException) {}
     }
 
+
+    @Test fun highTimestampValuesDoNotEatRealtimeOrFollowingEox() {
+        val packet = bytes(0x80, 0x85, 0xF0, 0x01, 0xF8, 0xF8, 0xF9, 0xF7)
+        assertArrayEquals(bytes(0xF0, 0x01, 0xF8, 0xF7), decoder.decode(packet, false))
+    }
+
     private fun bytes(vararg values: Int) = values.map { it.toByte() }.toByteArray()
 }
