@@ -15,6 +15,7 @@ internal class BleMidiSysExPacketDecoder {
         require((header and 0xC0) == 0x80) { "Invalid BLE-MIDI header/reserved bit" }
 
         var index = 1
+        var inSysEx = sysexInProgress
         if (!sysexInProgress) {
             require(index < packet.size && isHighBit(packet[index])) {
                 "Initial BLE-MIDI SysEx packet is missing timestamp"
@@ -30,7 +31,7 @@ internal class BleMidiSysExPacketDecoder {
         val out = ArrayList<Byte>(packet.size)
         while (index < packet.size) {
             val value = packet[index].toInt() and 0xFF
-            if (sysexInProgress && index + 1 < packet.size &&
+            if (inSysEx && index + 1 < packet.size &&
                 isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
                 // In a SysEx stream, timestamps are only required before
                 // System Real-Time messages and the terminating F7.
@@ -38,6 +39,9 @@ internal class BleMidiSysExPacketDecoder {
                 continue
             }
             out.add(packet[index])
+            if (value == 0xF0) inSysEx = true
+            else if (value == 0xF7) inSysEx = false
+            else if (value in 0x80..0xF6) inSysEx = false
             index++
         }
         return out.toByteArray()
