@@ -1,4 +1,4 @@
-name: Validate v0.2 Specification Vectors
+name: Validate Specification Vectors
 
 on:
   push:
@@ -10,6 +10,9 @@ on:
       - "test-vectors/v0.2-stream-vectors.json"
       - "scripts/validate_vectors.py"
       - "scripts/validate_stream_vectors.py"
+      - "schemas/v0.3-vectors.schema.json"
+      - "test-vectors/v0.3-vectors.json"
+      - "scripts/validate_v03_vectors.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
@@ -19,6 +22,9 @@ on:
       - "test-vectors/v0.2-stream-vectors.json"
       - "scripts/validate_vectors.py"
       - "scripts/validate_stream_vectors.py"
+      - "schemas/v0.3-vectors.schema.json"
+      - "test-vectors/v0.3-vectors.json"
+      - "scripts/validate_v03_vectors.py"
       - ".github/workflows/schema-validation.yml"
   workflow_dispatch:
 
@@ -52,3 +58,10 @@ jobs:
             test-vectors/v0.2-stream-vectors.json
       - name: Validate stream fixture semantics
         run: python scripts/validate_stream_vectors.py
+      - name: Validate v0.3 fixture structure
+        run: |
+          check-jsonschema \
+            --schemafile schemas/v0.3-vectors.schema.json \
+            test-vectors/v0.3-vectors.json
+      - name: Replay v0.3 scenarios
+        run: python scripts/validate_v03_vectors.py

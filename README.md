@@ -21,7 +21,7 @@ This repository is a standalone proposal for transport-independent interoperabil
 
 ## Protocol baseline
 
-The initial reviewed proposal is protocol v0.2:
+The current proposal is **v0.3**, defined in [SPEC.md](SPEC.md). The text below and the existing fixtures describe the earlier v0.2 ([docs/SPEC-v0.2.md](docs/SPEC-v0.2.md)):
 
 ```text
 F0 7D msg_id seq total payload[0..N-1] xor_chk F7
@@ -34,7 +34,7 @@ F0 7D msg_id seq total payload[0..N-1] xor_chk F7
 - Checksum: 7-bit XOR of `msg_id`, `seq`, `total`, and payload bytes.
 - This is XOR, not CRC.
 
-The v0.2 format is provisional. Version/type fields, transaction-ID lifecycle, ACK/NACK opcodes, retry policy, and transport-specific limits remain open for v0.3.
+v0.2 is superseded by v0.3 and is not compatible with it.
 
 ## Repository layout
 
@@ -67,10 +67,7 @@ Any future adoption must be proposed and validated separately in the relevant pr
 
 ## Open decisions
 
-1. Add explicit protocol version and message type fields, preserving or superseding v0.2 framing.
-2. Define exact ACK/NACK opcodes and message-level versus frame-level acknowledgement.
-3. Define transaction-ID reuse, wrap, expiry, and conflict handling.
-4. Set payload, timeout, and retry limits for each supported transport profile.
-5. Extend fixtures only alongside documented parser and hardware validation.
+1. Reassembly, response and retry limits per transport profile, after measurements.
+2. Extend fixtures alongside parser and hardware validation.
 
 See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/project-status-and-integrations.md](docs/project-status-and-integrations.md).
