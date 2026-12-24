@@ -21,11 +21,6 @@ internal class BleMidiSysExPacketDecoder {
                 "Initial BLE-MIDI SysEx packet is missing timestamp"
             }
             index++
-        } else if (index + 1 < packet.size &&
-            isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
-            // A continuation normally starts with raw SysEx data. A timestamp
-            // is present here only when it prefixes a real-time byte or EOX.
-            index++
         }
 
         val out = ArrayList<Byte>(packet.size)
@@ -33,9 +28,15 @@ internal class BleMidiSysExPacketDecoder {
             val value = packet[index].toInt() and 0xFF
             if (inSysEx && index + 1 < packet.size &&
                 isHighBit(packet[index]) && isTimestampFollower(packet[index + 1])) {
-                // In a SysEx stream, timestamps are only required before
-                // System Real-Time messages and the terminating F7.
-                index++
+                // Consume timestamp + its status as a pair. Advancing over
+                // both is important when timestampLow itself is >= 0x78:
+                // otherwise the following real-time status could be mistaken
+                // for a timestamp before the next SysEx status.
+                val follower = packet[index + 1]
+                val followerValue = follower.toInt() and 0xFF
+                out.add(follower)
+                if (followerValue == 0xF7) inSysEx = false
+                index += 2
                 continue
             }
             out.add(packet[index])
