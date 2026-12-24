@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM-1 v0.3 transport measurement harness</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#151719;color:#eceff1}
+body{max-width:980px;margin:0 auto;padding:24px}h1{font-size:1.55rem}h2{font-size:1.1rem;margin-top:1.6rem}
+.panel{border:1px solid #444a50;border-radius:10px;padding:16px;margin:14px 0;background:#202427}
+label{display:inline-flex;flex-direction:column;gap:5px;margin:7px 12px 7px 0;font-size:.88rem}
+input,select,button{font:inherit;color:inherit;background:#30363b;border:1px solid #596168;border-radius:6px;padding:8px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.muted{color:#aab2b8;font-size:.86rem}
+#log{height:240px;overflow:auto;white-space:pre-wrap;background:#101213;padding:12px;border-radius:6px;font:12px ui-monospace,monospace}
+#status{font-weight:600}.warning{color:#ffd27a}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border-bottom:1px solid #42484d;padding:7px;text-align:left}
+</style>
+</head>
+<body>
+<h1>FM-1 v0.3 — phase A measurement harness</h1>
+<p class="warning">Experimental test tool. Not firmware, not a production decoder, and not hardware validation. Use a computer as the peer.</p>
+<div class="panel">
+  <h2>Web MIDI connection</h2>
+  <div class="row">
+    <button id="connect">Connect MIDI (SysEx permission)</button>
+    <label>Input <select id="input"><option value="">Select after connect</option></select></label>
+    <label>Output <select id="output"><option value="">Select after connect</option></select></label>
+  </div>
+  <p id="status" class="muted">Not connected.</p>
+  <p class="muted">Run this page from HTTPS or localhost in a browser with Web MIDI and SysEx support. Connect the computer peer and select the corresponding input/output ports. For a loopback test, select ports connected by a virtual MIDI loopback.</p>
+</div>
+<div class="panel">
+  <h2>Mode</h2>
+  <label>Role <select id="role"><option value="sender">Sender / measurement host</option><option value="receiver">Receiver / computer peer</option></select></label>
+  <div id="senderControls">
+    <div class="row">
+      <label>Payload size <select id="size"><option value="16">16 bytes / 1 frame</option><option value="128">128 bytes / 8 frames</option><option value="512">512 bytes / 32 frames</option><option value="2032">2032 bytes / 127 frames</option></select></label>
+      <label>Transfers <input id="count" type="number" min="1" max="10000" value="1"></label>
+      <label>Response timeout (ms) <input id="responseTimeout" type="number" min="100" max="30000" value="1500"></label>
+      <label>Retries <input id="retries" type="number" min="0" max="10" value="2"></label>
+      <label>Base backoff (ms) <input id="backoff" type="number" min="0" max="10000" value="150"></label>
+    </div>
+    <div class="row"><button id="run">Run transfer batch</button><button id="stop" disabled>Stop after current transfer</button></div>
+    <p class="muted">The sender is stop-and-wait at message level. Retries resend the complete message from seq 0 using the same msg_id. Values here are experimental controls, not proposed profile limits.</p>
+  </div>
+  <div id="receiverControls" hidden>
+    <div class="row">
+      <label>Reassembly timeout (ms) <input id="reassemblyTimeout" type="number" min="100" max="60000" value="10000"></label>
+      <button id="clearCache">Clear completion cache</button>
+    </div>
+    <p class="muted">The receiver performs a test-only commit after complete reassembly, then caches msg_id + payload length + SHA-256 for 30 seconds (8 entries), matching the current v0.3 proposal. A duplicate receives ACK without a second commit.</p>
+  </div>
+</div>
+<div class="panel">
+  <h2>Host-load test</h2>
+  <label><input id="load" type="checkbox"> Enable synthetic main-thread load during sender batch</label>
+  <p class="muted">This is a repeatable CPU-load approximation only. It is not equivalent to real audio playback or a representative workload. Record the device and conditions separately.</p>
+</div>
+<div class="panel">
+  <h2>Results</h2>
+  <div id="summary" class="muted">No transfers recorded.</div>
+  <button id="export">Export CSV log</button>
+  <div id="log" aria-live="polite"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let midi = null, inputPort = null, outputPort = null, running = false, stopRequested = false;
+let pending = null, active = null, rejectedId = null, cache = [], reassemblyTimer = null, stressTimer = null;
+const records = [], commits = [];
+const VERSION=0x03, DATA=0x01, ACK=0x02, NACK=0x03;
+const REASONS={1:"INVALID_FIELD",2:"SEQUENCE",3:"BUSY",4:"ID_CONFLICT",5:"TIMEOUT",6:"TOO_LARGE",7:"APP_REJECTED"};
+function log(s){const el=$("log");el.textContent += new Date().toISOString()+" "+s+"\n";el.scrollTop=el.scrollHeight;}
+function setStatus(s){$("status").textContent=s;}
+function ports(){const ins=$("input"),outs=$("output");ins.innerHTML="";outs.innerHTML="";
+ for(const p of midi.inputs.values()){const o=document.createElement("option");o.value=p.id;o.textContent=p.name+" ("+p.id+")";ins.append(o);}
+ for(const p of midi.outputs.values()){const o=document.createElement("option");o.value=p.id;o.textContent=p.name+" ("+p.id+")";outs.append(o);}
+ bindPorts();}
+function bindPorts(){if(!midi)return;inputPort=midi.inputs.get($("input").value)||null;outputPort=midi.outputs.get($("output").value)||null;
+ for(const p of midi.inputs.values())p.onmidimessage=null;
+ if(inputPort)inputPort.onmidimessage=onMidiMessage;
+ setStatus("MIDI ready · input: "+(inputPort?.name||"none")+" · output: "+(outputPort?.name||"none"));}
+$("connect").onclick=async()=>{try{if(!navigator.requestMIDIAccess)throw Error("Web MIDI API unavailable in this browser/context");midi=await navigator.requestMIDIAccess({sysex:true});ports();midi.onstatechange=ports;log("MIDI access granted; SysEx="+midi.sysexEnabled);}catch(e){setStatus("MIDI error: "+e.message);log("ERROR "+e.message);}};
+$("input").onchange=bindPorts;$("output").onchange=bindPorts;
+$("role").onchange=()=>{const r=$("role").value;$("senderControls").hidden=r!=="sender";$("receiverControls").hidden=r!=="receiver";};
+function checksum(type,id,seq,total,payload){let x=0x2a^VERSION^type^id^seq^total;for(const b of payload)x^=b;return x&0x7f;}
+function frame(type,id,seq,total,payload=[]){return new Uint8Array([0xf0,0x7d,VERSION,type,id,seq,total,...payload,checksum(type,id,seq,total,payload),0xf7]);}
+function parse(d){const a=Array.from(d);if(a.length<9||a[0]!==0xf0||a[a.length-1]!==0xf7||a[1]!==0x7d||a[2]!==VERSION)return null;
+ const type=a[3],id=a[4],seq=a[5],total=a[6],payload=a.slice(7,-2),chk=a[a.length-2];
+ if(a.slice(1,-1).some(x=>x>127)||payload.length>16||chk!==checksum(type,id,seq,total,payload))return null;
+ if(![DATA,ACK,NACK].includes(type))return null;
+ return {type,id,seq,total,payload};}
+function send(bytes){if(!outputPort)throw Error("Select an output port first");outputPort.send(bytes);}
+function onMidiMessage(ev){const d=Array.from(ev.data||[]);if(d[0]!==0xf0)return;const f=parse(d);if(!f){log("DROP invalid/unsupported SysEx frame");return;}
+ if($("role").value==="receiver"){if(f.type===DATA)receiveData(f);return;}
+ if((f.type===ACK||f.type===NACK)&&pending&&f.id===pending.id){pending.resolve(f);}}
+function nack(id,reason){send(frame(NACK,id,0,1,[reason]));}
+function resetActive(){active=null;if(reassemblyTimer){clearTimeout(reassemblyTimer);reassemblyTimer=null;}}
+async function digest(payload){const buf=await crypto.subtle.digest("SHA-256",new Uint8Array(payload));return Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+function touchTimeout(){if(reassemblyTimer)clearTimeout(reassemblyTimer);const ms=Math.max(100,Number($("reassemblyTimeout").value)||10000);
+ reassemblyTimer=setTimeout(()=>{if(active){const id=active.id;resetActive();rejectedId=id;try{nack(id,5);log("NACK TIMEOUT msg_id="+id);}catch(e){log("NACK send failed "+e.message);}}},ms);}
+async function receiveData(f){
+ if(f.total<1||f.seq>=f.total){nack(f.id,1);return;}
+ if(f.total*16>2032){nack(f.id,6);return;}
+ if(rejectedId===f.id&&f.seq>0)return;
+ if(f.seq===0&&rejectedId===f.id)rejectedId=null;
+ if(!active){if(f.seq!==0){nack(f.id,2);log("NACK SEQUENCE msg_id="+f.id);return;}active={id:f.id,total:f.total,next:0,payload:[],frames:new Map()};}
+ if(active.id!==f.id){if(f.seq===0){nack(f.id,3);log("NACK BUSY msg_id="+f.id);}return;}
+ if(active.total!==f.total){log("DROP total conflict msg_id="+f.id);return;}
+ if(f.seq<active.next){const old=active.frames.get(f.seq);if(old&&old.length===f.payload.length&&old.every((x,i)=>x===f.payload[i]))return;log("DROP conflicting duplicate seq="+f.seq);return;}
+ if(f.seq!==active.next){const id=active.id;resetActive();rejectedId=id;nack(id,2);log("NACK SEQUENCE msg_id="+id);return;}
+ active.frames.set(f.seq,f.payload);active.payload.push(...f.payload);active.next++;touchTimeout();
+ if(active.next!==active.total)return;
+ const done=active;resetActive();
+ try{
+  const hash=await digest(done.payload), now=Date.now();
+  cache=cache.filter(c=>now-c.committedAt<30000);
+  const old=cache.find(c=>c.id===done.id);
+  if(old){if(old.length===done.payload.length&&old.hash===hash){send(frame(ACK,done.id,0,1,[]));log("DEDUP ACK msg_id="+done.id+" (no second commit)");}
+    else{nack(done.id,4);log("NACK ID_CONFLICT msg_id="+done.id);}return;}
+  commits.push({id:done.id,at:now,length:done.payload.length,hash});
+  cache.push({id:done.id,committedAt:now,length:done.payload.length,hash});if(cache.length>8)cache.shift();
+  send(frame(ACK,done.id,0,1,[]));log("COMMIT "+done.payload.length+" bytes; ACK msg_id="+done.id);
+ }catch(e){try{nack(done.id,7);}catch(_){}log("APP_REJECTED "+e.message);}
+}
+function waitResponse(id,timeout){return new Promise(resolve=>{const timer=setTimeout(()=>{if(pending?.id===id)pending=null;resolve(null);},timeout);pending={id,resolve:f=>{clearTimeout(timer);pending=null;resolve(f);}};});}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function makePayload(n,seed){return Array.from({length:n},(_,i)=>(i*31+seed*17+11)&0x7f);}
+async function transfer(size,seqId,timeout,retries,backoff){
+ const payload=makePayload(size,seqId),total=Math.max(1,Math.ceil(size/16)),frames=[];
+ for(let seq=0;seq<total;seq++)frames.push(frame(DATA,seqId,seq,total,payload.slice(seq*16,(seq+1)*16)));
+ let lastError="";const start=performance.now();
+ for(let attempt=0;attempt<=retries;attempt++){
+  if(stopRequested)throw Error("Stopped by operator");
+  for(const f of frames)send(f);
+  const sentAt=performance.now(),response=await waitResponse(seqId,timeout);
+  if(response?.type===ACK)return {ok:true,attempts:attempt+1,totalMs:performance.now()-start,responseMs:performance.now()-sentAt};
+  if(response?.type===NACK){lastError=REASONS[response.payload[0]]||"UNKNOWN_NACK";if(lastError!=="SEQUENCE"&&lastError!=="TIMEOUT"&&lastError!=="BUSY")return {ok:false,reason:lastError,attempts:attempt+1,totalMs:performance.now()-start};}
+  else lastError="RESPONSE_TIMEOUT";
+  if(attempt<retries)await sleep(Math.min(10000,backoff*Math.pow(2,attempt)));
+ }
+ return {ok:false,reason:lastError,attempts:retries+1,totalMs:performance.now()-start};
+}
+function percentile(a,p){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.ceil(p*s.length)-1)];}
+function renderSummary(){const ok=records.filter(r=>r.ok),bad=records.length-ok.length,vals=ok.map(r=>r.responseMs);
+ $("summary").textContent=records.length+" transfers · "+ok.length+" ACK · "+bad+" failed · response median "+percentile(vals,.5).toFixed(1)+" ms · p99 "+percentile(vals,.99).toFixed(1)+" ms · max "+(vals.length?Math.max(...vals).toFixed(1):"—")+" ms";}
+$("run").onclick=async()=>{if(running)return;if(!inputPort||!outputPort){log("Select input and output ports first");return;}
+ running=true;stopRequested=false;$("run").disabled=true;$("stop").disabled=false;
+ const size=Number($("size").value),count=Math.max(1,Math.min(10000,Number($("count").value)||1)),timeout=Number($("responseTimeout").value),retries=Number($("retries").value),backoff=Number($("backoff").value);
+ if($("load").checked)stressTimer=setInterval(()=>{const until=performance.now()+5;while(performance.now()<until){}},16);
+ try{for(let i=0;i<count&&!stopRequested;i++){const id=(Date.now()+i)&0x7f;const r=await transfer(size,id,timeout,retries,backoff);records.push({profile:"manual",size,id,...r,when:new Date().toISOString()});renderSummary();log((r.ok?"ACK":"FAIL")+" "+size+" bytes msg_id="+id+" attempts="+r.attempts+" response="+(r.responseMs?.toFixed(1)||"—")+"ms "+(r.reason||""));await sleep(20);}}
+ catch(e){log("RUN ERROR "+e.message);}finally{if(stressTimer)clearInterval(stressTimer);stressTimer=null;running=false;$("run").disabled=false;$("stop").disabled=true;}}
+$("stop").onclick=()=>{stopRequested=true;};
+$("clearCache").onclick=()=>{cache=[];log("Completion cache cleared by operator");};
+$("export").onclick=()=>{const rows=[["timestamp","profile","payload_bytes","msg_id","ok","attempts","total_ms","response_ms","reason"],...records.map(r=>[r.when,r.profile,r.size,r.id,r.ok,r.attempts,r.totalMs,r.responseMs??"",r.reason??""] )];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="fm1-v03-measurements.csv";a.click();URL.revokeObjectURL(a.href);};
+</script>
+</body></html>
