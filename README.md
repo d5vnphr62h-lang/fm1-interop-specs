@@ -18,7 +18,6 @@ This repository is a standalone proposal for transport-independent interoperabil
 - No automatic dependency from any product repository.
 - No firmware flashing, deployment, or device configuration.
 - No claim of parser conformance or hardware validation.
-- No license is selected by this repository yet; adding a LICENSE file requires explicit owner approval.
 
 ## Protocol baseline
 
@@ -52,6 +51,10 @@ A schema or catalogue check can establish that the fixture files are structurall
 
 Stateful fixtures must declare their initial reassembly state. Invalid or incomplete transfers must not mutate active application/DSP state; application-layer commit is a separate operation.
 
+## License
+
+[Apache License 2.0](LICENSE), chosen by the owner on 2026-12-24.
+
 ## Related projects — informational links only
 
 All integrations below are **Proposal — Not Implemented / Not Hardware-Validated**. These links do not imply code sharing, dependency, implementation, or approval to modify those repositories.
@@ -68,7 +71,6 @@ Any future adoption must be proposed and validated separately in the relevant pr
 2. Define exact ACK/NACK opcodes and message-level versus frame-level acknowledgement.
 3. Define transaction-ID reuse, wrap, expiry, and conflict handling.
 4. Set payload, timeout, and retry limits for each supported transport profile.
-5. Select a license only after explicit approval.
-6. Extend fixtures only alongside documented parser and hardware validation.
+5. Extend fixtures only alongside documented parser and hardware validation.
 
 See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/project-status-and-integrations.md](docs/project-status-and-integrations.md).
