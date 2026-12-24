@@ -1,0 +1,25 @@
+name: Measurement harness syntax
+
+on:
+  pull_request:
+    paths:
+      - "tools/measurement/**"
+      - ".github/workflows/measurement-harness.yml"
+  push:
+    paths:
+      - "tools/measurement/**"
+      - ".github/workflows/measurement-harness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: node tools/measurement/check-inline-js.mjs
