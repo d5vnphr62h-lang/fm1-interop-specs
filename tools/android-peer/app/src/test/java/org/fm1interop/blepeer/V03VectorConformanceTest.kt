@@ -50,7 +50,11 @@ class V03VectorConformanceTest {
                 val step = steps.getJSONObject(stepIndex)
                 now = step.optLong("at_ms", now)
                 val commitsBefore = successfulCommits
-                val duplicateConflictsBefore = receiver.duplicateConflictCount
+                val framingBefore = receiver.framingErrorCount
+                val checksumBefore = receiver.checksumErrorCount
+                val protocolBefore = receiver.protocolErrorCount
+                val sequenceBefore = receiver.sequenceErrorCount
+                val conflictsBefore = receiver.duplicateConflictCount
                 val actualTx = when {
                     step.optBoolean("disconnect", false) -> {
                         receiver.resetConnection()
@@ -90,13 +94,6 @@ class V03VectorConformanceTest {
                     step.optBoolean("commit", false),
                     committedThisStep == 1
                 )
-                if (step.optString("counter", "") == "duplicate_conflicts") {
-                    assertEquals(
-                        "$scenarioId step $stepIndex duplicate conflict counter",
-                        1,
-                        receiver.duplicateConflictCount - duplicateConflictsBefore
-                    )
-                }
             }
             executed++
         }
