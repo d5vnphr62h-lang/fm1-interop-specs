@@ -4,7 +4,7 @@
 **Repository:** `d5vnphr62h-lang/fm1-interop-specs`  
 **PR:** [#12 — Android BLE-MIDI GATT test peer](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/12)  
 **Branch:** `chatgpt/android-ble-midi-peer`  
-**Current PR head:** `12de9551ccbfafc5b719450e21bfdc85862cdde1`  
+**Current PR head:** `922d21cdcc00843bf9501a559790f797ff587a2c`  
 **Base:** PR #13 branch `consolidate/phase-a-measurement-metrics`, head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`  
 **State:** Open / Draft / Unmerged
 
