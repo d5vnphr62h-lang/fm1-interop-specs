@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as P from './protocol.js';\nimport { summarize, toCsv } from './log.js';
+import * as P from './protocol.js';
+import { summarize, toCsv } from './log.js';
 
 const load = n => JSON.parse(readFileSync(new URL(`../../test-vectors/${n}`, import.meta.url)));
 const hex = s => s.split(' ').map(x => parseInt(x, 16));
