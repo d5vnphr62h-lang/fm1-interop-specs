@@ -242,7 +242,15 @@ export function bleDecode(packet) {
   for (let i = 1; i < packet.length; i++) {
     const b = packet[i];
     if (!Number.isInteger(b) || b < 0 || b > 0xFF) throw new RangeError('invalid BLE-MIDI byte');
-    if (b >= 0x80 && b <= 0xBF) continue; // timestamp, not MIDI data
+    const next = packet[i + 1];
+    // BLE-MIDI timestamps are 7-bit values with bit 7 set (0x80..0xFF).
+    // Their following status byte disambiguates them from MIDI status bytes.
+    if (b >= 0x80 && next !== undefined &&
+        (next === 0xF0 || next === 0xF7 || next >= 0xF8)) {
+      out.push(next);
+      i++;
+      continue;
+    }
     if (b >= 0xC0 && b <= 0xEF || b >= 0xF1 && b <= 0xF6) {
       throw new RangeError('unsupported non-SysEx MIDI status in BLE-MIDI packet');
     }
