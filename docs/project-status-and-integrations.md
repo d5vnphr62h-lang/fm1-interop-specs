@@ -28,6 +28,41 @@ Potential scope: controlled parameter, patch, and matrix transfer, subject to it
 
 **Status: Proposal — Not Implemented / Not Hardware-Validated**
 
+## Reverse cross-reference audit — 2026-12-25
+
+The central README and this document link to all three product repositories. The reverse-link check reviewed the downstream default-branch READMEs and relevant MIDI/protocol documentation, plus the selected open documentation/protocol PRs listed below. No direct link back to `fm1-interop-specs` was found in the reviewed downstream material. This is a bounded audit, not a claim that every historical branch and every file in every open PR was exhaustively searched.
+
+| Downstream repository | Reviewed material / cross-project references | Reverse link to this repository | Protocol boundary / overlap |
+|---|---|---|---|
+| `fm1une` | Main README and `docs/MIDI_PROTOCOL.md`; Draft PR #43 (MIDI 1.0 normalization), #23 (Moog55 constraints), and #39 (Roland audit applicability). | Not found in reviewed material. | PR #43 normalizes complete MIDI 1.0 messages and keeps SysEx as an opaque payload; it explicitly does not interpret SysEx or implement USB/BLE packet codecs. This is adjacent to, but not a duplicate of, this repository's SysEx framing/reassembly proposal. PR #23 and #39 are documentation-only transfers of selected Moog/Roland engineering lessons. |
+| `rs760-for-fm1` | Main branch README; Draft PR #4 S7 SysEx protocol; Draft PR #12 project-status/handover. | Not found in reviewed material. | S7 SysEx v1 is a Roland-specific 16 KiB sample-slot transfer protocol. Its envelope begins `F0 7D 53 37`, uses its own commands, 7-bit payload encoding and CRC16/CRC32 checks. This repository's v0.3 is a generic DATA/ACK/NACK framing proposal with a different header and XOR checksum. Both currently use placeholder manufacturer ID `0x7D`: they are not the same protocol, but a future shared MIDI endpoint needs an explicit protocol-demultiplexing/namespace rule. Do not silently substitute one for the other. |
+| `moog55` | Main README and `docs/FM1_MIDI_TWOWAY_BLE.md`; Draft PRs #110–#112 (StateSync v1), #135 (Roland audit applicability), and #141 (project status). | Not found in reviewed material. | StateSync v1 uses project-specific CC55–59 transaction framing for a 15-parameter snapshot; PR #112 explicitly adds no SysEx. RemoteFM1 SysEx is a separate custom-firmware profile and is not this proposal. No current dependency on this repository is asserted. |
+
+### Cross-project references already present elsewhere
+
+- FM Tune Draft PR #23 documents selected Moog55 constraints for FM Tune.
+- FM Tune Draft PR #39 documents which Roland S-760 audit principles do and do not transfer to FM Tune.
+- Moog55 Draft PR #135 documents which Roland audit principles do and do not transfer to Moog55.
+- Roland's Draft PR #12 project-status note explicitly requires keeping Roland separate from FM Tune and Moog55.
+- These are project-to-project knowledge-transfer notes, not shared code or shared protocol dependencies. None of the reviewed notes links back to `fm1-interop-specs`.
+
+### Required cross-reference discipline
+
+1. Keep this repository as the sole source for the generic proposal's versioned framing rules and reusable generic fixtures.
+2. Keep FM Tune MIDI 1.0 event normalization and project-specific CC/note semantics in FM Tune.
+3. Keep S7 slot-image transfer, sample-slot safety, and S-760-specific commands in the Roland repository. Before any shared transport is proposed, define how S7 v1 and generic v0.3 are distinguished on the same MIDI/SysEx endpoint.
+4. Keep M55 StateSync CC55–59 and RemoteFM1 custom-profile semantics in Moog55 unless a separate, reviewed adoption proposal is approved.
+5. Any downstream adoption must link to the exact spec version and commit, state whether it reuses only framing or also message semantics, and maintain its own parser/adapter tests and hardware acceptance evidence.
+
+## Repository cleanup checkpoint — 2026-12-25
+
+- PR #11, the overlapping alternate Phase A measurement harness, was closed without merging. PR #10 remains the selected measurement-tools base; PR #12 remains the separate Android BLE-MIDI test peer built on #10.
+- PRs #2–#9 are merged and closed. Their corresponding old topic branches are cleanup candidates once their tips are confirmed reachable from `main`.
+- The branches for PR #10 (`claude/measure-tools`) and PR #12 (`chatgpt/android-ble-midi-peer`) must remain while those PRs are open.
+- The closed, unmerged PR #11 branch (`tools/phase-a-measurement-harness`) is also a deletion candidate after preserving any needed review evidence.
+- The repository itself should remain active: it owns the standalone specification, versioned schemas/fixtures, and the cross-project boundary register. No downstream product repository is a duplicate of it.
+- Historical v0.2 schemas and fixtures remain useful as a versioned compatibility record; they are not redundant with v0.3 because the versions are explicitly incompatible.
+
 ## Adoption governance
 
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
