@@ -69,7 +69,7 @@ Use the repository's `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority
 
 ## Known limitations / questions
 
-- Canonical v0.3 vector conformance is in progress; 21 vectors are exercised by the JVM runner, while the unspecified timeout vector V3-20 is deliberately excluded. Exact-head CI must pass before this layer is accepted.
+- Canonical v0.3 vector conformance: 21 scenarios passed in the Android JVM runner; V3-20 is deliberately excluded because SPEC v0.3 does not define a timeout value. Exact-head CI run 51833390691 passed all 28 JVM tests, assembled the debug APK and uploaded artifact 17867441065.
 - The Android peer has not been run on the Nubia.
 - Bluefy connection and log export have not been verified.
 - Current PR #13 BLE packetization needs a device-level check; adjust it only through a coordinated change.
