@@ -1,3 +1,28 @@
+export function summarize(events) {
+  const results = events.filter(e => e.event === 'result');
+  const response = results.map(e => Number(e.responseMs)).filter(Number.isFinite).sort((a, b) => a - b);
+  const percentile = p => response.length ? response[Math.min(response.length - 1, Math.ceil(p * response.length) - 1)] : null;
+  const gaps = events.map(e => Number(e.gapMs ?? e.maxGapMs)).filter(Number.isFinite);
+  return {
+    transfers: results.length,
+    acknowledged: results.filter(e => e.outcome === 'ack').length,
+    failed: results.filter(e => e.outcome !== 'ack').length,
+    responseMedianMs: percentile(0.5),
+    responseP99Ms: percentile(0.99),
+    responseMaxMs: response.length ? response[response.length - 1] : null,
+    maxInterFrameGapMs: gaps.length ? Math.max(...gaps) : null,
+    duplicateFrames: events.filter(e => e.event === 'duplicate_frame').length +
+      events.reduce((n, e) => n + (Number(e.duplicateFrames) || 0), 0),
+    cacheWindowExceeded: results.filter(e => e.cacheWindowExceeded).length,
+  };
+}
+
+export function toCsv(events) {
+  const columns = [...new Set(events.flatMap(e => Object.keys(e)))];
+  const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  return [columns.map(quote).join(','), ...events.map(e => columns.map(k => quote(e[k])).join(','))].join('\\n');
+}
+
 export function makeLog(out, meta) {
   const events = [];
   let recent = [], timer = null;
@@ -8,14 +33,22 @@ export function makeLog(out, meta) {
       events.push(entry);
       // Redraw at most 4 times a second, so that logging does not slow the measurement.
       recent = [entry, ...recent.slice(0, 29)];
-      timer ??= setTimeout(() => { timer = null; out.textContent = recent.map(x => JSON.stringify(x)).join('\n'); }, 250);
+      timer ??= setTimeout(() => { timer = null; out.textContent = recent.map(x => JSON.stringify(x)).join('\\n'); }, 250);
     },
     download(name) {
-      const a = document.createElement('a');
       const body = { exported: new Date().toISOString(), userAgent: navigator.userAgent, ...meta(), events };
+      const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(body)], { type: 'application/json' }));
       a.download = `${name}-${Date.now()}.json`;
       a.click();
+      URL.revokeObjectURL(a.href);
+    },
+    downloadCsv(name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([toCsv(events)], { type: 'text/csv' }));
+      a.download = `${name}-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
     },
   };
 }
