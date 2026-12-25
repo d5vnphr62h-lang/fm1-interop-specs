@@ -115,46 +115,79 @@ export class Sender {
   constructor({ send, log = () => {}, now = () => performance.now(), responseTimeoutMs, retries, backoffMs }) {
     Object.assign(this, { send, log, now, responseTimeoutMs, retries, backoffMs });
     this.pending = null;
+    this.abortError = null;
+  }
+  cancel(error = new Error('transport disconnected')) {
+    this.abortError = error;
+    if (this.pending) {
+      const pending = this.pending;
+      this.pending = null;
+      clearTimeout(pending.timer);
+      pending.reject(error);
+    }
   }
   onMessage(bytes) {
     const f = parse(bytes);
     if (f.counter || f.type === DATA) return this.log({ event: 'unexpected_rx', counter: f.counter });
     if (!this.pending || this.pending.msgId !== f.msgId) return this.log({ event: 'stale_response', msgId: f.msgId });
-    this.pending.resolve(f);
+    const pending = this.pending;
+    this.pending = null;
+    clearTimeout(pending.timer);
+    pending.resolve(f);
   }
   wait(msgId) {
     let timer;
-    const promise = new Promise(resolve => {
-      this.pending = { msgId, resolve };
+    const promise = new Promise((resolve, reject) => {
+      timer = setTimeout(() => {
+        if (this.pending?.msgId === msgId) this.pending = null;
+        resolve(null);
+      }, this.responseTimeoutMs);
+      this.pending = { msgId, resolve, reject, timer };
     });
+    // The transport can fail while frames are still being written, before this
+    // promise is awaited. Mark the rejection handled while preserving it for await.
+    promise.catch(() => {});
     return {
       promise,
-      start: () => Promise.race([promise, new Promise(r => { timer = setTimeout(r, this.responseTimeoutMs, null); })])
-        .finally(() => { clearTimeout(timer); this.pending = null; }),
+      cancel: () => {
+        if (this.pending?.msgId === msgId) {
+          const pending = this.pending;
+          this.pending = null;
+          clearTimeout(pending.timer);
+          pending.reject(new Error('send aborted'));
+        }
+      },
     };
   }
   async transfer(msgId, data) {
     if (this.busy) throw new Error('stop-and-wait: transfer already running');
     this.busy = true;
+    this.abortError = null;
     try {
       const frames = split(msgId, data);
       const begin = this.now();
-      
       for (let attempt = 0; attempt <= this.retries; attempt++) {
-        const waiter = this.wait(msgId); // registered first: a NACK can arrive mid-send
-        let early = null;
-        waiter.promise.then(f => { early = f; });
+        if (this.abortError) throw this.abortError;
+        const waiter = this.wait(msgId); // register before sending; NACK may arrive mid-send
         const start = this.now();
         this.log({ event: 'attempt', msgId, attempt, size: data.length });
-        for (const f of frames) {
-          if (early) break;
-          await this.send(f);
+        let sent;
+        try {
+          for (const f of frames) {
+            if (this.abortError) throw this.abortError;
+            await this.send(f);
+          }
+          sent = this.now();
+        } catch (error) {
+          waiter.cancel();
+          await waiter.promise.catch(() => {});
+          throw error;
         }
-        const sent = this.now();
-        const reply = early ?? await waiter.start();
-        if (early) this.pending = null;
+        const reply = await waiter.promise;
+        if (this.abortError) throw this.abortError;
         const done = this.now();
-        // Conservative upper bound for "time since the receiver first committed".
+        // Conservative bound: include the entire transfer from before the first
+        // send, not merely the interval after the first frame sequence completed.
         const retryWindowMs = attempt ? done - begin : 0;
         const result = {
           msgId, size: data.length, attempt, retryWindowMs, cacheWindowExceeded: retryWindowMs >= CACHE_MS,
@@ -168,7 +201,11 @@ export class Sender {
         await new Promise(r => setTimeout(r, this.backoffMs));
       }
     } finally {
-      this.busy = false; this.pending = null;
+      this.busy = false;
+      if (this.pending) {
+        clearTimeout(this.pending.timer);
+        this.pending = null;
+      }
     }
   }
   finish(result) { this.log({ event: 'result', ...result }); return result; }
