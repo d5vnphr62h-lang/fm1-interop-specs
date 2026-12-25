@@ -102,18 +102,20 @@ No files under `tools/measure/**` were changed. This report is documentation-onl
 
 ## Follow-up against replacement baseline PR #13 — 25 December 2026
 
-PR #13 (`consolidate/phase-a-measurement-metrics`, head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`) is the proposed replacement for PR #10. The following status is based on the current PR #13 source, not the historical PR #10 head above.
+PR #13 (`consolidate/phase-a-measurement-metrics`, validated head `2f3a9f619bf3d88991e8a9c989b9908ca0b2674a`) is the functional successor to PR #10.
 
 | Finding | Current status on PR #13 | Evidence |
 |---|---|---|
-| F-01 invalid packet size can stall packetizer | **OPEN** | `bleEncode()` still accepts values such as 0 or 1 without a runtime guard. |
-| F-02 packet size / ATT capacity | **PARTIAL** | Profile guardrails exist, but no negotiated MTU is exposed, no upper bound is enforced, and the UI still labels the field generically. |
-| F-03 disconnect during transfer | **OPEN** | The sender still dereferences the mutable outer `link`; no abort path settles a pending ACK wait or prevents retry after reconnect. |
-| F-04 retry-window metric | **OPEN** | `firstSent` is recorded after the first complete frame sequence is sent, so the metric is not a conservative upper bound for receiver cache age. |
-| F-05 DataView bounds | **FIXED** | The notification handler now constructs a byte view using `buffer`, `byteOffset` and `byteLength`; a non-zero-offset mock test exists. |
-| F-06 BLE-MIDI header validation | **OPEN** | `bleDecode()` still skips the first byte without validating the BLE-MIDI header/reserved bit or rejecting empty malformed packets. |
-| F-07 ACK/NACK semantic validation | **OPEN** | Generic parsing still does not enforce ACK empty payload and NACK one-byte reason with `seq=0,total=1`. |
+| F-01 invalid packet size | **FIXED** | `bleEncode()` validates integer packet sizes 5..20; tests reject 0, 1, 4, 21, 64 and fractional values. |
+| F-02 packet size / ATT capacity | **PARTIAL** | Conservative 20-byte cap enforced in UI and encoder. Web Bluetooth does not expose negotiated ATT MTU; no physical MTU measurement is available. |
+| F-03 disconnect during transfer | **FIXED** | Sender captures the selected link per transfer; disconnect cancels pending ACK wait and does not retry on a new link. |
+| F-04 retry-window metric | **FIXED** | Metric begins before the first send attempt and includes the full retry/backoff interval. |
+| F-05 DataView bounds | **FIXED** | DataView byte offset/length preserved and covered by mock test. |
+| F-06 BLE-MIDI header/timestamp parsing | **FIXED** | Header/reserved bits validated; full timestamp byte range decoded by following SysEx/real-time status; malformed packets rejected. |
+| F-07 ACK/NACK semantic validation | **FIXED** | ACK must have empty payload; NACK exactly one defined reason; both seq=0,total=1. DATA sequence errors remain available to receiver logic for protocol NACK. |
 
-PR #13's CI run 51705054024 passed the syntax, protocol/metrics, mocked Web MIDI/GATT and 4,860-case BLE packet boundary suite. That is software/mock evidence only and does not close the open findings above or prove physical BLE interoperability.
+Exact-head CI run [51832067721](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51832067721) passed JavaScript syntax and protocol/metrics/transport tests on head `2f3a9f619bf3d88991e8a9c989b9908ca0b2674a`. The test sweep now covers 1,296 combinations: 16 supported packet sizes (5..20), 9 timestamp values and 9 payload lengths through 2032 bytes.
 
-**Disposition:** PR #13 is the correct functional successor to PR #10, but it should remain Draft until the open sender findings are either fixed and tested or explicitly dispositioned by the owner. PR #12 now targets PR #13 as its base and must not be merged independently of the sender baseline and owner approval.
+**Remaining limitation:** F-02 is not fully closed until real negotiated MTU/connection behaviour is measured on hardware. Browser/mock tests are not physical BLE interoperability proof.
+
+**Disposition:** PR #13 is the correct replacement baseline for PR #10. Keep PR #13 Draft until owner review. The Android peer is being moved to a clean branch based directly on PR #13; the historical PR #12 branch had diverged ancestry and should not be merged as-is.
