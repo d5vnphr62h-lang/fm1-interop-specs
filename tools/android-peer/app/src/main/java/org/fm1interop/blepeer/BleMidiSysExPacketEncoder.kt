@@ -13,8 +13,8 @@ internal object BleMidiSysExPacketEncoder {
             (sysexMessage.last().toInt() and 0xFF) == 0xF7) {
             "Expected one complete SysEx message"
         }
-        require(sysexMessage.size <= 18) {
-            "SysEx message exceeds the single-packet BLE-MIDI payload limit"
+        require(sysexMessage.size <= 17) {
+            "SysEx message exceeds the conservative single-packet BLE-MIDI payload limit"
         }
 
         val ms = (elapsedMs and 0x1FFFL).toInt()
