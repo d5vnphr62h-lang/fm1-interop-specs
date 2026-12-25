@@ -142,6 +142,8 @@ class MainActivity : Activity() {
         gatt = manager.openGattServer(this, serverCallback)
         if (gatt?.addService(service) != true) {
             status.text = "Could not register BLE-MIDI GATT service"
+            try { gatt?.close() } catch (_: Exception) {}
+            gatt = null
             return
         }
         status.text = "Registering BLE-MIDI GATT service…"
@@ -206,6 +208,8 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     status.text = "GATT service registration failed: $statusCode"
                     log("SERVICE_ADD_FAIL code=$statusCode")
+                    try { gatt?.close() } catch (_: Exception) {}
+                    gatt = null
                 }
             }
         }
@@ -350,9 +354,10 @@ class MainActivity : Activity() {
         BleMidiSysExPacketEncoder.encode(sysexMessage, android.os.SystemClock.elapsedRealtime())
 
     private fun stopPeer() {
-        if (!hasBluetoothPermissions()) return
-        try { advertiser?.stopAdvertising(advertiseCallback) } catch (_: Exception) {}
-        gatt?.close()
+        try {
+            if (hasBluetoothPermissions()) advertiser?.stopAdvertising(advertiseCallback)
+        } catch (_: Exception) {}
+        try { gatt?.close() } catch (_: Exception) {}
         gatt = null
         activeDevice = null
         centralSession.clear()
