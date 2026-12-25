@@ -1,82 +1,58 @@
 # Android BLE-MIDI peer — current review update
 
-**Date:** 24 December 2026  
+**Date:** 25 December 2026  
 **Repository:** `d5vnphr62h-lang/fm1-interop-specs`  
 **PR:** [#12 — Android BLE-MIDI GATT test peer](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/12)  
 **Branch:** `chatgpt/android-ble-midi-peer`  
-**Current PR head:** `ef2768073738919672f340feb23da54f421520af` (documentation-only commits after the validated code head `3b1c9395b2ce8f3a497d54190f219f9ab6e637bf`)  
+**Current PR head:** `45c09f6727c8db68f9de4d4169dbcbb86321c462`  
+**Base:** PR #13 branch `consolidate/phase-a-measurement-metrics`, head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`  
 **State:** Open / Draft / Unmerged
 
 ## Current CI evidence
 
-- [GitHub Actions run 51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51607183985): **SUCCESS**.
-- The workflow runs `gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`.
-- Android compile/build, JVM unit tests and APK upload all passed.
-- Unit-test suite: **23 tests** — 15 v0.3 receiver-core tests and 8 BLE-MIDI SysEx packet-decoder tests.
-- APK artifact: `fm1-ble-midi-peer-debug-apk`, ID `17776902098`, size 839,667 bytes.
-- Artifact ZIP SHA-256: `d959b6d682ac2f027fdbce4a4478177f77ae1fafe9e882f21551b0973fa62244`.
-- [Download artifact from the Actions run](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51606727683).
+- Earlier run [51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51607183985) passed Android build, the previous 23 JVM tests and APK upload on source commit `3b1c9395b2ce8f3a497d54190f219f9ab6e637bf`.
+- After that validated source commit, the Android response encoder was corrected to put a BLE-MIDI timestamp immediately before F7.
+- Added three JVM encoder tests. Current suite: **26 tests** (15 receiver-core, 8 inbound packet-decoder, 3 outbound packet-encoder).
+- New workflow runs for the current PR head: push run [51818575278](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818575278) and pull-request run [51818580395](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818580395). Both were in progress at the time of this update. Do not claim the new revision passed until they finish.
 
-## BLE-MIDI packet review
+## BLE-MIDI response encoder correction
 
-The implementation was checked against BLE-MIDI 1.0 (MMA/AMEI RP-052), especially the packet format and multi-packet SysEx rules:
+The prior Android notification encoder emitted a timestamp before F0 but not before the final F7. The PR #13 browser packetizer does place a timestamp before F7. The Android response path now uses `BleMidiSysExPacketEncoder`, which emits:
 
-- Every BLE characteristic packet begins with a header byte; bit 7 is set and reserved bit 6 is clear.
-- The first packet of a SysEx message carries a timestamp byte before F0.
-- A SysEx continuation packet starts with the BLE header and raw SysEx data; it does **not** carry a timestamp byte.
-- System Real-Time messages may interrupt SysEx and must have their own timestamp byte.
-- The final F7 must be preceded by a timestamp byte.
-- Characteristic values must fit within negotiated ATT MTU minus 3 bytes.
+- BLE-MIDI header;
+- timestamp + F0;
+- SysEx body;
+- timestamp + F7.
 
-The existing PR #10 sender uses the expected SysEx pattern: timestamp + F0 at the start, header-only continuation packets, and timestamp + F7 at the end. Its JS round-trip fixture does cover split frames, but it does not prove Android interoperability. The Android receiver now has independent packet-level tests for these cases.
+The helper is constrained to one short characteristic packet. The v0.3 ACK/NACK response frames fit within the conservative 20-byte characteristic payload. Three JVM tests cover exact timestamp placement, ACK/NACK sizing, and invalid/oversized messages.
 
-### Corrections made in PR #12
+## BLE-MIDI inbound decoder
 
-1. Added `BleMidiSysExPacketDecoder.kt`, a transport-only decoder for the SysEx path.
-2. Enforced BLE header reserved-bit validation.
-3. Removed timestamp bytes from the SysEx byte stream while preserving System Real-Time bytes for the common MIDI stream layer.
-4. Consumed timestamp/status pairs atomically. This avoids treating a high-valued timestamp byte as a second timestamp when it precedes a real-time byte followed by another timestamp (including the upper timestamp range).
-5. Corrected the SysEx stream handling in `MainActivity.kt`: real-time bytes are logged and excluded from SysEx payload; a non-real-time status other than F7 aborts the current SysEx; F0 restarts it.
-6. Bounded the untrusted SysEx frame accumulator to the v0.3 maximum of 25 bytes, including F0/F7.
-7. Added the BLE-MIDI characteristic READ property and an empty read response for the initial characteristic read.
+The implementation strips packet headers/timestamps, preserves MIDI real-time bytes for the common stream layer, and recognizes SysEx continuation packets (header then data, with no timestamp). Tests cover:
 
-### BLE packet decoder test coverage
-
-File: `tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoderTest.kt`
-
-- Single-packet SysEx with both timestamps stripped.
-- Multi-packet continuation without an inserted timestamp.
-- Timestamped System Real-Time byte inside SysEx.
-- Continuation packet beginning with timestamped System Real-Time.
-- Continuation packet beginning with raw SysEx data.
+- Single-packet SysEx and timestamp removal.
+- Continuation packets without invented timestamps.
+- Timestamped System Real-Time bytes inside SysEx.
+- High timestamp values around real-time and EOX.
 - Invalid reserved header bit and missing initial timestamp.
-- High timestamp values around real-time and EOX, guarding against an ambiguous-byte parsing regression.
-- A maximum 25-byte v0.3 frame split across two 20-byte ATT payloads (20-byte first packet, 9-byte continuation).
+- A maximum 25-byte v0.3 frame split across two 20-byte ATT payloads.
 
-### Current implementation files
+## v0.3 receiver core
 
-- [BLE-MIDI SysEx packet decoder](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/3b1c9395b2ce8f3a497d54190f219f9ab6e637bf/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoder.kt)
-- [Android GATT peer and SysEx ingress](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/MainActivity.kt)
-- [BLE-MIDI packet decoder tests](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/test/java/org/fm1interop/blepeer/BleMidiSysExPacketDecoderTest.kt)
-- [v0.3 receiver core](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/main/java/org/fm1interop/blepeer/V03ReceiverCore.kt)
-- [v0.3 receiver tests](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d3fddd43c23f3c972cd7f50339efbff62664c886/tools/android-peer/app/src/test/java/org/fm1interop/blepeer/V03ReceiverCoreTest.kt)
+The transport-independent receiver implements the DATA path, ACK/NACK, one active transfer, sequence checks, duplicate handling, 8-entry / 30-second completion cache, commit rejection and disconnect reset. Reassembly timeout and sender retry/backoff values remain open pending physical measurements.
 
 ## Still open — do not claim hardware conformance
 
 - No physical Nubia Android 16 ↔ iPhone Bluefy connection has been tested.
 - No real negotiated MTU or connection-interval measurement has been captured.
-- No physical confirmation that Bluefy sends the exact continuation/timestamp pattern assumed by the sender-side implementation.
-- No timing reconstruction is implemented; timestamp bytes are transport framing and are removed before the v0.3 SysEx parser. This is acceptable for the current framed SysEx test path, but must not be generalized to arbitrary MIDI timing.
+- No physical confirmation that Bluefy sends the exact packet stream expected by the Android decoder.
 - Reassembly timeout, response timeout, retry count and backoff remain measurement-dependent and open.
-- PR #10's sender and its BLE encoder remain a separate dependency; `tools/measure/**` was not modified.
+- PR #13 sender transport tests are deterministic software/mock tests, not physical BLE validation.
 
 ## Scope and governance
 
 - Android peer is test tooling only.
-- No FM-1 firmware, product code, presets, or Phase B changes.
-- No changes to `tools/measure/**`.
-- PR #12 remains Draft and unmerged. Do not merge it independently of PR #10 and owner approval.
-
-## Reference
-
-The BLE-MIDI 1.0 packet format and SysEx continuation requirements are documented in the MMA specification, particularly §§7–8. The v0.3 frame protocol remains defined by the repository's `SPEC.md`; this BLE transport work does not change it.
+- No FM-1 firmware, product code, presets or Phase B changes.
+- PR #12 remains Draft and unmerged.
+- PR #13 is the shared measurement-tool baseline; PR #10 is superseded and should not be merged independently.
+- No physical hardware validation is claimed.
