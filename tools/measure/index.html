@@ -60,11 +60,13 @@ $('start').onclick = () => guard(async () => {
       msgId = (msgId + 1) & 0x7F;
       const data = Array.from({ length: num('size') }, () => Math.floor(Math.random() * 128));
       const r = await sender.transfer(msgId, data);
-      tally[r.outcome] = (tally[r.outcome] ?? 0) + 1;\n      $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
+      tally[r.outcome] = (tally[r.outcome] ?? 0) + 1;
+      $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
       if (r.cacheWindowExceeded) tally.over30s = (tally.over30s ?? 0) + 1;
       $('status').textContent = `${i + 1}/${num('count')} ${JSON.stringify(tally)}`;
     }
-    log.add({ event: 'run_end', stopped: stop, tally });\n    $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
+    log.add({ event: 'run_end', stopped: stop, tally });
+    $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
   } finally { running = false; }
 });
 </script>
