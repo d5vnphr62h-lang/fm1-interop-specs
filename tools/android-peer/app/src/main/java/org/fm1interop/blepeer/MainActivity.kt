@@ -269,12 +269,11 @@ class MainActivity : Activity() {
             offset: Int,
             value: ByteArray
         ) {
+            val cccdMode = BleMidiCccd.parse(value, offset, preparedWrite)
             if (descriptor.uuid == cccdUuid &&
                 centralSession.isActive(device.address) &&
-                !preparedWrite && offset == 0 &&
-                (value.contentEquals(byteArrayOf(0x00, 0x00)) ||
-                 value.contentEquals(byteArrayOf(0x01, 0x00)))) {
-                notificationsEnabled = value[0].toInt() == 1
+                cccdMode != null) {
+                notificationsEnabled = cccdMode == BleMidiCccdMode.NOTIFY
                 @Suppress("DEPRECATION")
                 descriptor.value = value.copyOf()
                 if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
