@@ -27,7 +27,8 @@ export async function bleLink(packetSize, onMessage, onClose) {
   const ch = await (await server.getPrimaryService(SERVICE)).getCharacteristic(CHARACTERISTIC);
   const decoder = new StreamDecoder();
   ch.addEventListener('characteristicvaluechanged', e => {
-    decoder.push(bleDecode(new Uint8Array(e.target.value.buffer))).forEach(onMessage);
+    const value = e.target.value;
+    decoder.push(bleDecode(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))).forEach(onMessage);
   });
   await ch.startNotifications();
   return {
