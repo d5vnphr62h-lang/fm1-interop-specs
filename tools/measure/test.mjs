@@ -44,7 +44,7 @@ for (const v of load('v0.2-stream-vectors.json').vectors) {
   assert.deepEqual(packets.flatMap(P.bleDecode), sysex);
 }
 
-for (const size of [20, 21, 23, 64]) {
+for (const size of [5, 17, 20]) {
   for (let len = 0; len <= 16; len++) {
     const f = P.frame(P.DATA, 5, 0, 1, Array.from({ length: len }, (_, i) => i));
     const packets = P.bleEncode(f, 8000, size);
