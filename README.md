@@ -21,7 +21,9 @@ This repository is a standalone proposal for transport-independent interoperabil
 
 ## Protocol baseline
 
-The current proposal is **v0.3**, defined in [SPEC.md](SPEC.md). The text below and the existing fixtures describe the earlier v0.2 ([docs/SPEC-v0.2.md](docs/SPEC-v0.2.md)):
+The current proposal is **v0.3**, defined in [SPEC.md](SPEC.md). The earlier, incompatible v0.2 frame is retained in [docs/SPEC-v0.2.md](docs/SPEC-v0.2.md), with its historical fixtures in `test-vectors/v0.2-*.json`. The current v0.3 fixtures are in [test-vectors/v0.3-vectors.json](test-vectors/v0.3-vectors.json).
+
+The v0.2 frame format (historical only) was:
 
 ```text
 F0 7D msg_id seq total payload[0..N-1] xor_chk F7
