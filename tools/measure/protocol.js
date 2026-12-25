@@ -176,6 +176,8 @@ export class Sender {
           for (const f of frames) {
             if (this.abortError) throw this.abortError;
             await this.send(f);
+            if (this.abortError) throw this.abortError;
+            if (!this.pending) break; // an early ACK/NACK arrived while sending
           }
           sent = this.now();
         } catch (error) {
@@ -217,6 +219,7 @@ export function bleEncode(sysex, ms, packetSize = 20) {
   if (sysex.length < 2 || sysex[0] !== 0xF0 || sysex.at(-1) !== 0xF7) throw new RangeError('expected one complete SysEx message');
   if (sysex.some(b => !Number.isInteger(b) || b < 0 || b > 0x7F && b !== 0xF0 && b !== 0xF7)) throw new RangeError('invalid SysEx data byte');
   if (!Number.isInteger(ms) || ms < 0 || ms > 0x1FFF) throw new RangeError('BLE-MIDI timestamp must be 0..8191');
+  if (sysex.slice(1, -1).some(b => b >= 0x80)) throw new RangeError('SysEx payload must contain only 7-bit data bytes');
   if (!Number.isInteger(packetSize) || packetSize < 5 || packetSize > 20) throw new RangeError('BLE-MIDI packet size must be an integer from 5 through 20');
   const header = 0x80 | ((ms >> 7) & 0x3F), ts = 0x80 | (ms & 0x7F);
   const stream = [ts, ...sysex.slice(0, -1), ts, 0xF7];
