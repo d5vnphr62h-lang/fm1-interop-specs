@@ -93,6 +93,31 @@ for (const size of [20, 21, 23, 64]) {
   }
 }
 
+// Exercise the Web MIDI adapter with mock ports: complete SysEx input,
+// exact output bytes, and disconnect notification.
+{
+  const sent = [];
+  const input = { name: 'mock MIDI in', async open() {} };
+  const output = { name: 'mock MIDI out', async open() {}, send(bytes) { sent.push([...bytes]); } };
+  const access = {
+    inputs: new Map([['in-1', input]]),
+    outputs: new Map([['out-1', output]]),
+    onstatechange: null,
+  };
+  const received = [];
+  let disconnected = 0;
+  const link = await (await import('./transport.js')).midiLink(
+    access, 'in-1', 'out-1', bytes => received.push(bytes), () => disconnected++,
+  );
+  const message = P.frame(P.DATA, 22, 0, 1, [4, 3, 2, 1]);
+  input.onmidimessage({ data: new Uint8Array(message) });
+  assert.deepEqual(received, [message], 'Web MIDI input must deliver complete SysEx');
+  link.send(message);
+  assert.deepEqual(sent, [message], 'Web MIDI output must preserve exact SysEx bytes');
+  access.onstatechange({ port: { state: 'disconnected', id: 'out-1' } });
+  assert.equal(disconnected, 1, 'disconnecting either selected MIDI port must notify the link');
+}
+
 // Lost ACKs: the retransmission is acknowledged again and committed once.
 async function run(lose, retries = 3) {
   let commits = 0, acks = 0;
