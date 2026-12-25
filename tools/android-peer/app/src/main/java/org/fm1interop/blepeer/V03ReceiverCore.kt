@@ -16,6 +16,8 @@ internal class V03ReceiverCore(
     private val parts = ArrayList<ByteArray>()
     private val cache = ArrayDeque<CacheEntry>()
     private var rejectedId = -1
+    var duplicateConflictCount: Int = 0
+        private set
 
     init { require(maxSize in 0..2032) }
 
@@ -25,6 +27,7 @@ internal class V03ReceiverCore(
         parts.clear()
         cache.clear()
         rejectedId = -1
+        duplicateConflictCount = 0
     }
 
     fun accept(frame: ByteArray): ByteArray? {
@@ -69,7 +72,10 @@ internal class V03ReceiverCore(
             parts.clear()
         }
         if (count != total) return null
-        if (seq < parts.size) return null // identical and conflicting duplicates both preserve transfer
+        if (seq < parts.size) {
+            if (!parts[seq].contentEquals(payload)) duplicateConflictCount++
+            return null
+        }
         if (seq > parts.size) {
             activeId = -1; total = 0; parts.clear()
             return nack(id, 2)
