@@ -4,7 +4,7 @@
 **Repository:** `d5vnphr62h-lang/fm1-interop-specs`  
 **PR:** [#12 — Android BLE-MIDI GATT test peer](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/12)  
 **Branch:** `chatgpt/android-ble-midi-peer`  
-**Current PR head:** `45c09f6727c8db68f9de4d4169dbcbb86321c462`  
+**Current PR head:** `12de9551ccbfafc5b719450e21bfdc85862cdde1`  
 **Base:** PR #13 branch `consolidate/phase-a-measurement-metrics`, head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`  
 **State:** Open / Draft / Unmerged
 
@@ -13,7 +13,7 @@
 - Earlier run [51607183985](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51607183985) passed Android build, the previous 23 JVM tests and APK upload on source commit `3b1c9395b2ce8f3a497d54190f219f9ab6e637bf`.
 - After that validated source commit, the Android response encoder was corrected to put a BLE-MIDI timestamp immediately before F7.
 - Added three JVM encoder tests. Current suite: **26 tests** (15 receiver-core, 8 inbound packet-decoder, 3 outbound packet-encoder).
-- New workflow runs for the current PR head: push run [51818575278](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818575278) and pull-request run [51818580395](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818580395). Both were in progress at the time of this update. Do not claim the new revision passed until they finish.
+- New workflow runs for the current PR head: push run [51818663475](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818575278) and pull-request run [51818670711](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51818580395). Both were still in progress at the latest check. Do not claim the new revision passed until they finish.
 
 ## BLE-MIDI response encoder correction
 
