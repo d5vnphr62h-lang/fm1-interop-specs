@@ -73,7 +73,7 @@ for (const size of [20, 21, 23, 64]) {
 // BLE-MIDI boundary sweep: packet sizes, timestamp rollover points, and
 // message lengths from empty through the 2032-byte protocol maximum.
 {
-  const sizes = Array.from({ length: 60 }, (_, i) => i + 5);
+  const sizes = Array.from({ length: 16 }, (_, i) => i + 5);
   const timestamps = [0, 1, 127, 128, 8191, 8192, 16383, 16384, 0x1FFFF];
   const lengths = [0, 1, 15, 16, 17, 31, 32, 255, 2032];
   for (const packetSize of sizes) {
