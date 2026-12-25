@@ -53,7 +53,8 @@ $('start').onclick = () => guard(async () => {
   if (!link) throw new Error('not connected');
   running = true; stop = false;
   try {
-    const activeLink = link;\n    sender = new Sender({ send: f => activeLink.send(f), log: e => log.add(e), responseTimeoutMs: num('timeout'), retries: num('retries'), backoffMs: num('backoff') });
+    const activeLink = link;
+    sender = new Sender({ send: f => activeLink.send(f), log: e => log.add(e), responseTimeoutMs: num('timeout'), retries: num('retries'), backoffMs: num('backoff') });
     const tally = {};
     log.add({ event: 'run_start', ...settings() });
     for (let i = 0; i < num('count') && !stop; i++) {
