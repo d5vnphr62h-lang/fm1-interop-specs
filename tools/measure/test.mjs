@@ -64,6 +64,11 @@ assert.deepEqual(summary, {
   responseMedianMs: 20, responseP99Ms: 30, responseMaxMs: 30,
   maxInterFrameGapMs: 7.25, duplicateFrames: 1, cacheWindowExceeded: 1,
 });
-assert.equal(toCsv([{ a: 'x,y', b: 'quote"ok' }, { a: 2, b: null }]),
+assert.equal(summarize([
+  { event: 'result', outcome: 'ack', responseMs: 10 },
+  { event: 'result', outcome: 'ack', responseMs: 30 },
+]).responseMedianMs, 20);
+assert.equal(summarize([]).responseMedianMs, null);
+assert.equal(toCsv([{ a: 'x,y', b: 'quote"ok', meta: { nested: true } }, { a: 2, b: null }]),
   '"a","b"\n"x,y","quote""ok"\n"2",""');
 console.log('PASS: measurement tool tests (no hardware, no transport)');
