@@ -64,5 +64,5 @@ assert.deepEqual(summary, {
   maxInterFrameGapMs: 7.25, duplicateFrames: 1, cacheWindowExceeded: 1,
 });
 assert.equal(toCsv([{ a: 'x,y', b: 'quote"ok' }, { a: 2, b: null }]),
-  '"a","b"\\n"x,y","quote""ok"\\n"2",""');
+  '"a","b"\n"x,y","quote""ok"\n"2",""');
 console.log('PASS: measurement tool tests (no hardware, no transport)');
