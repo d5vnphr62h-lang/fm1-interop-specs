@@ -96,3 +96,24 @@ The generic parser checks framing, version, checksum, maximum frame length and k
 **PR #10 remains unaudited for physical BLE interoperability.** The static review found issues that should be corrected in PR #10 before its sender can be treated as a dependable measurement instrument.
 
 No files under `tools/measure/**` were changed. This report is documentation-only on PR #12's branch. No PR was merged, no firmware was touched, and no physical test is claimed.
+
+
+---
+
+## Follow-up against replacement baseline PR #13 — 25 December 2026
+
+PR #13 (`consolidate/phase-a-measurement-metrics`, head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`) is the proposed replacement for PR #10. The following status is based on the current PR #13 source, not the historical PR #10 head above.
+
+| Finding | Current status on PR #13 | Evidence |
+|---|---|---|
+| F-01 invalid packet size can stall packetizer | **OPEN** | `bleEncode()` still accepts values such as 0 or 1 without a runtime guard. |
+| F-02 packet size / ATT capacity | **PARTIAL** | Profile guardrails exist, but no negotiated MTU is exposed, no upper bound is enforced, and the UI still labels the field generically. |
+| F-03 disconnect during transfer | **OPEN** | The sender still dereferences the mutable outer `link`; no abort path settles a pending ACK wait or prevents retry after reconnect. |
+| F-04 retry-window metric | **OPEN** | `firstSent` is recorded after the first complete frame sequence is sent, so the metric is not a conservative upper bound for receiver cache age. |
+| F-05 DataView bounds | **FIXED** | The notification handler now constructs a byte view using `buffer`, `byteOffset` and `byteLength`; a non-zero-offset mock test exists. |
+| F-06 BLE-MIDI header validation | **OPEN** | `bleDecode()` still skips the first byte without validating the BLE-MIDI header/reserved bit or rejecting empty malformed packets. |
+| F-07 ACK/NACK semantic validation | **OPEN** | Generic parsing still does not enforce ACK empty payload and NACK one-byte reason with `seq=0,total=1`. |
+
+PR #13's CI run 51705054024 passed the syntax, protocol/metrics, mocked Web MIDI/GATT and 4,860-case BLE packet boundary suite. That is software/mock evidence only and does not close the open findings above or prove physical BLE interoperability.
+
+**Disposition:** PR #13 is the correct functional successor to PR #10, but it should remain Draft until the open sender findings are either fixed and tested or explicitly dispositioned by the owner. PR #12 now targets PR #13 as its base and must not be merged independently of the sender baseline and owner approval.
