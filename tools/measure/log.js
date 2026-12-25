@@ -54,7 +54,7 @@ export function makeLog(out, meta) {
       a.href = URL.createObjectURL(new Blob([toCsv(events)], { type: 'text/csv' }));
       a.download = `${name}-${Date.now()}.csv`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
   };
 }
