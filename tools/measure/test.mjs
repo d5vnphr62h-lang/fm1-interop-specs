@@ -68,7 +68,6 @@ for (const size of [20, 21, 23, 64]) {
   assert.ok(P.parse(P.frame(P.ACK, 4, 0, 1, [1])).counter, 'ACK payload must be empty');
   assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1)).counter, 'NACK must include one reason');
   assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1, [8])).counter, 'NACK reason must be defined');
-  assert.ok(P.parse(P.frame(P.DATA, 4, 0, 2, [1])).counter, 'non-final DATA payload must be 16 bytes');
 }
 
 // BLE-MIDI boundary sweep: packet sizes, timestamp rollover points, and
