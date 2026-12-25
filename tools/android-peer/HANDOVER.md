@@ -17,7 +17,7 @@ This is test tooling only. It must not be used as an FM-1, must not modify firmw
 ## Target topology
 
 1. Nubia Z2462N / Android 16: native Android app, BLE advertiser + GATT server.
-2. iPhone: Bluefy opens the sender page from PR #10 over HTTPS.
+2. iPhone: Bluefy opens the sender page from PR #13 over HTTPS.
 3. Bluefy connects to the BLE-MIDI service and sends v0.3 SysEx DATA frames.
 4. Android reassembles frames, commits each complete message once, and sends ACK/NACK through BLE-MIDI notifications.
 
