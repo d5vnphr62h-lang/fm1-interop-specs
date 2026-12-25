@@ -20,7 +20,7 @@ export function summarize(events) {
 export function toCsv(events) {
   const columns = [...new Set(events.flatMap(e => Object.keys(e)))];
   const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
-  return [columns.map(quote).join(','), ...events.map(e => columns.map(k => quote(e[k])).join(','))].join('\\n');
+  return [columns.map(quote).join(','), ...events.map(e => columns.map(k => quote(e[k])).join(','))].join('\n');
 }
 
 export function makeLog(out, meta) {
@@ -33,7 +33,7 @@ export function makeLog(out, meta) {
       events.push(entry);
       // Redraw at most 4 times a second, so that logging does not slow the measurement.
       recent = [entry, ...recent.slice(0, 29)];
-      timer ??= setTimeout(() => { timer = null; out.textContent = recent.map(x => JSON.stringify(x)).join('\\n'); }, 250);
+      timer ??= setTimeout(() => { timer = null; out.textContent = recent.map(x => JSON.stringify(x)).join('\n'); }, 250);
     },
     download(name) {
       const body = { exported: new Date().toISOString(), userAgent: navigator.userAgent, ...meta(), events };
