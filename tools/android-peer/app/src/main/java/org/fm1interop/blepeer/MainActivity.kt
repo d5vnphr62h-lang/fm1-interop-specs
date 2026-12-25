@@ -47,6 +47,7 @@ class MainActivity : Activity() {
     private var gatt: BluetoothGattServer? = null
     private var advertiser: BluetoothLeAdvertiser? = null
     private var activeDevice: android.bluetooth.BluetoothDevice? = null
+    private val centralSession = SingleCentralSession()
     private var midiCharacteristic: BluetoothGattCharacteristic? = null
     private var advertising = false
     private var notificationsEnabled = false
@@ -175,7 +176,7 @@ class MainActivity : Activity() {
             offset: Int,
             characteristic: BluetoothGattCharacteristic
         ) {
-            if (characteristic.uuid != midiUuid || offset != 0) {
+            if (characteristic.uuid != midiUuid || offset != 0 || !centralSession.isActive(device.address)) {
                 gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
                 return
             }
@@ -200,6 +201,11 @@ class MainActivity : Activity() {
         override fun onConnectionStateChange(device: android.bluetooth.BluetoothDevice, statusCode: Int, newState: Int) {
             runOnUiThread {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    if (!centralSession.connect(device.address)) {
+                        log("CENTRAL_REJECTED second central")
+                        gatt?.cancelConnection(device)
+                        return@runOnUiThread
+                    }
                     activeDevice = device
                     receiver.resetConnection()
                     sysex.clear()
@@ -207,11 +213,16 @@ class MainActivity : Activity() {
                     log("CENTRAL_CONNECTED")
                     status.text = "Connected: ${device.address}"
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                    activeDevice = null
-                    receiver.resetConnection()
-                    sysex.clear()
-                    log("CENTRAL_DISCONNECTED")
-                    status.text = if (advertising) "Advertising: FM1-BLE-PEER" else "Stopped"
+                    if (centralSession.disconnect(device.address)) {
+                        activeDevice = null
+                        receiver.resetConnection()
+                        sysex.clear()
+                        notificationsEnabled = false
+                        log("CENTRAL_DISCONNECTED")
+                        status.text = if (advertising) "Advertising: FM1-BLE-PEER" else "Stopped"
+                    } else {
+                        log("NON_OWNER_CENTRAL_DISCONNECTED")
+                    }
                 }
             }
         }
@@ -225,7 +236,7 @@ class MainActivity : Activity() {
             offset: Int,
             value: ByteArray
         ) {
-            if (characteristic.uuid != midiUuid || preparedWrite || offset != 0) {
+            if (characteristic.uuid != midiUuid || preparedWrite || offset != 0 || !centralSession.isActive(device.address)) {
                 if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
                 return
             }
@@ -242,10 +253,14 @@ class MainActivity : Activity() {
             offset: Int,
             value: ByteArray
         ) {
-            if (descriptor.uuid == cccdUuid && value.size >= 2) {
+            if (descriptor.uuid == cccdUuid &&
+                centralSession.isActive(device.address) &&
+                !preparedWrite && offset == 0 &&
+                (value.contentEquals(byteArrayOf(0x00, 0x00)) ||
+                 value.contentEquals(byteArrayOf(0x01, 0x00)))) {
                 notificationsEnabled = value[0].toInt() == 1
                 @Suppress("DEPRECATION")
-                descriptor.value = value
+                descriptor.value = value.copyOf()
                 if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
                 log("NOTIFICATIONS ${if (notificationsEnabled) "enabled" else "disabled"}")
             } else if (responseNeeded) {
@@ -328,6 +343,9 @@ class MainActivity : Activity() {
         gatt?.close()
         gatt = null
         activeDevice = null
+        centralSession.clear()
+        receiver.resetConnection()
+        sysex.clear()
         advertising = false
         notificationsEnabled = false
         status.text = "Stopped"
