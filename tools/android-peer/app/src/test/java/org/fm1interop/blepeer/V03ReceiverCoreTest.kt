@@ -63,9 +63,19 @@ class V03ReceiverCoreTest {
         assertNull(receiver.accept(frame(1,1,1,3,0x20)))
     }
 
-    @Test fun conflictingDuplicatePreservesTransfer() {
+    @Test fun identicalDuplicateIsIgnoredWithoutConflictCount() {
+        val first = frame(1,1,0,2,0x10)
+        assertNull(receiver.accept(first))
+        assertNull(receiver.accept(first.copyOf()))
+        assertEquals(0, receiver.duplicateConflictCount)
+        assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x20)))
+        assertEquals(1, commits)
+    }
+
+    @Test fun conflictingDuplicateIsCountedAndTransferPreserved() {
         assertNull(receiver.accept(frame(1,1,0,2,0x10)))
         assertNull(receiver.accept(frame(1,1,0,2,0x11)))
+        assertEquals(1, receiver.duplicateConflictCount)
         assertArrayEquals(ack(1), receiver.accept(frame(1,1,1,2,0x20)))
         assertEquals(1, commits)
     }
