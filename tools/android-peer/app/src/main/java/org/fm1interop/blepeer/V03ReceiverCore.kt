@@ -16,6 +16,14 @@ internal class V03ReceiverCore(
     private val parts = ArrayList<ByteArray>()
     private val cache = ArrayDeque<CacheEntry>()
     private var rejectedId = -1
+    var framingErrorCount: Int = 0
+        private set
+    var checksumErrorCount: Int = 0
+        private set
+    var protocolErrorCount: Int = 0
+        private set
+    var sequenceErrorCount: Int = 0
+        private set
     var duplicateConflictCount: Int = 0
         private set
 
@@ -27,6 +35,10 @@ internal class V03ReceiverCore(
         parts.clear()
         cache.clear()
         rejectedId = -1
+        framingErrorCount = 0
+        checksumErrorCount = 0
+        protocolErrorCount = 0
+        sequenceErrorCount = 0
         duplicateConflictCount = 0
     }
 
@@ -38,18 +50,39 @@ internal class V03ReceiverCore(
         // Keep validation in the SPEC's defined order.
         if (frame.size < 9 || frame.size > 25 ||
             (frame[0].toInt() and 0xFF) != 0xF0 ||
-            (frame.last().toInt() and 0xFF) != 0xF7) return null
-        if ((frame[1].toInt() and 0xFF) != 0x7D) return null
-        if ((frame[2].toInt() and 0xFF) != 3) return null
+            (frame.last().toInt() and 0xFF) != 0xF7) {
+            framingErrorCount++
+            return null
+        }
+        if ((frame[1].toInt() and 0xFF) != 0x7D) {
+            protocolErrorCount++
+            return null
+        }
+        if ((frame[2].toInt() and 0xFF) != 3) {
+            protocolErrorCount++
+            return null
+        }
         val payloadLength = frame.size - 9
-        if (payloadLength !in 0..16) return null
+        if (payloadLength !in 0..16) {
+            framingErrorCount++
+            return null
+        }
         val body = frame.sliceArray(2 until frame.size - 2).map { it.toInt() and 0xFF }
-        if (body.any { it > 0x7F }) return null
+        if (body.any { it > 0x7F }) {
+            framingErrorCount++
+            return null
+        }
         var check = 0x2A
         body.forEach { check = check xor it }
-        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0xFF)) return null
+        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0xFF)) {
+            checksumErrorCount++
+            return null
+        }
         val type = body[1]
-        if (type !in 1..3) return null
+        if (type !in 1..3) {
+            protocolErrorCount++
+            return null
+        }
         val id = body[2]
         val seq = body[3]
         val count = body[4]
@@ -60,23 +93,31 @@ internal class V03ReceiverCore(
         if (seq == 0 && rejectedId == id) rejectedId = -1
         if (seq > 0 && rejectedId == id) return null
         if (count !in 1..127 || seq >= count) {
+            protocolErrorCount++
             if (activeId == id) { activeId = -1; total = 0; parts.clear() }
             return nack(id, 1)
         }
         if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
         if (activeId == -1) {
-            if (seq != 0) return nack(id, 2)
+            if (seq != 0) {
+                sequenceErrorCount++
+                return nack(id, 2)
+            }
             if (count * 16 > maxSize) return nack(id, 6)
             activeId = id
             total = count
             parts.clear()
         }
-        if (count != total) return null
+        if (count != total) {
+            duplicateConflictCount++
+            return null
+        }
         if (seq < parts.size) {
             if (!parts[seq].contentEquals(payload)) duplicateConflictCount++
             return null
         }
         if (seq > parts.size) {
+            sequenceErrorCount++
             activeId = -1; total = 0; parts.clear()
             return nack(id, 2)
         }
@@ -90,7 +131,10 @@ internal class V03ReceiverCore(
         val hit = cache.firstOrNull { it.id == id }
         if (hit != null) {
             return if (hit.data.contentEquals(assembled)) makeFrame(2, id, 0, 1, byteArrayOf())
-            else nack(id, 4)
+            else {
+                duplicateConflictCount++
+                nack(id, 4)
+            }
         }
         if (!commit(assembled)) return nack(id, 7)
         cache.addLast(CacheEntry(id, assembled.copyOf(), now))
