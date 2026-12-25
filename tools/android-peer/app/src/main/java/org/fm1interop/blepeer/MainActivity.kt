@@ -319,12 +319,8 @@ class MainActivity : Activity() {
         log("NOTIFY bytes=${packet.size}")
     }
 
-    private fun encodeBleMidi(sysexMessage: ByteArray): ByteArray {
-        val ms = (android.os.SystemClock.elapsedRealtime() and 0x1FFF).toInt()
-        val header = (0x80 or ((ms shr 7) and 0x3F)).toByte()
-        val timestamp = (0x80 or (ms and 0x7F)).toByte()
-        return byteArrayOf(header, timestamp) + sysexMessage
-    }
+    private fun encodeBleMidi(sysexMessage: ByteArray): ByteArray =
+        BleMidiSysExPacketEncoder.encode(sysexMessage, android.os.SystemClock.elapsedRealtime())
 
     private fun stopPeer() {
         if (!hasBluetoothPermissions()) return
