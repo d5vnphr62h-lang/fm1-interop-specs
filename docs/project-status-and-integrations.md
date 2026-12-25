@@ -57,9 +57,9 @@ The central README and this document link to all three product repositories. The
 ## Repository cleanup checkpoint — 2026-12-25
 
 - PR #11, the overlapping alternate Phase A measurement harness, was closed without merging. PR #10 remains the selected measurement-tools base; PR #12 remains the separate Android BLE-MIDI test peer built on #10.
-- PRs #2–#9 are merged and closed. Their corresponding old topic branches are cleanup candidates once their tips are confirmed reachable from `main`.
+- PRs #2–#9 are merged and closed. Their eight corresponding topic branches were compared with `main`; each is 0 commits ahead and is therefore safe to delete as a stale branch. The connected GitHub actions available here do not expose branch deletion, so they remain present.
 - The branches for PR #10 (`claude/measure-tools`) and PR #12 (`chatgpt/android-ble-midi-peer`) must remain while those PRs are open.
-- The closed, unmerged PR #11 branch (`tools/phase-a-measurement-harness`) is also a deletion candidate after preserving any needed review evidence.
+- PR #11 is closed and unmerged, but its branch (`tools/phase-a-measurement-harness`) is 11 commits ahead and 4 commits behind `main`. Do not delete it yet: preserve/export its unique work or explicitly discard it before branch removal.
 - The repository itself should remain active: it owns the standalone specification, versioned schemas/fixtures, and the cross-project boundary register. No downstream product repository is a duplicate of it.
 - Historical v0.2 schemas and fixtures remain useful as a versioned compatibility record; they are not redundant with v0.3 because the versions are explicitly incompatible.
 
