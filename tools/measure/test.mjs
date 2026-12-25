@@ -53,6 +53,24 @@ for (const size of [20, 21, 23, 64]) {
   }
 }
 
+// Reject invalid BLE-MIDI packet sizes, malformed headers, and malformed ACK/NACK shapes.
+{
+  const valid = P.frame(P.DATA, 4, 0, 1, [1, 2, 3]);
+  for (const size of [0, 1, 4, 21, 64, 1.5, NaN]) {
+    assert.throws(() => P.bleEncode(valid, 1, size), RangeError, `invalid packet size ${size}`);
+  }
+  assert.throws(() => P.bleEncode(valid, 8192, 20), RangeError, 'timestamp outside BLE-MIDI range');
+  assert.throws(() => P.bleEncode([0xF0, 0xF7], 0, 20), undefined, 'minimal complete SysEx remains valid');
+  assert.throws(() => P.bleDecode([0x40, 0x80, 0xF0]), RangeError, 'invalid reserved header bits');
+  assert.throws(() => P.bleDecode([0x80]), RangeError, 'header-only packet is invalid');
+  assert.throws(() => P.bleDecode([0x80, 0xC0]), RangeError, 'unsupported channel status is invalid');
+  assert.ok(P.parse(P.frame(P.ACK, 4, 1, 1)).counter, 'ACK seq must be zero');
+  assert.ok(P.parse(P.frame(P.ACK, 4, 0, 1, [1])).counter, 'ACK payload must be empty');
+  assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1)).counter, 'NACK must include one reason');
+  assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1, [8])).counter, 'NACK reason must be defined');
+  assert.ok(P.parse(P.frame(P.DATA, 4, 0, 2, [1])).counter, 'non-final DATA payload must be 16 bytes');
+}
+
 // BLE-MIDI boundary sweep: packet sizes, timestamp rollover points, and
 // message lengths from empty through the 2032-byte protocol maximum.
 {
@@ -151,6 +169,20 @@ async function run(lose, retries = 3) {
   const result = await s.transfer(9, Array.from({ length: 100 }, (_, i) => i & 0x7F));
   return { result, commits };
 }
+// A transport disconnect aborts the pending ACK wait and does not retry.
+{
+  let sends = 0;
+  const sender = new P.Sender({
+    responseTimeoutMs: 1000, retries: 3, backoffMs: 1,
+    send: async () => { sends++; },
+  });
+  const pending = sender.transfer(31, [1, 2, 3]);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  sender.cancel(new Error('transport disconnected'));
+  await assert.rejects(pending, /transport disconnected/);
+  assert.equal(sends, 1, 'disconnect must not trigger retransmission');
+}
+
 let t = await run(2);
 assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1]);
 t = await run(99, 1);
