@@ -42,8 +42,8 @@ const log = makeLog($('log'), () => ({ role: 'sender', link: link?.name, setting
 const onMessage = m => sender?.onMessage(m);
 const onClose = () => { stop = true; link = null; $('status').textContent = 'Disconnected'; log.add({ event: 'disconnect' }); };
 const connected = () => { $('status').textContent = `Connected, ${link.name}`; log.add({ event: 'connect', link: link.name }); };
-$('connectMidi').onclick = () => guard(async () => { link = await midiLink(access, $('in').value, $('out').value, onMessage, onClose); connected(); });
-$('connectBle').onclick = () => guard(async () => { link = await bleLink(num('packet'), onMessage, onClose); connected(); });
+$('connectMidi').onclick = () => guard(async () => { if ($('profile').value !== 'P1') throw new Error('Select profile P1 for Web MIDI / USB.'); link = await midiLink(access, $('in').value, $('out').value, onMessage, onClose); connected(); });
+$('connectBle').onclick = () => guard(async () => { if ($('profile').value === 'P1') throw new Error('Select profile P2 or P3 for BLE-MIDI.'); link = await bleLink(num('packet'), onMessage, onClose); connected(); });
 $('stop').onclick = () => { stop = true; };
 $('save').onclick = () => log.download('sender');
 $('saveCsv').onclick = () => log.downloadCsv('sender');
