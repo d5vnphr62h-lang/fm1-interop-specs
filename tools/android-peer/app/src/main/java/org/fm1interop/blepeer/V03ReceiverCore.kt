@@ -1,0 +1,107 @@
+package org.fm1interop.blepeer
+
+/**
+ * Transport-independent v0.3 DATA receiver core.
+ * The caller supplies a monotonic clock and an application commit function.
+ * Reassembly timeout is intentionally not invented; SPEC v0.3 leaves it open.
+ */
+internal class V03ReceiverCore(
+    private val maxSize: Int = 2032,
+    private val nowMs: () -> Long,
+    private val commit: (ByteArray) -> Boolean
+) {
+    private data class CacheEntry(val id: Int, val data: ByteArray, val at: Long)
+    private var activeId = -1
+    private var total = 0
+    private val parts = ArrayList<ByteArray>()
+    private val cache = ArrayDeque<CacheEntry>()
+    private var rejectedId = -1
+    var duplicateConflictCount: Int = 0
+        private set
+
+    init { require(maxSize in 0..2032) }
+
+    fun resetConnection() {
+        activeId = -1
+        total = 0
+        parts.clear()
+        cache.clear()
+        rejectedId = -1
+        duplicateConflictCount = 0
+    }
+
+    fun accept(frame: ByteArray): ByteArray? {
+        fun nack(id: Int, reason: Int): ByteArray {
+            rejectedId = id
+            return makeFrame(3, id, 0, 1, byteArrayOf(reason.toByte()))
+        }
+        // Keep validation in the SPEC's defined order.
+        if (frame.size < 9 || frame.size > 25 ||
+            (frame[0].toInt() and 0xFF) != 0xF0 ||
+            (frame.last().toInt() and 0xFF) != 0xF7) return null
+        if ((frame[1].toInt() and 0xFF) != 0x7D) return null
+        if ((frame[2].toInt() and 0xFF) != 3) return null
+        val payloadLength = frame.size - 9
+        if (payloadLength !in 0..16) return null
+        val body = frame.sliceArray(2 until frame.size - 2).map { it.toInt() and 0xFF }
+        if (body.any { it > 0x7F }) return null
+        var check = 0x2A
+        body.forEach { check = check xor it }
+        if ((check and 0x7F) != (frame[frame.size - 2].toInt() and 0xFF)) return null
+        val type = body[1]
+        if (type !in 1..3) return null
+        val id = body[2]
+        val seq = body[3]
+        val count = body[4]
+        val payload = body.drop(5).map { it.toByte() }.toByteArray()
+        if (type != 1) return null
+        // Once a message has been rejected, suppress all its later fragments.
+        // A fresh seq=0 explicitly starts a new attempt and clears the slot.
+        if (seq == 0 && rejectedId == id) rejectedId = -1
+        if (seq > 0 && rejectedId == id) return null
+        if (count !in 1..127 || seq >= count) {
+            if (activeId == id) { activeId = -1; total = 0; parts.clear() }
+            return nack(id, 1)
+        }
+        if (activeId != -1 && activeId != id) return if (seq == 0) nack(id, 3) else null
+        if (activeId == -1) {
+            if (seq != 0) return nack(id, 2)
+            if (count * 16 > maxSize) return nack(id, 6)
+            activeId = id
+            total = count
+            parts.clear()
+        }
+        if (count != total) return null
+        if (seq < parts.size) {
+            if (!parts[seq].contentEquals(payload)) duplicateConflictCount++
+            return null
+        }
+        if (seq > parts.size) {
+            activeId = -1; total = 0; parts.clear()
+            return nack(id, 2)
+        }
+        parts.add(payload)
+        if (parts.size < total) return null
+
+        val assembled = parts.fold(ByteArray(0)) { acc, part -> acc + part }
+        activeId = -1; total = 0; parts.clear()
+        val now = nowMs()
+        while (cache.isNotEmpty() && now - cache.first().at >= 30_000L) cache.removeFirst()
+        val hit = cache.firstOrNull { it.id == id }
+        if (hit != null) {
+            return if (hit.data.contentEquals(assembled)) makeFrame(2, id, 0, 1, byteArrayOf())
+            else nack(id, 4)
+        }
+        if (!commit(assembled)) return nack(id, 7)
+        cache.addLast(CacheEntry(id, assembled.copyOf(), now))
+        while (cache.size > 8) cache.removeFirst()
+        return makeFrame(2, id, 0, 1, byteArrayOf())
+    }
+
+    private fun makeFrame(type: Int, id: Int, seq: Int, total: Int, payload: ByteArray): ByteArray {
+        val body = byteArrayOf(3, type.toByte(), id.toByte(), seq.toByte(), total.toByte()) + payload
+        var check = 0x2A
+        body.forEach { check = check xor (it.toInt() and 0xFF) }
+        return byteArrayOf(0xF0.toByte(), 0x7D) + body + byteArrayOf((check and 0x7F).toByte(), 0xF7.toByte())
+    }
+}
