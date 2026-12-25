@@ -5,7 +5,8 @@ Test tools for `docs/measurement-plan.md`. Not product code, not for an FM-1. **
 - `index.html`: sender, on the phone (Chrome or Bluefy).
 - `receiver.html`: receiver, in Chrome on a computer (Web MIDI).
 - `node test.mjs`: protocol and reporting-helper tests without hardware.
-- Both browser pages retain raw JSON export and now also provide CSV event export. The sender summarizes ACK/failure outcomes and response-time median, p99 and maximum. The receiver summarizes the maximum observed inter-frame gap and duplicate-frame count.
+- Both browser pages retain raw JSON export and also provide CSV event export. The sender summarizes ACK/failure outcomes and response-time median, p99 and maximum. The median is the conventional midpoint (average of the two middle values for an even sample count); p99 uses nearest-rank. The receiver summarizes the maximum observed inter-frame gap and duplicate-frame count. Structured values in CSV cells are JSON-encoded.
+- Sender transport/profile pairing is guarded: P1 uses Web MIDI; P2/P3 use Web Bluetooth. The profile labels are test metadata, not proof of OS/device compatibility.
 
 Both pages need a secure context: serve this folder over HTTPS, or use `http://localhost` on the computer (`python3 -m http.server`).
 
