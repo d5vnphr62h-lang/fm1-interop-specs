@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as P from './protocol.js';
+import * as P from './protocol.js';\nimport { summarize, toCsv } from './log.js';
 
 const load = n => JSON.parse(readFileSync(new URL(`../../test-vectors/${n}`, import.meta.url)));
 const hex = s => s.split(' ').map(x => parseInt(x, 16));
@@ -50,4 +50,19 @@ assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1])
 t = await run(99, 1);
 assert.deepEqual([t.result.outcome, t.commits], ['abandoned', 1]);
 assert.throws(() => P.split(1, new Array(2033).fill(0)), RangeError);
+const summary = summarize([
+  { event: 'result', outcome: 'ack', responseMs: 10, cacheWindowExceeded: false },
+  { event: 'result', outcome: 'ack', responseMs: 30, cacheWindowExceeded: true },
+  { event: 'result', outcome: 'abandoned', responseMs: 20 },
+  { event: 'stored', gapMs: 4.5 },
+  { event: 'stored', gapMs: 7.25 },
+  { event: 'duplicate_frame' },
+]);
+assert.deepEqual(summary, {
+  transfers: 3, acknowledged: 2, failed: 1,
+  responseMedianMs: 20, responseP99Ms: 30, responseMaxMs: 30,
+  maxInterFrameGapMs: 7.25, duplicateFrames: 1, cacheWindowExceeded: 1,
+});
+assert.equal(toCsv([{ a: 'x,y', b: 'quote"ok' }, { a: 2, b: null }]),
+  '"a","b"\\n"x,y","quote""ok"\\n"2",""');
 console.log('PASS: measurement tool tests (no hardware, no transport)');
