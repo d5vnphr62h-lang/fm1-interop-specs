@@ -60,7 +60,7 @@ for (const size of [20, 21, 23, 64]) {
     assert.throws(() => P.bleEncode(valid, 1, size), RangeError, `invalid packet size ${size}`);
   }
   assert.throws(() => P.bleEncode(valid, 8192, 20), RangeError, 'timestamp outside BLE-MIDI range');
-  assert.throws(() => P.bleEncode([0xF0, 0xF7], 0, 20), undefined, 'minimal complete SysEx remains valid');
+  assert.doesNotThrow(() => P.bleEncode([0xF0, 0xF7], 0, 20), 'minimal complete SysEx remains valid');
   assert.throws(() => P.bleDecode([0x40, 0x80, 0xF0]), RangeError, 'invalid reserved header bits');
   assert.throws(() => P.bleDecode([0x80]), RangeError, 'header-only packet is invalid');
   assert.throws(() => P.bleDecode([0x80, 0xC0]), RangeError, 'unsupported channel status is invalid');
