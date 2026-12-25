@@ -2,12 +2,15 @@ export function summarize(events) {
   const results = events.filter(e => e.event === 'result');
   const response = results.map(e => Number(e.responseMs)).filter(Number.isFinite).sort((a, b) => a - b);
   const percentile = p => response.length ? response[Math.min(response.length - 1, Math.ceil(p * response.length) - 1)] : null;
+  const median = response.length ? (response.length % 2
+    ? response[(response.length - 1) / 2]
+    : (response[response.length / 2 - 1] + response[response.length / 2]) / 2) : null;
   const gaps = events.map(e => Number(e.gapMs ?? e.maxGapMs)).filter(Number.isFinite);
   return {
     transfers: results.length,
     acknowledged: results.filter(e => e.outcome === 'ack').length,
     failed: results.filter(e => e.outcome !== 'ack').length,
-    responseMedianMs: percentile(0.5),
+    responseMedianMs: median,
     responseP99Ms: percentile(0.99),
     responseMaxMs: response.length ? response[response.length - 1] : null,
     maxInterFrameGapMs: gaps.length ? Math.max(...gaps) : null,
@@ -19,7 +22,10 @@ export function summarize(events) {
 
 export function toCsv(events) {
   const columns = [...new Set(events.flatMap(e => Object.keys(e)))];
-  const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  const quote = value => {
+    const normalized = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+    return '"' + normalized.replaceAll('"', '""') + '"';
+  };
   return [columns.map(quote).join(','), ...events.map(e => columns.map(k => quote(e[k])).join(','))].join('\n');
 }
 
@@ -41,7 +47,7 @@ export function makeLog(out, meta) {
       a.href = URL.createObjectURL(new Blob([JSON.stringify(body)], { type: 'application/json' }));
       a.download = `${name}-${Date.now()}.json`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
     downloadCsv(name) {
       const a = document.createElement('a');
