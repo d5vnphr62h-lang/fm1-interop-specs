@@ -71,6 +71,19 @@ class V03VectorConformanceTest {
                 expectedTx.zip(actualTx).forEachIndexed { responseIndex, (expected, actual) ->
                     assertArrayEquals("$scenarioId step $stepIndex response $responseIndex", expected, actual)
                 }
+                val counter = step.optString("counter", "")
+                val counterDelta = when (counter) {
+                    "framing_or_7bit_errors" -> receiver.framingErrorCount - framingBefore
+                    "checksum_errors" -> receiver.checksumErrorCount - checksumBefore
+                    "protocol_errors" -> receiver.protocolErrorCount - protocolBefore
+                    "sequence_errors" -> receiver.sequenceErrorCount - sequenceBefore
+                    "duplicate_conflicts" -> receiver.duplicateConflictCount - conflictsBefore
+                    "" -> null
+                    else -> error("$scenarioId step $stepIndex has unknown counter $counter")
+                }
+                if (counterDelta != null) {
+                    assertEquals("$scenarioId step $stepIndex counter $counter", 1, counterDelta)
+                }
                 val committedThisStep = successfulCommits - commitsBefore
                 assertEquals(
                     "$scenarioId step $stepIndex successful commit",
