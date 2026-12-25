@@ -27,7 +27,7 @@ class BleMidiSysExPacketEncoderTest {
             BleMidiSysExPacketEncoder.encode(bytes(0xF0, 0x01), 0L)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            BleMidiSysExPacketEncoder.encode(ByteArray(19) { 0x01 }.also {
+            BleMidiSysExPacketEncoder.encode(ByteArray(18) { 0x01 }.also {
                 it[0] = 0xF0.toByte()
                 it[it.lastIndex] = 0xF7.toByte()
             }, 0L)
