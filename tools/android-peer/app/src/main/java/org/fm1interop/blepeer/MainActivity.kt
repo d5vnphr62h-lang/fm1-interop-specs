@@ -18,6 +18,8 @@ import android.bluetooth.BluetoothGattServer
 import android.bluetooth.BluetoothGattServerCallback
 import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothProfile
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -28,6 +30,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import java.security.MessageDigest
 import java.util.ArrayDeque
 import java.util.UUID
@@ -78,6 +81,15 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { addView(logView) }
         root.addView(status)
         root.addView(toggle)
+        val copyDiagnostics = Button(this).apply {
+            text = "Copy diagnostics"
+            setOnClickListener {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("FM1 BLE-MIDI peer diagnostics", diagnosticSnapshot()))
+                Toast.makeText(this@MainActivity, "Diagnostics copied", Toast.LENGTH_SHORT).show()
+            }
+        }
+        root.addView(copyDiagnostics)
         root.addView(note)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
@@ -353,11 +365,28 @@ class MainActivity : Activity() {
         log("Stopped")
     }
 
+    private fun diagnosticSnapshot(): String = buildString {
+        appendLine("FM1 BLE-MIDI peer diagnostics")
+        appendLine("timestamp_ms=${System.currentTimeMillis()}")
+        appendLine("connected=${activeDevice != null}")
+        appendLine("notifications_enabled=$notificationsEnabled")
+        appendLine("sysex_buffer_bytes=${sysex.size}")
+        appendLine("receiver_framing_errors=${receiver.framingErrorCount}")
+        appendLine("receiver_checksum_errors=${receiver.checksumErrorCount}")
+        appendLine("receiver_protocol_errors=${receiver.protocolErrorCount}")
+        appendLine("receiver_sequence_errors=${receiver.sequenceErrorCount}")
+        appendLine("receiver_duplicate_conflicts=${receiver.duplicateConflictCount}")
+        appendLine("--- recent log (oldest first) ---")
+        logLines.toList().asReversed().forEach { appendLine(it) }
+    }
+
     private fun log(message: String) {
         val line = "${System.currentTimeMillis()} $message"
-        logLines.addFirst(line)
-        while (logLines.size > 80) logLines.removeLast()
-        runOnUiThread { logView.text = logLines.joinToString("\n") }
+        runOnUiThread {
+            logLines.addLast(line)
+            while (logLines.size > 80) logLines.removeFirst()
+            logView.text = logLines.joinToString("\n")
+        }
     }
 
     private fun sha256(bytes: ByteArray): String =
