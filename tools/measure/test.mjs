@@ -70,5 +70,5 @@ assert.equal(summarize([
 ]).responseMedianMs, 20);
 assert.equal(summarize([]).responseMedianMs, null);
 assert.equal(toCsv([{ a: 'x,y', b: 'quote"ok', meta: { nested: true } }, { a: 2, b: null }]),
-  '"a","b"\n"x,y","quote""ok"\n"2",""');
+  '"a","b","meta"\\n"x,y","quote""ok","{""nested"":true}"\\n"2","",""');
 console.log('PASS: measurement tool tests (no hardware, no transport)');
