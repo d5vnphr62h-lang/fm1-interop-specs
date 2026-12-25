@@ -9,9 +9,9 @@ This is test tooling only. It must not be used as an FM-1, must not modify firmw
 ## Ownership and branch boundaries
 
 - Implementation currently owned by ChatGPT on branch `chatgpt/android-ble-midi-peer`.
-- PR #12 is based on PR #10's branch `claude/measure-tools`, so the Android peer is reviewed as an additive layer on top of the existing measurement sender.
+- PR #12 is based on PR #13's branch `consolidate/phase-a-measurement-metrics` (base head `d3ff9fae6fa21f14a1c0cfbabed4a7ff3f9bc494`). PR #13 consolidates and supersedes the PR #10 measurement harness; the Android peer is an additive layer on top of that baseline.
 - Claude is not to edit `tools/android-peer/` in parallel. On return, Claude may independently review this branch/PR and report issues without overlapping commits until ownership is agreed.
-- Do not merge PR #10 or #12 without the owner's explicit approval.
+- Do not merge PR #13 or #12 without the owner's explicit approval.
 - PR #11 is a duplicate measurement harness; compare any unique useful changes before closing it. Do not merge it.
 
 ## Target topology
@@ -30,7 +30,7 @@ First target is P3 only. This does not cover P1 (Android USB-MIDI) or P2 (Androi
 - CCCD: `00002902-0000-1000-8000-00805f9b34fb`
 - Characteristic properties: Write, Write Without Response, Notify.
 
-Review packet timestamp handling carefully. The current PR #10 BLE encoder may omit a fresh timestamp on continuation packets. Do not silently label this interoperable until the exact Bluefy packet stream has been inspected and exercised on hardware. If necessary, coordinate a focused fix to the BLE adapter in PR #10 rather than making an undocumented private protocol.
+Review packet timestamp handling carefully. PR #13 contains the current sender-side BLE-MIDI packetizer. Its browser tests validate the packet structure, but physical Bluefy interoperability remains unverified. Keep sender-side and Android-side framing consistent; do not introduce a private protocol.
 
 ## v0.3 protocol requirements
 
@@ -70,5 +70,5 @@ Use the repository's `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority
 - This initial implementation is not yet a full conformance proof against every v0.3 scenario.
 - The Android peer has not been run on the Nubia.
 - Bluefy connection and log export have not been verified.
-- Current PR #10 BLE packetization needs a device-level check; adjust it only through a coordinated change.
+- Current PR #13 BLE packetization needs a device-level check; adjust it only through a coordinated change.
 - P1/P2 remain outside this first milestone.
