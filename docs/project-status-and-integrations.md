@@ -69,3 +69,21 @@ The central README and this document link to all three product repositories. The
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
 
 No automatic cross-repository PR, push, merge, or dependency is authorized by a link in this repository. Do not modify product repositories as part of this proposal work.
+
+
+## Owner-directed downstream documentation sync — 2026-12-25
+
+Following an explicit owner request, documentation-only cross-reference PRs have now been opened in each downstream project. These PRs preserve the generic proposal's boundaries locally; they do not adopt v0.3 or introduce a dependency.
+
+| Project | Draft PR | Content copied into the project |
+|---|---|---|
+| FM Tune / FM1UNE | [PR #56](https://github.com/d5vnphr62h-lang/fm1une/pull/56) | Generic v0.3 is adjacent to FM Tune's MIDI 1.0 normalizer, not a replacement. SysEx remains opaque in PR #43; no 0x7D production ID or generic frame adoption. Phase A profiles and measurement limitations are recorded. |
+| Moog Modeler 55 | [PR #142](https://github.com/d5vnphr62h-lang/moog55/pull/142) | Separates generic v0.3 from M55 StateSync CC55–59 and RemoteFM1 custom SysEx. The generic cache/retry/reassembly choices are not M55 contracts. |
+| Roland S-760 × FM-1 | [PR #21](https://github.com/d5vnphr62h-lang/rs760-for-fm1/pull/21) | Explicitly distinguishes S7 SysEx v1 from generic v0.3, including the 0x7D prefix, S7 CRC vs generic XOR, and 16 KiB slot-image vs 2032-byte generic message limit. Calls out future protocol demultiplexing as mandatory. |
+
+All three downstream changes are Draft/open/unmerged and documentation-only. Their branch heads are:
+- FM1UNE: `f3147ccbe6fb092eeea7de6c63ec4a85dbef492f`
+- Moog55: `5c7280bfe83f10c48f8e3089317a43e8a3715b01`
+- Roland S-760: `89fb7c567a7d6ff0ad5168b3b80f4c41a38310f7`
+
+This sync supersedes the earlier observation that no downstream reverse link had yet been found: the cross-reference notes are now proposed in dedicated review PRs. They have not been merged, and no implementation or hardware-validation claim follows from opening them.
