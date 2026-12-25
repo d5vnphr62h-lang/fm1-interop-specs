@@ -12,13 +12,15 @@
 <button id="connectMidi">Start receiving</button>
 <label>Reassembly timeout, gap between frames (ms, test setting) <input id="timeout" type="number" value="2000"></label>
 <label>Drop every Nth ACK, 0 = none <input id="drop" type="number" value="0" min="0"></label>
-<button id="save">Download raw log</button>
+<button id="save">Download raw JSON</button>
+<button id="saveCsv">Download CSV</button>
+<p id="summary">No frames recorded.</p>
 <p id="status">Not connected</p>
 <pre id="log"></pre>
 <script type="module">
 import { Receiver } from './protocol.js';
 import { midiPorts, midiLink } from './transport.js';
-import { makeLog, fillPorts } from './log.js';
+import { makeLog, fillPorts, summarize } from './log.js';
 const $ = id => document.getElementById(id);
 const num = id => Number($(id).value);
 let access, link;
@@ -39,6 +41,7 @@ function handle(result, gapMs) {
     log.add({ event: 'reply_sent', msgId, type: reply[3] });
   }
   $('status').textContent = JSON.stringify(tally);
+  $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
 }
 function onMessage(bytes) {
   const now = performance.now();
@@ -52,4 +55,5 @@ function onMessage(bytes) {
 const onClose = () => { clearTimeout(timer); receiver.disconnect(); log.add({ event: 'disconnect' }); };
 $('connectMidi').onclick = () => guard(async () => { link = await midiLink(access, $('in').value, $('out').value, onMessage, onClose); log.add({ event: 'connect', link: link.name }); $('status').textContent = `Receiving on ${link.name}`; });
 $('save').onclick = () => log.download('receiver');
+$('saveCsv').onclick = () => log.downloadCsv('receiver');
 </script>
