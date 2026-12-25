@@ -56,3 +56,16 @@ The transport-independent receiver implements the DATA path, ACK/NACK, one activ
 - PR #12 remains Draft and unmerged.
 - PR #13 is the shared measurement-tool baseline; PR #10 is superseded and should not be merged independently.
 - No physical hardware validation is claimed.
+
+
+## Clean PR #14 integration and canonical vector result — 25 December 2026
+
+- The clean integration is Draft PR [#14](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/14), branch `integration/android-ble-midi-peer-pr13-2026-12-25`, based directly on PR #13.
+- Canonical fixture `test-vectors/v0.3-vectors.json` is now included as a JVM test resource.
+- The Kotlin vector runner executes 21 scenarios (V3-01..V3-19 and V3-21..V3-22), comparing exact response frames, successful commit behaviour and specified counter deltas.
+- V3-20 remains excluded because the protocol has no selected reassembly timeout. This is an open spec/measurement item, not a PASS.
+- Android suite: 28 JVM test methods (16 receiver core, 8 inbound decoder, 3 outbound encoder, 1 vector-conformance runner).
+- Exact-head CI [51833390691](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51833390691) passed on code head `308ba74ff1e76edfd767fa31f7b78b22546aa9c5`; Android build and test task succeeded, debug APK assembled and artifact upload succeeded.
+- APK artifact ID `17867441065`, 840,678 bytes, SHA-256 `d148ef4bd6aaf594db702db10a6f526330984581dd779d41433555f80e52ade5`.
+- No physical Nubia Android 16 ↔ iPhone Bluefy test has been performed. No negotiated MTU or connection-interval measurement is claimed.
+- Historical PR #12 remains separate and must not be merged as-is; PR #14 is the clean integration vehicle.
