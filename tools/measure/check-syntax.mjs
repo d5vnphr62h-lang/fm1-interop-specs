@@ -6,7 +6,7 @@ function check(source, label) {
     input: source, encoding: 'utf8',
   });
   if (result.status !== 0) {
-    process.stderr.write(result.stderr || result.stdout || \`Syntax check failed: \${label}\n\`);
+    process.stderr.write(result.stderr || result.stdout || ('Syntax check failed: ' + label + '\n'));
     process.exit(result.status || 1);
   }
 }
@@ -19,9 +19,9 @@ for (const page of ['index.html', 'receiver.html']) {
   const html = readFileSync(new URL(page, import.meta.url), 'utf8');
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   if (scripts.length !== 1 || !/type=["']module["']/.test(scripts[0][0])) {
-    throw new Error(\`\${page}: expected exactly one module script block\`);
+    throw new Error(page + ': expected exactly one module script block');
   }
-  check(scripts[0][1], \`\${page}:inline-module\`);
+  check(scripts[0][1], page + ':inline-module');
 }
 
 console.log('Measurement tool JavaScript syntax: PASS');
