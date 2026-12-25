@@ -18,13 +18,18 @@ export function split(msgId, data) {
 
 export function parse(b) {
   const bad = counter => ({ counter });
+  if (!Array.isArray(b) && !(b instanceof Uint8Array)) return bad('framing_or_7bit_errors');
   if (b.length < 9 || b[0] !== 0xF0 || b.at(-1) !== 0xF7 || b[1] !== 0x7D) return bad('framing_or_7bit_errors');
   if (b[2] !== 3 || b.length > 25) return bad('protocol_errors');
-  if (b.slice(1, -1).some(x => x > 0x7F)) return bad('framing_or_7bit_errors');
+  if (b.slice(1, -1).some(x => !Number.isInteger(x) || x < 0 || x > 0x7F)) return bad('framing_or_7bit_errors');
   if (checksum(b.slice(2, -2)) !== b.at(-2)) return bad('checksum_errors');
   const [type, msgId, seq, total] = b.slice(3, 7);
-  if (type < DATA || type > NACK) return bad('protocol_errors');
-  return { type, msgId, seq, total, payload: b.slice(7, -2) };
+  const payload = b.slice(7, -2);
+  if (type < DATA || type > NACK || total < 1 || seq >= total) return bad('protocol_errors');
+  if (type === ACK && (seq !== 0 || total !== 1 || payload.length !== 0)) return bad('protocol_errors');
+  if (type === NACK && (seq !== 0 || total !== 1 || payload.length !== 1 || payload[0] < 1 || payload[0] > 7)) return bad('protocol_errors');
+  if (type === DATA && (payload.length > 16 || (seq < total - 1 && payload.length !== 16))) return bad('protocol_errors');
+  return { type, msgId, seq, total, payload };
 }
 
 export class StreamDecoder {
@@ -134,7 +139,7 @@ export class Sender {
     try {
       const frames = split(msgId, data);
       const begin = this.now();
-      let firstSent = null;
+      
       for (let attempt = 0; attempt <= this.retries; attempt++) {
         const waiter = this.wait(msgId); // registered first: a NACK can arrive mid-send
         let early = null;
@@ -146,12 +151,11 @@ export class Sender {
           await this.send(f);
         }
         const sent = this.now();
-        firstSent ??= sent;
         const reply = early ?? await waiter.start();
         if (early) this.pending = null;
         const done = this.now();
         // Conservative upper bound for "time since the receiver first committed".
-        const retryWindowMs = attempt ? done - firstSent : 0;
+        const retryWindowMs = attempt ? done - begin : 0;
         const result = {
           msgId, size: data.length, attempt, retryWindowMs, cacheWindowExceeded: retryWindowMs >= CACHE_MS,
           sendMs: sent - start, responseMs: done - sent, totalMs: done - begin,
@@ -172,25 +176,40 @@ export class Sender {
 
 // BLE-MIDI packet framing for SysEx.
 export function bleEncode(sysex, ms, packetSize = 20) {
+  if (!Array.isArray(sysex) && !(sysex instanceof Uint8Array)) throw new TypeError('SysEx must be an array of bytes');
+  if (sysex.length < 2 || sysex[0] !== 0xF0 || sysex.at(-1) !== 0xF7) throw new RangeError('expected one complete SysEx message');
+  if (sysex.some(b => !Number.isInteger(b) || b < 0 || b > 0x7F && b !== 0xF0 && b !== 0xF7)) throw new RangeError('invalid SysEx data byte');
+  if (!Number.isInteger(ms) || ms < 0 || ms > 0x1FFF) throw new RangeError('BLE-MIDI timestamp must be 0..8191');
+  if (!Number.isInteger(packetSize) || packetSize < 5 || packetSize > 20) throw new RangeError('BLE-MIDI packet size must be an integer from 5 through 20');
   const header = 0x80 | ((ms >> 7) & 0x3F), ts = 0x80 | (ms & 0x7F);
   const stream = [ts, ...sysex.slice(0, -1), ts, 0xF7];
   const packets = [];
   for (let i = 0; i < stream.length;) {
     let end = Math.min(i + packetSize - 1, stream.length);
-    // keep the final timestamp together with F7
+    // Keep the final timestamp and EOX together.
     if (end === stream.length - 1) end--;
+    if (end <= i) throw new RangeError('packet size cannot make progress');
     packets.push([header, ...stream.slice(i, end)]);
     i = end;
   }
   return packets;
 }
 
-// Returns the MIDI bytes of one packet, without header and timestamps. SysEx and real-time only.
+// Returns one packet's SysEx/real-time bytes without BLE-MIDI header or timestamps.
 export function bleDecode(packet) {
+  if ((!Array.isArray(packet) && !(packet instanceof Uint8Array)) || packet.length < 2) {
+    throw new RangeError('BLE-MIDI packet is empty or malformed');
+  }
+  if ((packet[0] & 0xC0) !== 0x80) throw new RangeError('invalid BLE-MIDI header/reserved bits');
   const out = [];
   for (let i = 1; i < packet.length; i++) {
-    if (packet[i] < 0x80) out.push(packet[i]);
-    else if (packet[i + 1] >= 0x80) out.push(packet[++i]);
+    const b = packet[i];
+    if (!Number.isInteger(b) || b < 0 || b > 0xFF) throw new RangeError('invalid BLE-MIDI byte');
+    if (b >= 0x80 && b <= 0xBF) continue; // timestamp, not MIDI data
+    if (b >= 0xC0 && b <= 0xEF || b >= 0xF1 && b <= 0xF6) {
+      throw new RangeError('unsupported non-SysEx MIDI status in BLE-MIDI packet');
+    }
+    out.push(b);
   }
   return out;
 }
