@@ -53,6 +53,27 @@ for (const size of [20, 21, 23, 64]) {
   }
 }
 
+// BLE-MIDI boundary sweep: packet sizes, timestamp rollover points, and
+// message lengths from empty through the 2032-byte protocol maximum.
+{
+  const sizes = Array.from({ length: 60 }, (_, i) => i + 5);
+  const timestamps = [0, 1, 127, 128, 8191, 8192, 16383, 16384, 0x1FFFF];
+  const lengths = [0, 1, 15, 16, 17, 31, 32, 255, 2032];
+  for (const packetSize of sizes) {
+    for (const ms of timestamps) {
+      for (const length of lengths) {
+        const data = Array.from({ length }, (_, i) => (i * 37 + 11) & 0x7F);
+        const frames = P.split(37, data);
+        const packets = frames.flatMap(frame => P.bleEncode(frame, ms, packetSize));
+        assert.ok(packets.every(packet => packet.length <= packetSize && packet.length > 1),
+          `BLE packet bound ${packetSize}/${ms}/${length}`);
+        const decoded = new P.StreamDecoder().push(packets.flatMap(P.bleDecode));
+        assert.deepEqual(decoded, frames, `BLE roundtrip ${packetSize}/${ms}/${length}`);
+      }
+    }
+  }
+}
+
 // Exercise the browser GATT adapter with a mocked characteristic. The notification
 // DataView deliberately points into the middle of a larger backing buffer.
 {
