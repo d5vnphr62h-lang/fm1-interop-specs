@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as P from './protocol.js';
 import { summarize, toCsv } from './log.js';
+import { bleLink } from './transport.js';
 
 const load = n => JSON.parse(readFileSync(new URL(`../../test-vectors/${n}`, import.meta.url)));
 const hex = s => s.split(' ').map(x => parseInt(x, 16));
@@ -25,12 +26,70 @@ for (const v of load('v0.2-stream-vectors.json').vectors) {
   assert.equal(d.errors, v.expected.counter_delta.framing_or_7bit_errors ?? 0, v.id);
 }
 
+// BLE-MIDI 1.0 SysEx packetization: first packet has timestamp + F0;
+// continuation packets have a header but no timestamp; final F7 has a timestamp.
+{
+  const timestamp = 8000, size = 5;
+  const sysex = P.frame(P.DATA, 5, 0, 1, [1, 2, 3, 4, 5, 6, 7, 8]);
+  const packets = P.bleEncode(sysex, timestamp, size);
+  const header = 0x80 | ((timestamp >> 7) & 0x3F);
+  const low = 0x80 | (timestamp & 0x7F);
+  assert.ok(packets.length > 2, 'fixture must span multiple BLE packets');
+  assert.ok(packets.every(p => p[0] === header && p.length <= size));
+  assert.deepEqual(packets[0].slice(0, 3), [header, low, 0xF0]);
+  for (const packet of packets.slice(1, -1)) {
+    assert.ok(packet[1] < 0x80, 'SysEx continuation must not start with a timestamp');
+  }
+  assert.deepEqual(packets.at(-1).slice(-2), [low, 0xF7]);
+  assert.deepEqual(packets.flatMap(P.bleDecode), sysex);
+}
+
 for (const size of [20, 21, 23, 64]) {
   for (let len = 0; len <= 16; len++) {
     const f = P.frame(P.DATA, 5, 0, 1, Array.from({ length: len }, (_, i) => i));
     const packets = P.bleEncode(f, 8000, size);
     assert.ok(packets.every(p => p.length <= size && p.length > 1));
     assert.deepEqual(new P.StreamDecoder().push(packets.flatMap(P.bleDecode)), [f], `ble ${size}/${len}`);
+  }
+}
+
+// Exercise the browser GATT adapter with a mocked characteristic. The notification
+// DataView deliberately points into the middle of a larger backing buffer.
+{
+  const writes = [];
+  let notification;
+  const characteristic = {
+    addEventListener(name, fn) { if (name === 'characteristicvaluechanged') notification = fn; },
+    async startNotifications() {},
+    async writeValueWithoutResponse(bytes) { writes.push([...bytes]); },
+  };
+  const device = {
+    name: 'mock BLE-MIDI peer',
+    addEventListener() {},
+    gatt: { async connect() { return {
+      async getPrimaryService() { return { async getCharacteristic() { return characteristic; } }; },
+    }; } },
+  };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true, value: { bluetooth: { async requestDevice() { return device; } } },
+  });
+  try {
+    const received = [];
+    const link = await bleLink(20, bytes => received.push(bytes), () => {});
+    const message = P.frame(P.DATA, 12, 0, 1, [9, 8, 7]);
+    const encoded = P.bleEncode(message, 1234, 20)[0];
+    const backing = new Uint8Array(encoded.length + 4).fill(0x55);
+    backing.set(encoded, 2);
+    const view = new DataView(backing.buffer, 2, encoded.length);
+    notification({ target: { value: view } });
+    assert.deepEqual(received, [message], 'BLE notification must honor DataView offset/length');
+    await link.send(message);
+    assert.ok(writes.length > 0 && writes.every(p => p.length <= 20));
+    assert.deepEqual(writes.flatMap(P.bleDecode), message);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'navigator', previous);
+    else delete globalThis.navigator;
   }
 }
 
