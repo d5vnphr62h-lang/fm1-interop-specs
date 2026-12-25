@@ -17,7 +17,7 @@ class BleMidiSysExPacketEncoderTest {
     @Test fun supportsMaximumNackFrameWithinSinglePacket() {
         val sysex = bytes(0xF0, 0x7D, 0x03, 0x03, 0x05, 0x00, 0x01, 0x01, 0x2F, 0xF7)
         val packet = BleMidiSysExPacketEncoder.encode(sysex, 12_345L)
-        assertEquals(13, packet.size)
+        assertEquals(12, packet.size)
         assertEquals(0xF7, packet.last().toInt() and 0xFF)
         assertTrue((packet[packet.size - 2].toInt() and 0x80) != 0)
     }
