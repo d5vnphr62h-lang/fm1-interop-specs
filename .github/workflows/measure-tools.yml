@@ -20,4 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check JavaScript syntax\n        run: node tools/measure/check-syntax.mjs\n      - name: Run protocol and metrics tests\n        run: node tools/measure/test.mjs
+      - name: Check JavaScript syntax
+        run: node tools/measure/check-syntax.mjs
+      - name: Run protocol and metrics tests
+        run: node tools/measure/test.mjs
