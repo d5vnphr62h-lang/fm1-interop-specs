@@ -312,7 +312,7 @@ class EncoderGoldenVectorTests(unittest.TestCase):
                     (0x0124, [0xF8]),
                     (0x0125, [0xFA])]
         self.assertEqual(MODULE.encode_ble_midi_packet(messages),
-                         list(bytes.fromhex("81 A3 90 3C 64 A4 F8 A5 FA")))
+                         list(bytes.fromhex("82 A3 90 3C 64 A4 F8 A5 FA")))
 
     def test_ble_packet_golden_bytes_for_full_13bit_wrap(self):
         messages = [(0x1FFF, [0x90, 60, 100]),
