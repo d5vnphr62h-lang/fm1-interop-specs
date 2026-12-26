@@ -143,11 +143,7 @@ def decode_ble_midi_packet(raw):
 
 
 def decode_usb_event_packets(packets):
-    """Decode a sequence of USB-MIDI Event Packets with per-cable SysEx reassembly.
-
-    The bounded profile supports CIN 4 continuation and CIN 5/6/7 termination,
-    plus the declared one-byte System Real-Time subset during an active SysEx.
-    """
+    """Decode USB-MIDI Event Packet sequences with per-cable SysEx reassembly."""
     sysex_by_cable = {}
     events = []
     for raw in packets:
@@ -161,32 +157,42 @@ def decode_usb_event_packets(packets):
             if not active:
                 if midi[0] != 0xF0:
                     raise ValueError("USB SysEx sequence must begin with F0")
-                sysex_by_cable[cable] = [0xF0]
-                data = midi[1:]
+                data = [0xF0]
+                event = {"cable": cable, "event": {"message": "sysex", "data": data}}
+                sysex_by_cable[cable] = (data, event)
+                events.append(event)
+                chunk = midi[1:]
             else:
-                data = midi
-            if any(b > 0x7F for b in data):
+                data, event = sysex_by_cable[cable]
+                chunk = midi
+            if any(b > 0x7F for b in chunk):
                 raise ValueError("USB SysEx continuation bytes must be 7-bit data")
-            sysex_by_cable[cable].extend(data)
+            data.extend(chunk)
         elif cin in (0x5, 0x6, 0x7):
-            if not active:
-                raise ValueError("USB SysEx termination packet has no active sequence on this cable")
             count = cin - 4
             ending = midi[:count]
-            if ending[-1] != 0xF7 or any(b > 0x7F for b in ending[:-1]):
-                raise ValueError("USB SysEx termination must end with F7 after 7-bit data")
             if any(midi[count:]):
                 raise ValueError("unused USB SysEx packet padding must be zero")
-            sysex_by_cable[cable].extend(ending[:-1])
-            sysex_by_cable[cable].append(0xF7)
-            events.append({"cable": cable, "event": {"message": "sysex", "data": sysex_by_cable.pop(cable)}})
+            if active:
+                data, event = sysex_by_cable[cable]
+                if ending[-1] != 0xF7 or any(b > 0x7F for b in ending[:-1]):
+                    raise ValueError("USB SysEx termination must end with F7 after 7-bit data")
+                data.extend(ending[:-1])
+                data.append(0xF7)
+                sysex_by_cable.pop(cable)
+            else:
+                if count < 2 or ending[0] != 0xF0 or ending[-1] != 0xF7:
+                    raise ValueError("single-packet USB SysEx must contain F0 and terminate with F7")
+                if any(b > 0x7F for b in ending[1:-1]):
+                    raise ValueError("USB SysEx data bytes must be 7-bit")
+                data = list(ending)
+                events.append({"cable": cable, "event": {"message": "sysex", "data": data}})
         elif cin == 0xF and midi[0] in REALTIME and midi[1:] == [0, 0]:
             events.append({"cable": cable, "event": decode_logical_message([midi[0]])})
         else:
             if active:
                 raise ValueError("non-real-time USB event interleaved into active SysEx on the same cable")
-            decoded = decode_usb_event_packet(raw)
-            events.append(decoded)
+            events.append(decode_usb_event_packet(raw))
 
     if sysex_by_cable:
         raise ValueError("incomplete USB SysEx sequence at end of packet stream")
