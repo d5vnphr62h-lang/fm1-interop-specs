@@ -187,7 +187,7 @@ class MainActivity : Activity() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
             advertising = true
             runOnUiThread {
-                status.text = "Advertising: FM1-BLE-PEER"
+                status.text = "Advertising BLE-MIDI service"
                 toggle.text = "Stop peripheral"
                 log("Advertising started")
             }
