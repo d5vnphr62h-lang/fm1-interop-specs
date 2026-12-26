@@ -226,7 +226,9 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
             MODULE.validate_ble_gatt_packet_size([0] * 21, 23)
         with self.assertRaisesRegex(ValueError, "23..517"):
             MODULE.validate_ble_gatt_packet_size(packet, 22)
-        self.assertTrue(MODULE.validate_ble_gatt_packet_size([0] * 514, 517))
+        self.assertTrue(MODULE.validate_ble_gatt_packet_size([0] * 512, 517))
+        with self.assertRaisesRegex(ValueError, "payload limit"):
+            MODULE.validate_ble_gatt_packet_size([0] * 513, 517)
 
     def test_ble_sysex_allows_multiple_realtime_interruptions_and_timestamp_rollover(self):
         packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 FC 83 F7"))]
