@@ -165,6 +165,24 @@ class MainActivity : Activity() {
         status.text = "Starting BLE-MIDI peripheral…"
     }
 
+    // A connection can end legacy advertising without any callback, so restart it
+    // explicitly. Stopping first avoids ADVERTISE_FAILED_ALREADY_STARTED.
+    private fun restartAdvertising() {
+        if (gatt == null || !hasBluetoothPermissions()) {
+            status.text = "Stopped"
+            return
+        }
+        advertising = false
+        try {
+            advertiser?.stopAdvertising(advertiseCallback)
+            log("ADVERTISE_RESTART")
+            beginAdvertising()
+        } catch (e: RuntimeException) {
+            status.text = "Advertising restart failed"
+            log("ADVERTISE_RESTART_FAIL ${e.javaClass.simpleName}")
+        }
+    }
+
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
             advertising = true
@@ -179,6 +197,8 @@ class MainActivity : Activity() {
                 status.text = "Advertising failed: $errorCode"
                 log("ADVERTISE_FAIL code=$errorCode")
                 gatt?.close(); gatt = null
+                advertising = false
+                toggle.text = "Start BLE-MIDI peripheral"
             }
         }
     }
@@ -236,7 +256,7 @@ class MainActivity : Activity() {
                         accumulator.reset()
                         notificationsEnabled = false
                         log("CENTRAL_DISCONNECTED")
-                        status.text = if (advertising) "Advertising: FM1-BLE-PEER" else "Stopped"
+                        restartAdvertising()
                     } else {
                         log("NON_OWNER_CENTRAL_DISCONNECTED")
                     }
@@ -259,6 +279,20 @@ class MainActivity : Activity() {
             }
             if (responseNeeded) gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
             runOnUiThread { handleBlePacket(value) }
+        }
+
+        override fun onDescriptorReadRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            offset: Int,
+            descriptor: BluetoothGattDescriptor
+        ) {
+            if (descriptor.uuid != cccdUuid || offset != 0 || !centralSession.isActive(device.address)) {
+                gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED, offset, null)
+                return
+            }
+            val value = byteArrayOf(if (notificationsEnabled) 1 else 0, 0)
+            gatt?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, value)
         }
 
         override fun onDescriptorWriteRequest(
