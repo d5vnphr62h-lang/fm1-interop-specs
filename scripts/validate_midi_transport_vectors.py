@@ -102,6 +102,68 @@ def decode_ble_midi_packet(raw):
     return events
 
 
+
+def encode_usb_event_packet(cable, message):
+    """Encode one supported logical MIDI message as a four-byte USB Event Packet."""
+    if not isinstance(cable, int) or not 0 <= cable <= 15:
+        raise ValueError("USB cable number must be in range 0..15")
+    if not message or any(not isinstance(b, int) or not 0 <= b <= 255 for b in message):
+        raise ValueError("MIDI message must contain octets")
+    status = message[0]
+    if 0x80 <= status <= 0xEF:
+        cin = status >> 4
+        if cin not in CHANNEL_CIN:
+            raise ValueError("MIDI message status is outside the USB fixture profile")
+        length = 2 if cin in (0xC, 0xD) else 3
+        if len(message) != length:
+            raise ValueError("wrong MIDI channel-message length")
+        if any(b > 0x7F for b in message[1:]):
+            raise ValueError("MIDI data bytes must be 7-bit")
+        decode_logical_message(message)
+        payload = list(message) + [0] * (3 - length)
+    elif status in REALTIME and len(message) == 1:
+        cin, payload = 0xF, [status, 0, 0]
+        decode_logical_message(message)
+    else:
+        raise ValueError("MIDI message is outside the USB fixture profile")
+    return [(cable << 4) | cin, *payload]
+
+
+def encode_ble_midi_packet(messages):
+    """Encode timestamped logical messages into one BLE-MIDI packet.
+
+    Each item is (13-bit timestamp_ms, complete MIDI message bytes). A packet
+    has one timestamp-high field, so all messages must share its high six bits.
+    """
+    if not messages:
+        raise ValueError("at least one timestamped MIDI message is required")
+    normalized = []
+    for timestamp, message in messages:
+        if not isinstance(timestamp, int) or not 0 <= timestamp <= 0x1FFF:
+            raise ValueError("BLE-MIDI timestamp must be a 13-bit unsigned value")
+        if not message or any(not isinstance(b, int) or not 0 <= b <= 255 for b in message):
+            raise ValueError("MIDI message must contain octets")
+        status = message[0]
+        if 0x80 <= status <= 0xEF:
+            length = 2 if (status >> 4) in (0xC, 0xD) else 3
+            if len(message) != length or any(b > 0x7F for b in message[1:]):
+                raise ValueError("invalid or unsupported channel message")
+            decode_logical_message(message)
+        elif status in REALTIME and len(message) == 1:
+            decode_logical_message(message)
+        else:
+            raise ValueError("MIDI message is outside the BLE fixture profile")
+        normalized.append((timestamp, list(message)))
+    timestamp_high = normalized[0][0] >> 7
+    if any((timestamp >> 7) != timestamp_high for timestamp, _ in normalized):
+        raise ValueError("BLE packet cannot encode a timestamp-high rollover; split the packet")
+    output = [0x80 | timestamp_high]
+    for timestamp, message in normalized:
+        output.append(0x80 | (timestamp & 0x7F))
+        output.extend(message)
+    return output
+
+
 def validate_document(document):
     assert document["fixture_version"] == "1.0.0"
     assert document["status"].startswith("Proposed")
