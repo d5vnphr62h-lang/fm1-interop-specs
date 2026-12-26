@@ -279,3 +279,73 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EncoderGoldenVectorTests(unittest.TestCase):
+    """Independent byte-level expectations; do not derive expected bytes from the decoder."""
+
+    def test_usb_all_supported_channel_voice_cins_have_exact_packet_bytes(self):
+        cases = [
+            (0, [0x80, 60, 64], "08 80 3C 40"),
+            (1, [0x90, 60, 100], "19 90 3C 64"),
+            (2, [0xB2, 7, 100], "2B B2 07 64"),
+            (3, [0xC3, 5], "3C C3 05 00"),
+            (4, [0xD4, 70], "4D D4 46 00"),
+            (5, [0xE5, 0, 64], "5E E5 00 40"),
+        ]
+        for cable, message, expected_hex in cases:
+            with self.subTest(cable=cable, message=message):
+                self.assertEqual(MODULE.encode_usb_event_packet(cable, message),
+                                 list(bytes.fromhex(expected_hex)))
+
+    def test_usb_realtime_golden_bytes(self):
+        for status, expected in [(0xF8, "0F F8 00 00"),
+                                 (0xFA, "0F FA 00 00"),
+                                 (0xFB, "0F FB 00 00"),
+                                 (0xFC, "0F FC 00 00")]:
+            with self.subTest(status=status):
+                self.assertEqual(MODULE.encode_usb_event_packet(0, [status]),
+                                 list(bytes.fromhex(expected)))
+
+    def test_ble_packet_golden_bytes_with_multiple_realtime_messages(self):
+        messages = [(0x0123, [0x90, 60, 100]),
+                    (0x0124, [0xF8]),
+                    (0x0125, [0xFA])]
+        self.assertEqual(MODULE.encode_ble_midi_packet(messages),
+                         list(bytes.fromhex("81 A3 90 3C 64 A4 F8 A5 FA")))
+
+    def test_ble_packet_golden_bytes_for_full_13bit_wrap(self):
+        messages = [(0x1FFF, [0x90, 60, 100]),
+                    (0x0000, [0x80, 60, 0])]
+        self.assertEqual(MODULE.encode_ble_midi_packet(messages),
+                         list(bytes.fromhex("BF FF 90 3C 64 80 80 3C 00")))
+
+    def test_usb_encoder_rejects_non_7bit_data_and_unsupported_status(self):
+        invalid = [
+            (0, [0x90, 0x80, 1]),
+            (0, [0x90, 60, 0x100]),
+            (0, [0xF1]),
+            (0, [0xF8, 0]),
+        ]
+        for cable, message in invalid:
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError):
+                    MODULE.encode_usb_event_packet(cable, message)
+
+    def test_ble_encoder_rejects_non_7bit_data_and_unsupported_status(self):
+        invalid = [
+            [(0, [0x90, 0x80, 1])],
+            [(0, [0xF1])],
+            [(0, [0xF8, 0])],
+        ]
+        for messages in invalid:
+            with self.subTest(messages=messages):
+                with self.assertRaises(ValueError):
+                    MODULE.encode_ble_midi_packet(messages)
+
+    def test_ble_encoder_rejects_non_monotonic_or_ambiguous_timestamp_order(self):
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_packet([
+                (100, [0x90, 60, 100]),
+                (99, [0x90, 61, 100]),
+            ])
