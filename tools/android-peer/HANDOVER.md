@@ -11,7 +11,7 @@ This is interop test tooling only. It is not an FM-1 implementation and does not
 - PR: [Draft PR #16](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/16).
 - Base: `consolidate/phase-a-measurement-metrics` at `1b9caac8e11e0ae92bcc13aae79ee121ac358b63`.
 - Branch: `integration/pr13-plus-android-peer-2026-12-26`.
-- Current HEAD: `264306d07623f60bd801aa940b485d3e0480b5ba`.
+- Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d3e0480b5ba`; subsequent branch changes are handover documentation only.
 - PR #16 remains Draft/open/unmerged. Do not merge without owner approval.
 - Older PR #14 remains Draft/open and untouched; it is divergent and is no longer the preferred review vehicle.
 - PR #13 remains Draft/open and is the Phase A measurement baseline.
@@ -49,7 +49,7 @@ Use repository `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority.
 
 ## Exact-current-HEAD software evidence
 
-Current tested HEAD: `264306d07623f60bd801aa940b485d3e0480b5ba`.
+Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d3e0480b5ba`. The later handover-only update at PR HEAD is being rechecked by CI; do not describe the app artifact below as built from that later documentation commit.
 
 - Android PR workflow [51883352256](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883352256): **SUCCESS** on the exact current HEAD.
 - Android push workflow [51883347773](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883347773): **SUCCESS** on the exact current HEAD.
