@@ -26,7 +26,7 @@ The table distinguishes documented platform capability from a verified end-to-en
 | Android native app | Android MIDI API supports USB MIDI on compatible devices | Android MIDI API supports BLE MIDI | Native Android API access does not prove browser access | Platform capability documented; exact DAW and FM-1 pairings remain unverified. |
 | Android Chrome web app | Web MIDI availability depends on browser/device, secure context and permissions | Web Bluetooth GATT access is not equivalent to a system BLE-MIDI port; a web app must implement the BLE-MIDI GATT profile if using that route | Browser APIs and permissions are a separate profile from Android's native MIDI service | Do not infer Chrome/browser MIDI capability from Android's native MIDI API documentation. Validate the exact browser/device combination independently. |
 | macOS native apps | CoreMIDI supports USB MIDI | CoreMIDI supports BLE-MIDI | Browser support is separate from native CoreMIDI | Platform capability documented; FM-1 pairing and routing remain unverified. |
-| Windows native apps | USB-MIDI is supported by Windows MIDI stacks | BLE-MIDI availability is version- and installation-dependent. Microsoft documentation describes Bluetooth MIDI as a separately installed preview transport for the documented MIDI Services setup; do not state universal availability. | Browser Web MIDI support does not establish system BLE-MIDI routing | Record the exact Windows build, MIDI Services version, Bluetooth MIDI transport package/state, adapter and DAW. Re-check the current Microsoft release state before changing this status. |
+| Windows native apps | USB-MIDI is supported by Windows MIDI stacks | BLE-MIDI availability is version- and installation-dependent. Microsoft currently describes Bluetooth MIDI as a separately installed preview feature for Windows MIDI Services, not yet part of a consumer release; do not state universal availability. | Browser Web MIDI support does not establish system BLE-MIDI routing | Record the exact Windows build, MIDI Services version, Bluetooth MIDI transport package/state, adapter and DAW. Re-check the current Microsoft release state before changing this status. |
 
 ### Required caution for FM-1 firmware versions
 
@@ -231,6 +231,9 @@ The following primary or maintained references support the platform-capability s
 
 ### Windows
 
-- Windows MIDI Services — [Bluetooth Low Energy MIDI Transport Architecture](https://microsoft.github.io/MIDI/kb/ble-midi-transport-architecture/): explicitly labels the BLE transport as preview code and describes the transport implementation. Availability remains dependent on the installed Windows MIDI Services components and system configuration.
+- Windows MIDI Services — [Bluetooth Low Energy MIDI Transport Architecture](https://microsoft.github.io/MIDI/kb/ble-midi-transport-architecture/): explicitly labels the BLE transport as preview code and describes the transport implementation.
+- Windows MIDI Services — [Windows MIDI Bluetooth Setup](https://microsoft.github.io/MIDI/tools/midibluetoothsetup/): describes the separate Bluetooth MIDI setup component and explicitly states that it is not yet part of a consumer release.
+
+Availability remains dependent on the installed Windows MIDI Services components and system configuration; record the exact installed package/version and do not infer availability from the Windows version alone.
 
 Re-check these references when changing platform capability statements. Record the date and exact OS/browser/service version for any claim that depends on a rolling preview or browser implementation.
