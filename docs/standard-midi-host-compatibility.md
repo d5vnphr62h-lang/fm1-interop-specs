@@ -160,6 +160,34 @@ For every physical result, record:
 
 Do not convert a platform capability statement into a physical FM-1 compatibility claim.
 
+### 6.1 Executable host-validation procedure
+
+Run each transport as a separate test campaign. Do not combine USB-MIDI and BLE-MIDI results into one pass. For every supported platform/DAW pairing, first establish that the expected input and output ports are visible, then test each direction independently.
+
+The following is a proposed reusable baseline, not a claim that the tests have been run:
+
+| Test ID | Test | Direction | Pass condition |
+|---|---|---|---|
+| DISC-01 | Enumerate, select and close the MIDI input/output ports | Both | The intended ports are identifiable, selectable and released cleanly; unavailable directions are recorded as unsupported rather than passed. |
+| MIDI-01 | Note On followed by matching Note Off | Each direction | Exactly one matching note lifecycle is observed at the intended endpoint; no stuck note remains. |
+| MIDI-02 | Note On with velocity zero | Each direction | Receiver treats it as Note Off; no new sounding note is created. |
+| MIDI-03 | Control Change, including one continuous and one switch-style controller | Each direction | Controller number, value and channel arrive unchanged, subject only to an explicitly documented mapping. |
+| MIDI-04 | Pitch Bend at minimum, center and maximum | Each direction | Correct 14-bit values and channel are received; center is neutral. |
+| MIDI-05 | Program Change | Each direction, if supported | Program number and channel arrive unchanged; otherwise capability is marked unsupported. |
+| MIDI-06 | Clock and Start/Continue/Stop | Each direction, if supported | Supported real-time messages arrive in order without being misparsed as channel messages or SysEx payload. |
+| ROUTE-01 | Enable routing and observe input/output simultaneously | Both | No unintended echo, duplicate note or feedback loop occurs. Intentional MIDI Thru is separately identified. |
+| ROUTE-02 | Change the selected output while a note is held | Device→host and host→device | Note Off is delivered to the original Note On owner, or the old route is safely cleared; the new route does not inherit stale note ownership. |
+| LINK-01 | Disconnect during idle and while notes are held | Both | Local route ownership is cleared deterministically; the application reports the disconnect and does not claim that panic messages reached an already disconnected endpoint. |
+| LINK-02 | Reconnect and repeat note/control traffic | Both | A fresh route state is established; no stale notes or duplicate events appear. Port rebind behavior matches the documented policy. |
+| LOAD-01 | Sustained event stream and repeated note cycles | Each direction | No unexplained loss, reordering within a stream, stuck notes or queue growth is observed; event rate and test duration are recorded. |
+| TIME-01 | Measure one-way latency where timestamping permits, plus round-trip latency and jitter | Each direction / round trip | Raw samples and measurement method are retained. Report median, p95, p99 and maximum; do not apply a universal pass threshold until a project-specific latency budget is approved. |
+
+For a repeatable baseline, run at least 100 Note On/Off cycles per direction and at least 10 disconnect/reconnect cycles per transport. These are proposed test counts for consistency, not platform guarantees or proof of long-duration reliability. Increase them for stress testing and record the actual counts.
+
+For every row, attach the host/firmware identity fields above, the selected port names, test harness or operator procedure, expected versus observed event trace, and a clear PASS / FAIL / UNSUPPORTED / NOT RUN result. A test is not PASS when the relevant direction or capability was not exercised.
+
+Do not set a cross-platform latency pass threshold from a single host or interface. Establish per-project budgets only after collecting measurements on the target hardware, OS, DAW and transport.
+
 ## 7. Project boundaries
 
 - **FM Tune / FM1UNE:** owns vocal pitch/DSP behavior, its UI, project-specific CC/note mapping, and any native iOS/CoreMIDI bridge implementation.
