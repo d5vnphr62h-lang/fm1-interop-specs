@@ -67,5 +67,53 @@ class BleMidiTests(unittest.TestCase):
         MODULE.validate_document(doc)
 
 
+class UsbMidiEncoderTests(unittest.TestCase):
+    def test_round_trip_channel_voice(self):
+        message = [0x90, 60, 100]
+        packet = MODULE.encode_usb_event_packet(3, message)
+        self.assertEqual(MODULE.decode_usb_event_packet(packet),
+                         {"cable": 3, "event": {"message": "note_on", "channel": 1, "note": 60, "velocity": 100}})
+
+    def test_round_trip_two_byte_message_padding(self):
+        packet = MODULE.encode_usb_event_packet(0, [0xC0, 5])
+        self.assertEqual(packet, list(bytes.fromhex("0C C0 05 00")))
+        self.assertEqual(MODULE.decode_usb_event_packet(packet)["event"]["program"], 5)
+
+    def test_rejects_invalid_cable_and_message_length(self):
+        with self.assertRaises(ValueError):
+            MODULE.encode_usb_event_packet(16, [0x90, 60, 100])
+        with self.assertRaises(ValueError):
+            MODULE.encode_usb_event_packet(0, [0x90, 60])
+
+
+class BleMidiEncoderTests(unittest.TestCase):
+    def test_round_trip_multiple_messages_and_timestamps(self):
+        messages = [(516, [0x90, 60, 100]), (517, [0x90, 62, 90])]
+        packet = MODULE.encode_ble_midi_packet(messages)
+        decoded = MODULE.decode_ble_midi_packet(packet)
+        self.assertEqual([x["timestamp_13bit_ms"] for x in decoded], [516, 517])
+        self.assertEqual([x["event"]["note"] for x in decoded], [60, 62])
+
+    def test_round_trip_realtime_interleaved_as_timestamped_event(self):
+        packet = MODULE.encode_ble_midi_packet([(12, [0x90, 60, 100]), (13, [0xF8])])
+        decoded = MODULE.decode_ble_midi_packet(packet)
+        self.assertEqual([x["event"]["message"] for x in decoded], ["note_on", "timing_clock"])
+
+    def test_timestamp_upper_boundary_round_trip(self):
+        packet = MODULE.encode_ble_midi_packet([(0x1FFF, [0x80, 60, 64])])
+        self.assertEqual(MODULE.decode_ble_midi_packet(packet)[0]["timestamp_13bit_ms"], 0x1FFF)
+
+    def test_rejects_timestamp_high_rollover_inside_packet(self):
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_packet([(0x007F, [0x90, 60, 100]), (0x0080, [0x80, 60, 64])])
+
+    def test_rejects_invalid_timestamp_and_empty_message_list(self):
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_packet([])
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_packet([(0x2000, [0x90, 60, 100])])
+
+
+
 if __name__ == "__main__":
     unittest.main()
