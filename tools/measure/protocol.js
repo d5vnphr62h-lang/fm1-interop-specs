@@ -25,10 +25,11 @@ export function parse(b) {
   if (checksum(b.slice(2, -2)) !== b.at(-2)) return bad('checksum_errors');
   const [type, msgId, seq, total] = b.slice(3, 7);
   const payload = b.slice(7, -2);
-  if (type < DATA || type > NACK || total < 1) return bad('protocol_errors');
+  if (type < DATA || type > NACK) return bad('protocol_errors');
+  // DATA with invalid total/seq is left to the receiver, which answers NACK INVALID_FIELD.
   if (type !== DATA && seq >= total) return bad('protocol_errors');
   if (type === ACK && (seq !== 0 || total !== 1 || payload.length !== 0)) return bad('protocol_errors');
-  if (type === NACK && (seq !== 0 || total !== 1 || payload.length !== 1 || payload[0] < 1 || payload[0] > 7)) return bad('protocol_errors');
+  if (type === NACK && (seq !== 0 || total !== 1 || payload.length !== 1)) return bad('protocol_errors');
   if (type === DATA && payload.length > 16) return bad('protocol_errors');
   return { type, msgId, seq, total, payload };
 }

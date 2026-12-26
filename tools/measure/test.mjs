@@ -67,7 +67,28 @@ for (const size of [5, 17, 20]) {
   assert.ok(P.parse(P.frame(P.ACK, 4, 1, 1)).counter, 'ACK seq must be zero');
   assert.ok(P.parse(P.frame(P.ACK, 4, 0, 1, [1])).counter, 'ACK payload must be empty');
   assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1)).counter, 'NACK must include one reason');
-  assert.ok(P.parse(P.frame(P.NACK, 4, 0, 1, [8])).counter, 'NACK reason must be defined');
+  // SPEC 5: reserved reason codes still parse, so the sender can stop retransmitting.
+  for (const reason of [0, 8, 0x7F]) {
+    assert.deepEqual(P.parse(P.frame(P.NACK, 4, 0, 1, [reason])).payload, [reason], `reserved NACK reason ${reason}`);
+  }
+}
+
+// SPEC 3 step 8: DATA with total = 0 is answered with NACK INVALID_FIELD, not dropped.
+{
+  const out = new P.Receiver().rx(P.frame(P.DATA, 6, 0, 0), 0);
+  assert.deepEqual(out.tx, [P.frame(P.NACK, 6, 0, 1, [1])], 'total=0 must be NACKed');
+  assert.equal(out.counter, 'protocol_errors');
+}
+
+// SPEC 5: an unknown NACK reason means "do not retransmit".
+{
+  let sends = 0;
+  const sender = new P.Sender({
+    responseTimeoutMs: 20, retries: 3, backoffMs: 1,
+    send: () => { sends++; queueMicrotask(() => sender.onMessage(P.frame(P.NACK, 7, 0, 1, [8]))); },
+  });
+  const result = await sender.transfer(7, [1]);
+  assert.deepEqual([result.outcome, result.reason, sends], ['nack', 8, 1]);
 }
 
 // BLE-MIDI boundary sweep: packet sizes, timestamp rollover points, and
