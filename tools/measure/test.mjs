@@ -256,6 +256,14 @@ async function run(lose, retries = 3) {
   assert.deepEqual(d.push([0xF7, ...good]), [good]);
 }
 
+// Typed-array input assembles the same bytes; an async commit must never be ACKed.
+{
+  let got;
+  new P.Receiver({ commit: x => (got = x, true) }).rx(Uint8Array.from(P.frame(P.DATA, 1, 0, 1, [7, 8])), 0);
+  assert.deepEqual(got, [7, 8]);
+  assert.throws(() => new P.Receiver({ commit: async () => false }).rx(P.frame(P.DATA, 2, 0, 1, [1]), 0), /synchronous/);
+}
+
 let t = await run(2);
 assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1]);
 t = await run(99, 1);

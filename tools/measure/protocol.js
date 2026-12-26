@@ -24,7 +24,7 @@ export function parse(b) {
   if (b.slice(1, -1).some(x => !Number.isInteger(x) || x < 0 || x > 0x7F)) return bad('framing_or_7bit_errors');
   if (checksum(b.slice(2, -2)) !== b.at(-2)) return bad('checksum_errors');
   const [type, msgId, seq, total] = b.slice(3, 7);
-  const payload = b.slice(7, -2);
+  const payload = Array.from(b.slice(7, -2));
   if (type < DATA || type > NACK) return bad('protocol_errors');
   // DATA with invalid total/seq is left to the receiver, which answers NACK INVALID_FIELD.
   if (type !== DATA && seq >= total) return bad('protocol_errors');
@@ -111,7 +111,12 @@ export class Receiver {
       if (!same(hit.data, data)) return this.nack(msgId, 4, 'duplicate_conflicts');
       return { tx: ack, commit: false, event: 'reack', msgId, size: data.length };
     }
-    if (!this.commit(data)) return this.nack(msgId, 7);
+    const accepted = this.commit(data);
+    if (typeof accepted?.then === 'function') {
+      accepted.then(() => {}, () => {});
+      throw new TypeError('commit must be synchronous');
+    }
+    if (!accepted) return this.nack(msgId, 7);
     this.cache = [...this.cache, { msgId, data, at: now }].slice(-CACHE_ENTRIES);
     return { tx: ack, commit: true, event: 'commit', msgId, size: data.length };
   }
