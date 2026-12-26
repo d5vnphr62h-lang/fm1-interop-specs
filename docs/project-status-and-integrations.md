@@ -81,9 +81,9 @@ Following an explicit owner request, documentation-only cross-reference PRs have
 | Moog Modeler 55 | [PR #142](https://github.com/d5vnphr62h-lang/moog55/pull/142) | Separates generic v0.3 from M55 StateSync CC55–59 and RemoteFM1 custom SysEx. The generic cache/retry/reassembly choices are not M55 contracts. |
 | Roland S-760 × FM-1 | [PR #21](https://github.com/d5vnphr62h-lang/rs760-for-fm1/pull/21) | Explicitly distinguishes S7 SysEx v1 from generic v0.3, including the 0x7D prefix, S7 CRC vs generic XOR, and 16 KiB slot-image vs 2032-byte generic message limit. Calls out future protocol demultiplexing as mandatory. |
 
-All three downstream changes are Draft/open/unmerged and documentation-only. Their branch heads are:
-- FM1UNE: `f3147ccbe6fb092eeea7de6c63ec4a85dbef492f`
-- Moog55: `5c7280bfe83f10c48f8e3089317a43e8a3715b01`
-- Roland S-760: `89fb7c567a7d6ff0ad5168b3b80f4c41a38310f7`
+All three downstream changes were rechecked on 2026-12-26 and remain Draft/open/unmerged and documentation-only. Current branch heads at this check are:
+- FM1UNE: `dec4b7261f58af5f617f081b8c95338878254e71`
+- Moog55: `ff0a579ad945b668a7bbfe691e1eaa4ae2d577aa`
+- Roland S-760: `a6d08685bbcb160508bdc5ef8e3524514b0a3c5b`
 
 This sync supersedes the earlier observation that no downstream reverse link had yet been found: the cross-reference notes are now proposed in dedicated review PRs. They have not been merged, and no implementation or hardware-validation claim follows from opening them.
