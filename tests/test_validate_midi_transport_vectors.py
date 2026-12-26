@@ -222,7 +222,7 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
     def test_ble_gatt_payload_obeys_negotiated_att_mtu(self):
         packet = list(bytes.fromhex("80 80 90 3C 64"))
         self.assertTrue(MODULE.validate_ble_gatt_packet_size(packet, 23))
-        with self.assertRaisesRegex(ValueError, "ATT MTU - 3"):
+        with self.assertRaisesRegex(ValueError, "payload limit"):
             MODULE.validate_ble_gatt_packet_size([0] * 21, 23)
         with self.assertRaisesRegex(ValueError, "23..517"):
             MODULE.validate_ble_gatt_packet_size(packet, 22)
