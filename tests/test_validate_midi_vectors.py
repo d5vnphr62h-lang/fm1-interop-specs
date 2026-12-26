@@ -61,6 +61,47 @@ class DecodeMessageTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     MODULE.decode_logical_message([status])
 
+
+    def test_running_status_decodes_repeated_channel_messages(self):
+        self.assertEqual(
+            MODULE.decode_logical_stream(list(bytes.fromhex("90 3C 64 3E 5A"))),
+            [
+                {"message": "note_on", "channel": 1, "note": 60, "velocity": 100},
+                {"message": "note_on", "channel": 1, "note": 62, "velocity": 90},
+            ],
+        )
+
+    def test_realtime_can_interrupt_channel_message_data(self):
+        self.assertEqual(
+            MODULE.decode_logical_stream(list(bytes.fromhex("90 3C F8 64"))),
+            [
+                {"message": "timing_clock"},
+                {"message": "note_on", "channel": 1, "note": 60, "velocity": 100},
+            ],
+        )
+
+    def test_realtime_does_not_cancel_running_status(self):
+        self.assertEqual(
+            MODULE.decode_logical_stream(list(bytes.fromhex("B0 01 20 F8 07 40"))),
+            [
+                {"message": "control_change", "channel": 1, "controller": 1, "value": 32},
+                {"message": "timing_clock"},
+                {"message": "control_change", "channel": 1, "controller": 7, "value": 64},
+            ],
+        )
+
+    def test_running_status_requires_initial_channel_status(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_logical_stream(list(bytes.fromhex("3C 64")))
+
+    def test_system_common_status_cancels_running_status_and_is_rejected(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_logical_stream(list(bytes.fromhex("90 3C 64 F1")))
+
+    def test_stream_rejects_incomplete_message(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_logical_stream(list(bytes.fromhex("90 3C")))
+
     def test_fixture_catalogue_matches_expected_decoding(self):
         document = json.loads(
             (ROOT / "test-vectors" / "midi-1.0-event-vectors.json").read_text(encoding="utf-8")
