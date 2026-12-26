@@ -43,8 +43,8 @@ v0.2 is superseded by v0.3 and is not compatible with it.
 - `SPEC.md` — normative/provisional protocol contract and unresolved decisions.
 - `schemas/` — JSON Schema for the fixture catalogue.
 - `test-vectors/` — SysEx v0.3 protocol fixtures and proposed logical MIDI 1.0 event vectors; neither is production-parser test evidence.
-- `scripts/` — catalogue-level semantic checks, including logical MIDI 1.0 fixture validation; these are not production-parser conformance tests.
-- `tests/` — unit tests for the logical MIDI fixture validator (17 tests at the current reviewed baseline).
+- `scripts/` — catalogue-level semantic checks for SysEx, logical MIDI 1.0 and bounded USB/BLE-MIDI transport fixtures; these are not production-parser conformance tests.
+- `tests/` — unit tests for logical MIDI and transport fixture validators.
 - `docs/` — architecture, transport, concurrency, test matrix, and integration boundaries.
 - `.github/workflows/` — schema/catalogue validation only.
 
