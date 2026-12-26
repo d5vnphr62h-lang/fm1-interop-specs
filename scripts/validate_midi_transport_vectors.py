@@ -5,8 +5,10 @@ This is transport-fixture validation, not a production transport implementation.
 SysEx and System Common packet forms remain out of profile.
 """
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_midi_vectors import decode_logical_message
 
 FIXTURE = Path(__file__).resolve().parents[1] / "test-vectors" / "midi-transport-vectors.json"
