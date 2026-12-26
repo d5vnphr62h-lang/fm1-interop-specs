@@ -179,3 +179,30 @@ This note creates no code dependency and authorizes no changes in those downstre
 6. What measured latency, jitter, reconnect and sustained-event rates are acceptable per transport profile?
 
 These questions require exact platform documentation, source review, or physical tests; this design note does not answer them by assumption.
+
+
+## 9. Platform references
+
+The following primary or maintained references support the platform-capability statements above. Reviewed on **2026-12-26**. These sources document APIs and platform behavior; they do not establish an end-to-end FM-1/DAW hardware result.
+
+### Apple platforms
+
+- Apple Developer Documentation — [Core MIDI](https://developer.apple.com/documentation/CoreMIDI): native MIDI device communication and framework overview.
+- Apple Developer Documentation — [MIDI Bluetooth](https://developer.apple.com/documentation/coremidi/midi-bluetooth): Core MIDI support for Bluetooth LE MIDI peripherals on supported Apple OS versions.
+- Apple Support — [Use a Bluetooth MIDI device with GarageBand for iPhone](https://support.apple.com/en-mt/guide/garageband-iphone/chse356a0321/ios): documents connecting a compatible Bluetooth MIDI device to play and control GarageBand Touch Instruments. It does not document general GarageBand MIDI output to an external device.
+
+### Web platform
+
+- MDN — [Web MIDI API](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API): API purpose, secure-context requirement, permission model and browser compatibility information.
+- Web Platform DX — [Web MIDI feature status](https://web-platform-dx.github.io/web-features-explorer/features/web-midi/): maintained browser-support summary; Safari and Safari on iOS are listed as unsupported. Treat this as a browser-support reference, not a normative API specification.
+- W3C — [Web MIDI API](https://www.w3.org/TR/webmidi/): API specification and current publication status.
+
+### Android
+
+- Android Developers — [MIDI API package](https://developer.android.com/reference/android/media/midi/package-summary): native Android MIDI API. This reference supports claims about Android native applications only; it is not evidence of equivalent Chrome/web-page access.
+
+### Windows
+
+- Windows MIDI Services — [Bluetooth Low Energy MIDI Transport Architecture](https://microsoft.github.io/MIDI/kb/ble-midi-transport-architecture/): explicitly labels the BLE transport as preview code and describes the transport implementation. Availability remains dependent on the installed Windows MIDI Services components and system configuration.
+
+Re-check these references when changing platform capability statements. Record the date and exact OS/browser/service version for any claim that depends on a rolling preview or browser implementation.
