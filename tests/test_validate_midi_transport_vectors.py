@@ -225,7 +225,7 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
         self.assertEqual([item["event"]["message"] for item in decoded],
                          ["sysex", "timing_clock", "start", "stop"])
         self.assertEqual([item.get("timestamp_13bit_ms") for item in decoded[1:]],
-                         [0x80, 0x81, 0x83])
+                         [0x80, 0x81, 0x82])
         self.assertEqual(decoded[0]["event"]["data"], [0xF0, 0x01, 0x02, 0xF7])
 
     def test_usb_sysex_allows_interleaved_other_cable_and_preserves_cable_ownership(self):
