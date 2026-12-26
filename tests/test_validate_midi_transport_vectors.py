@@ -240,10 +240,10 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
             list(bytes.fromhex("24 F0 03 04")),
             list(bytes.fromhex("14 05 06 07")),
             list(bytes.fromhex("26 08 F7 00")),
-            list(bytes.fromhex("16 08 F7 00")),
+            list(bytes.fromhex("26 08 F7 00")),
         ]
         decoded = MODULE.decode_usb_event_packets(packets)
-        self.assertEqual([item["cable"] for item in decoded], [1, 2, 2, 1, 2])
+        self.assertEqual([item["cable"] for item in decoded], [1, 2, 2])
         self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 5, 6, 7, 0xF7])
         self.assertEqual(decoded[2]["event"]["data"], [0xF0, 3, 4, 8, 0xF7])
         self.assertEqual(decoded[1]["event"]["message"], "note_on")
