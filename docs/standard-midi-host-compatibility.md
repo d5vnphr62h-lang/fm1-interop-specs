@@ -195,7 +195,7 @@ The machine-readable baseline is [test-vectors/midi-1.0-event-vectors.json](../t
 
 These are **logical MIDI bytes**, after USB-MIDI/BLE-MIDI transport decoding and before transport encoding. They are deliberately not USB-MIDI event packets or BLE-MIDI GATT packets. This keeps event semantics separate from transport framing and avoids implying that a vector proves a particular device supports the event.
 
-The fixture file is proposed and not yet included in the repository's existing SysEx v0.3 catalogue validation. It must not be reported as parser-conformance or hardware evidence. A future validator should check JSON structure, unique vector IDs, byte ranges, message lengths and decoded semantic fields without importing product-specific mappings.
+The fixture file is proposed and not yet included in the repository's existing SysEx v0.3 catalogue validation. It must not be reported as parser-conformance or hardware evidence. The repository's separate catalogue validator checks unique IDs, byte ranges, channel-message lengths and decoded semantic fields. Its stream cases additionally exercise channel running status and System Real-Time interleaving: real-time bytes may occur between data bytes and do not cancel running status. System Common and SysEx statuses are outside this fixture profile and are rejected by this validator. These checks remain fixture-level logic, not production-parser conformance.
 
 ## 7. Project boundaries
 
