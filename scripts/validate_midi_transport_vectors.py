@@ -42,65 +42,103 @@ def decode_usb_event_packet(raw):
 
 
 def decode_ble_midi_packet(raw):
-    """Decode one BLE-MIDI packet with per-message timestamps and channel running status.
+    """Decode BLE-MIDI channel-voice/real-time messages in one GATT packet.
 
-    This profile accepts channel-voice messages and the declared real-time subset.
-    Running status is scoped to one BLE packet. SysEx/System Common are excluded.
+    Implements timestamp-low rollover and the optional timestamp on Running
+    Status messages. Running Status is packet-local; SysEx/System Common remain
+    outside this bounded fixture profile.
     """
     if not raw or any(not isinstance(b, int) or not 0 <= b <= 255 for b in raw):
         raise ValueError("BLE-MIDI packet must contain octets and a header")
     header = raw[0]
     if not (header & 0x80) or (header & 0x40):
         raise ValueError("BLE-MIDI header must have bit 7 set and reserved bit 6 clear")
+
     timestamp_high = header & 0x3F
-    i = 1
+    previous_timestamp_low = None
+    previous_timestamp = None
+    wraps = 0
     running_status = None
+    previous_was_system = False
+    i = 1
     events = []
+
     while i < len(raw):
-        timestamp_byte = raw[i]
-        if not (timestamp_byte & 0x80):
-            raise ValueError("expected BLE-MIDI timestamp byte")
-        timestamp = (timestamp_high << 7) | (timestamp_byte & 0x7F)
-        i += 1
-        if i >= len(raw):
-            raise ValueError("timestamp byte is not followed by a MIDI message")
-        first = raw[i]
-        if first & 0x80:
-            if 0xF8 <= first <= 0xFF:
-                if first not in REALTIME:
-                    raise ValueError("BLE-MIDI real-time status is outside the fixture profile")
-                event = decode_logical_message([first])
-                i += 1
-            elif 0x80 <= first <= 0xEF:
-                running_status = first
-                length = 2 if (first >> 4) in (0xC, 0xD) else 3
-                if i + length > len(raw):
-                    raise ValueError("truncated BLE-MIDI channel message")
-                message = raw[i:i + length]
-                if any(b > 0x7F for b in message[1:]):
-                    raise ValueError("BLE-MIDI channel data must be 7-bit")
-                event = decode_logical_message(message)
-                i += length
+        has_timestamp = bool(raw[i] & 0x80)
+        if has_timestamp:
+            timestamp_low = raw[i] & 0x7F
+            if previous_timestamp_low is not None and timestamp_low < previous_timestamp_low:
+                wraps += 1
+                if wraps > 1:
+                    raise ValueError("more than one timestamp-low rollover in a BLE-MIDI packet")
+                timestamp_high = (timestamp_high + 1) & 0x3F
+            previous_timestamp_low = timestamp_low
+            previous_timestamp = (timestamp_high << 7) | timestamp_low
+            i += 1
+            if i >= len(raw):
+                raise ValueError("timestamp byte is not followed by a MIDI message")
+            first = raw[i]
+            if not (first & 0x80):
+                if running_status is None:
+                    raise ValueError("timestamp is followed by data without Running Status")
+                if previous_was_system:
+                    # Timestamp is mandatory after a System message.
+                    pass
+                status = running_status
+                length = 2 if (status >> 4) in (0xC, 0xD) else 3
+                data_length = length - 1
+                if i + data_length > len(raw):
+                    raise ValueError("truncated BLE-MIDI Running Status message")
+                data = raw[i:i + data_length]
+                if any(b > 0x7F for b in data):
+                    raise ValueError("BLE-MIDI Running Status data must be 7-bit")
+                event = decode_logical_message([status, *data])
+                i += data_length
+                previous_was_system = False
             else:
-                running_status = None
-                raise ValueError("BLE-MIDI System Common/SysEx is outside this fixture profile")
+                status = first
+                if 0x80 <= status <= 0xEF:
+                    running_status = status
+                    length = 2 if (status >> 4) in (0xC, 0xD) else 3
+                    if i + length > len(raw):
+                        raise ValueError("truncated BLE-MIDI channel message")
+                    message = raw[i:i + length]
+                    if any(b > 0x7F for b in message[1:]):
+                        raise ValueError("BLE-MIDI channel data must be 7-bit")
+                    event = decode_logical_message(message)
+                    i += length
+                    previous_was_system = False
+                elif 0xF8 <= status <= 0xFF:
+                    if status not in REALTIME:
+                        raise ValueError("BLE-MIDI real-time status is outside the fixture profile")
+                    event = decode_logical_message([status])
+                    i += 1
+                    previous_was_system = True
+                else:
+                    running_status = running_status  # System Common does not cancel it.
+                    raise ValueError("BLE-MIDI System Common/SysEx is outside this fixture profile")
         else:
             if running_status is None:
-                raise ValueError("BLE-MIDI running-status data has no preceding channel status in this packet")
-            length = 2 if (running_status >> 4) in (0xC, 0xD) else 3
+                raise ValueError("BLE-MIDI Running Status data has no preceding channel status in this packet")
+            if previous_was_system:
+                raise ValueError("Running Status after a System message requires a timestamp byte")
+            status = running_status
+            length = 2 if (status >> 4) in (0xC, 0xD) else 3
             data_length = length - 1
             if i + data_length > len(raw):
-                raise ValueError("truncated BLE-MIDI running-status message")
+                raise ValueError("truncated BLE-MIDI Running Status message")
             data = raw[i:i + data_length]
             if any(b > 0x7F for b in data):
-                raise ValueError("BLE-MIDI running-status data must be 7-bit")
-            event = decode_logical_message([running_status, *data])
+                raise ValueError("BLE-MIDI Running Status data must be 7-bit")
+            event = decode_logical_message([status, *data])
             i += data_length
-        events.append({"timestamp_13bit_ms": timestamp, "event": event})
+            previous_was_system = False
+
+        events.append({"timestamp_13bit_ms": previous_timestamp, "event": event})
+
     if not events:
         raise ValueError("empty BLE-MIDI packet")
     return events
-
 
 
 def encode_usb_event_packet(cable, message):
@@ -132,12 +170,15 @@ def encode_usb_event_packet(cable, message):
 def encode_ble_midi_packet(messages):
     """Encode timestamped logical messages into one BLE-MIDI packet.
 
-    Each item is (13-bit timestamp_ms, complete MIDI message bytes). A packet
-    has one timestamp-high field, so all messages must share its high six bits.
+    timestampHigh is taken from the first event. A single timestampLow wrap
+    within the packet is represented by the BLE-MIDI rollover rule.
     """
     if not messages:
         raise ValueError("at least one timestamped MIDI message is required")
     normalized = []
+    wraps = 0
+    previous_timestamp = None
+    previous_low = None
     for timestamp, message in messages:
         if not isinstance(timestamp, int) or not 0 <= timestamp <= 0x1FFF:
             raise ValueError("BLE-MIDI timestamp must be a 13-bit unsigned value")
@@ -153,10 +194,20 @@ def encode_ble_midi_packet(messages):
             decode_logical_message(message)
         else:
             raise ValueError("MIDI message is outside the BLE fixture profile")
+        low = timestamp & 0x7F
+        if previous_low is not None and low < previous_low:
+            wraps += 1
+            if wraps > 1:
+                raise ValueError("more than one timestamp-low rollover in a BLE-MIDI packet")
+        if previous_timestamp is not None:
+            delta = (timestamp - previous_timestamp) & 0x1FFF
+            if delta >= 0x1000:
+                raise ValueError("BLE-MIDI timestamps must be monotonically increasing within the packet")
         normalized.append((timestamp, list(message)))
+        previous_timestamp = timestamp
+        previous_low = low
+
     timestamp_high = normalized[0][0] >> 7
-    if any((timestamp >> 7) != timestamp_high for timestamp, _ in normalized):
-        raise ValueError("BLE packet cannot encode a timestamp-high rollover; split the packet")
     output = [0x80 | timestamp_high]
     for timestamp, message in normalized:
         output.append(0x80 | (timestamp & 0x7F))
