@@ -246,6 +246,16 @@ async function run(lose, retries = 3) {
   }
 }
 
+// SPEC 8: the SysEx buffer is bounded; the decoder recovers at the next F0.
+{
+  const d = new P.StreamDecoder();
+  d.push([0xF0, ...new Array(1000).fill(1)]);
+  assert.equal(d.current, null, 'oversized SysEx must be discarded');
+  assert.equal(d.overflows, 1);
+  const good = P.frame(P.DATA, 1, 0, 1, new Array(16).fill(1));
+  assert.deepEqual(d.push([0xF7, ...good]), [good]);
+}
+
 let t = await run(2);
 assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1]);
 t = await run(99, 1);

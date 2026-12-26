@@ -34,8 +34,11 @@ export function parse(b) {
   return { type, msgId, seq, total, payload };
 }
 
+// A v0.3 frame is at most 25 bytes; the margin lets parse() still classify slightly oversized ones.
+const MAX_SYSEX = 64;
+
 export class StreamDecoder {
-  constructor() { this.current = null; this.errors = 0; this.realtime = 0; }
+  constructor() { this.current = null; this.errors = 0; this.realtime = 0; this.overflows = 0; }
   abort() { this.current = null; this.errors++; }
   push(bytes) {
     const out = [];
@@ -46,6 +49,7 @@ export class StreamDecoder {
         this.current = b === 0xF0 ? [b] : null;
       } else if (this.current) {
         this.current.push(b);
+        if (this.current.length > MAX_SYSEX) { this.current = null; this.overflows++; continue; }
         if (b === 0xF7) { out.push(this.current); this.current = null; }
       }
     }

@@ -29,7 +29,7 @@ const guard = fn => fn().catch(e => { $('status').textContent = e.message; log.a
 const receiver = new Receiver();
 let timer, lastFrame = null, acks = 0;
 const tally = {};
-const log = makeLog($('log'), () => ({ role: 'receiver', link: link?.name, reassemblyTimeoutMs: num('timeout'), dropEveryNthAck: num('drop'), realtimeBytes: link?.decoder.realtime, streamErrors: link?.decoder.errors, tally }));
+const log = makeLog($('log'), () => ({ role: 'receiver', link: link?.name, reassemblyTimeoutMs: num('timeout'), dropEveryNthAck: num('drop'), realtimeBytes: link?.decoder.realtime, streamErrors: link?.decoder.errors, streamOverflows: link?.decoder.overflows, tally }));
 function handle(result, gapMs) {
   const { tx, commit, counter, event, msgId, reason, size } = result;
   tally[event] = (tally[event] ?? 0) + 1;
