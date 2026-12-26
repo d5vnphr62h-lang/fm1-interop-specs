@@ -141,6 +141,58 @@ def decode_ble_midi_packet(raw):
     return events
 
 
+
+def decode_usb_event_packets(packets):
+    """Decode a sequence of USB-MIDI Event Packets with per-cable SysEx reassembly.
+
+    The bounded profile supports CIN 4 continuation and CIN 5/6/7 termination,
+    plus the declared one-byte System Real-Time subset during an active SysEx.
+    """
+    sysex_by_cable = {}
+    events = []
+    for raw in packets:
+        if len(raw) != 4 or any(not isinstance(b, int) or not 0 <= b <= 255 for b in raw):
+            raise ValueError("USB-MIDI Event Packet must contain exactly four octets")
+        cable, cin = raw[0] >> 4, raw[0] & 0x0F
+        midi = raw[1:]
+        active = cable in sysex_by_cable
+
+        if cin == 0x4:
+            if not active:
+                if midi[0] != 0xF0:
+                    raise ValueError("USB SysEx sequence must begin with F0")
+                sysex_by_cable[cable] = [0xF0]
+                data = midi[1:]
+            else:
+                data = midi
+            if any(b > 0x7F for b in data):
+                raise ValueError("USB SysEx continuation bytes must be 7-bit data")
+            sysex_by_cable[cable].extend(data)
+        elif cin in (0x5, 0x6, 0x7):
+            if not active:
+                raise ValueError("USB SysEx termination packet has no active sequence on this cable")
+            count = cin - 4
+            ending = midi[:count]
+            if ending[-1] != 0xF7 or any(b > 0x7F for b in ending[:-1]):
+                raise ValueError("USB SysEx termination must end with F7 after 7-bit data")
+            if any(midi[count:]):
+                raise ValueError("unused USB SysEx packet padding must be zero")
+            sysex_by_cable[cable].extend(ending[:-1])
+            sysex_by_cable[cable].append(0xF7)
+            events.append({"cable": cable, "event": {"message": "sysex", "data": sysex_by_cable.pop(cable)}})
+        elif cin == 0xF and midi[0] in REALTIME and midi[1:] == [0, 0]:
+            events.append({"cable": cable, "event": decode_logical_message([midi[0]])})
+        else:
+            if active:
+                raise ValueError("non-real-time USB event interleaved into active SysEx on the same cable")
+            decoded = decode_usb_event_packet(raw)
+            events.append(decoded)
+
+    if sysex_by_cable:
+        raise ValueError("incomplete USB SysEx sequence at end of packet stream")
+    return events
+
+
 def encode_usb_event_packet(cable, message):
     """Encode one supported logical MIDI message as a four-byte USB Event Packet."""
     if not isinstance(cable, int) or not 0 <= cable <= 15:
@@ -230,6 +282,11 @@ def validate_document(document):
     for vector in document["ble_midi"]:
         decoded = decode_ble_midi_packet(list(bytes.fromhex(vector["packet_hex"])))
         assert decoded == vector["expected"], f'{vector["id"]}: {decoded!r}'
+    for sequence in document.get("usb_sysex_sequences", []):
+        decoded = decode_usb_event_packets([
+            list(bytes.fromhex(packet)) for packet in sequence["packets_hex"]
+        ])
+        assert decoded == sequence["expected"], f'{sequence["id"]}: {decoded!r}'
     # Cross-transport semantic equivalence: ignore USB cable and BLE timestamp metadata.
     expected_by_name = {}
     for vector in document["usb_midi"]:
