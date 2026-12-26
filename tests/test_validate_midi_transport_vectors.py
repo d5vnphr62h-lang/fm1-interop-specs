@@ -220,13 +220,13 @@ class BleMidiEncoderTests(unittest.TestCase):
 
 class TransportBoundaryRegressionTests(unittest.TestCase):
     def test_ble_sysex_allows_multiple_realtime_interruptions_and_timestamp_rollover(self):
-        packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 F7"))]
+        packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 FC 83 F7"))]
         decoded = MODULE.decode_ble_midi_sysex_packets(packets)
         self.assertEqual([item["event"]["message"] for item in decoded],
                          ["sysex", "timing_clock", "start", "stop"])
         self.assertEqual([item.get("timestamp_13bit_ms") for item in decoded[1:]],
-                         [0x80, 0x81, 0x82])
-        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 0x01, 0xF7])
+                         [0x80, 0x81, 0x83])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 0x01, 0x02, 0xF7])
 
     def test_usb_sysex_allows_interleaved_other_cable_and_preserves_cable_ownership(self):
         packets = [
@@ -239,7 +239,7 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
         ]
         decoded = MODULE.decode_usb_event_packets(packets)
         self.assertEqual([item["cable"] for item in decoded], [1, 2, 2])
-        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 5, 6, 7, 0xF7])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 5, 6, 7, 8, 0xF7])
         self.assertEqual(decoded[2]["event"]["data"], [0xF0, 3, 4, 8, 0xF7])
         self.assertEqual(decoded[1]["event"]["message"], "note_on")
 
