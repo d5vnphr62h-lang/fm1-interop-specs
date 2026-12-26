@@ -103,9 +103,30 @@ class BleMidiEncoderTests(unittest.TestCase):
         packet = MODULE.encode_ble_midi_packet([(0x1FFF, [0x80, 60, 64])])
         self.assertEqual(MODULE.decode_ble_midi_packet(packet)[0]["timestamp_13bit_ms"], 0x1FFF)
 
-    def test_rejects_timestamp_high_rollover_inside_packet(self):
+    def test_timestamp_low_rollover_is_encoded_and_decoded(self):
+        packet = MODULE.encode_ble_midi_packet([(0x007F, [0x90, 60, 100]), (0x0080, [0x90, 61, 90])])
+        self.assertEqual(MODULE.decode_ble_midi_packet(packet), [
+            {"timestamp_13bit_ms": 0x007F, "event": {"message": "note_on", "channel": 1, "note": 60, "velocity": 100}},
+            {"timestamp_13bit_ms": 0x0080, "event": {"message": "note_on", "channel": 1, "note": 61, "velocity": 90}}
+        ])
+
+    def test_timestamp_wraps_from_8191_to_zero(self):
+        packet = MODULE.encode_ble_midi_packet([(0x1FFF, [0x90, 60, 100]), (0, [0x90, 61, 90])])
+        decoded = MODULE.decode_ble_midi_packet(packet)
+        self.assertEqual([x["timestamp_13bit_ms"] for x in decoded], [0x1FFF, 0])
+
+    def test_running_status_without_timestamp_reuses_previous_timestamp(self):
+        decoded = MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 90 3C 64 3D 50")))
+        self.assertEqual([x["timestamp_13bit_ms"] for x in decoded], [0, 0])
+        self.assertEqual([x["event"]["note"] for x in decoded], [60, 61])
+
+    def test_running_status_after_realtime_requires_timestamp(self):
         with self.assertRaises(ValueError):
-            MODULE.encode_ble_midi_packet([(0x007F, [0x90, 60, 100]), (0x0080, [0x80, 60, 64])])
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 90 3C 64 81 F8 3D 50")))
+
+    def test_rejects_second_timestamp_low_rollover(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 FF 90 3C 64 80 90 3D 50 FF 90 3E 50 80 90 3F 50")))
 
     def test_rejects_invalid_timestamp_and_empty_message_list(self):
         with self.assertRaises(ValueError):
