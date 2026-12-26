@@ -1,0 +1,71 @@
+"""Unit tests for transport-specific MIDI fixture decoders."""
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("validate_midi_transport_vectors", ROOT / "scripts" / "validate_midi_transport_vectors.py")
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class UsbMidiTests(unittest.TestCase):
+    def test_decodes_cable_and_note_on(self):
+        self.assertEqual(MODULE.decode_usb_event_packet(list(bytes.fromhex("19 90 3C 64"))),
+                         {"cable": 1, "event": {"message": "note_on", "channel": 1, "note": 60, "velocity": 100}})
+
+    def test_rejects_non_four_byte_packet(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packet([0x19, 0x90, 0x3C])
+
+    def test_rejects_cin_status_mismatch(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packet(list(bytes.fromhex("19 80 3C 40")))
+
+    def test_rejects_nonzero_padding_for_two_byte_message(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packet(list(bytes.fromhex("1C C0 05 01")))
+
+    def test_rejects_unsupported_sysex_cin(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packet(list(bytes.fromhex("14 F0 01 02")))
+
+
+class BleMidiTests(unittest.TestCase):
+    def test_decodes_header_timestamp_and_note(self):
+        self.assertEqual(MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 90 3C 64"))),
+                         [{"timestamp_13bit_ms": 0, "event": {"message": "note_on", "channel": 1, "note": 60, "velocity": 100}}])
+
+    def test_decodes_running_status_within_packet(self):
+        result = MODULE.decode_ble_midi_packet(list(bytes.fromhex("84 84 90 3C 64 85 3E 5A")))
+        self.assertEqual([x["event"]["note"] for x in result], [60, 62])
+        self.assertEqual([x["timestamp_13bit_ms"] for x in result], [516, 517])
+
+    def test_running_status_does_not_cross_packet_boundary(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 3C 64")))
+
+    def test_rejects_reserved_header_bit(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("C0 80 90 3C 64")))
+
+    def test_rejects_truncated_message(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 90 3C")))
+
+    def test_rejects_timestamp_without_message(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80")))
+
+    def test_rejects_sysex_status_in_profile(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_packet(list(bytes.fromhex("80 80 F0")))
+
+    def test_fixture_catalogue(self):
+        import json
+        doc = json.loads((ROOT / "test-vectors" / "midi-transport-vectors.json").read_text(encoding="utf-8"))
+        MODULE.validate_document(doc)
+
+
+if __name__ == "__main__":
+    unittest.main()
