@@ -16,6 +16,7 @@ on:
       - "test-vectors/midi-1.0-event-vectors.json"
       - "scripts/validate_midi_vectors.py"
       - "tests/test_validate_midi_vectors.py"
+      - "docs/standard-midi-host-compatibility.md"
       - "test-vectors/midi-transport-vectors.json"
       - "scripts/validate_midi_transport_vectors.py"
       - "tests/test_validate_midi_transport_vectors.py"
