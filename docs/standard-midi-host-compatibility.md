@@ -21,12 +21,12 @@ The table distinguishes documented platform capability from a verified end-to-en
 
 | Host/platform | USB-MIDI 1.0 | BLE-MIDI | Browser constraint | Current evidence / status |
 |---|---|---|---|---|
-| iPhone / iPad, native CoreMIDI apps | Platform supports USB MIDI through compatible adapters/accessories | CoreMIDI supports BLE-MIDI; GarageBand documents Bluetooth MIDI device connection | Safari does not expose the Web MIDI API | Platform capability documented; FM-1 ↔ GarageBand end-to-end acceptance still required. Reverse/output routing must be tested per app. |
-| iPhone / iPad, Safari web app | No general Web MIDI API path | Web Bluetooth is not a general BLE-MIDI host API in Safari | Web MIDI unavailable; do not infer MIDI access from microphone/audio permission | A browser-only FM Tune page cannot assume direct MIDI host access. A native CoreMIDI bridge or a supported companion host is a separate design option. |
-| Android native app | Android MIDI API supports USB MIDI on compatible devices | Android MIDI API supports BLE MIDI | Browser APIs and permission behavior vary | Platform capability documented; exact DAW and FM-1 pairings remain unverified. |
-| Android Chrome web app | Web MIDI availability depends on browser/device and secure context | Web Bluetooth GATT access is not equivalent to a system BLE-MIDI port | A web app using Web Bluetooth must implement the BLE-MIDI GATT profile; it cannot assume system MIDI routing | Treat as a distinct browser transport profile, not proof of native DAW compatibility. |
+| iPhone / iPad, native CoreMIDI apps | CoreMIDI supports compatible USB MIDI interfaces/adapters | CoreMIDI supports BLE-MIDI; GarageBand for iPhone documents connecting a compatible Bluetooth MIDI device to play/control Touch Instruments | Native app capability is separate from Safari browser capability | GarageBand documentation establishes a Bluetooth MIDI device → GarageBand use case. It does **not** establish general GarageBand MIDI output back to an external FM-1. Reverse direction and other DAW routing require app-specific testing. |
+| iPhone / iPad, Safari web app | Safari does not expose a general Web MIDI path | Safari does not provide a native Web Bluetooth BLE-MIDI host API; Web Bluetooth GATT access must not be assumed | Web MIDI is unavailable in Safari. A normal web page cannot call CoreMIDI directly. | A browser-only FM Tune page cannot assume direct MIDI host access. CoreMIDI access requires a native app or native wrapper/companion with an explicitly implemented JavaScript↔native bridge; this is a separate architecture and permission boundary. |
+| Android native app | Android MIDI API supports USB MIDI on compatible devices | Android MIDI API supports BLE MIDI | Native Android API access does not prove browser access | Platform capability documented; exact DAW and FM-1 pairings remain unverified. |
+| Android Chrome web app | Web MIDI availability depends on browser/device, secure context and permissions | Web Bluetooth GATT access is not equivalent to a system BLE-MIDI port; a web app must implement the BLE-MIDI GATT profile if using that route | Browser APIs and permissions are a separate profile from Android's native MIDI service | Do not infer Chrome/browser MIDI capability from Android's native MIDI API documentation. Validate the exact browser/device combination independently. |
 | macOS native apps | CoreMIDI supports USB MIDI | CoreMIDI supports BLE-MIDI | Browser support is separate from native CoreMIDI | Platform capability documented; FM-1 pairing and routing remain unverified. |
-| Windows native apps | USB-MIDI is broadly supported by Windows MIDI stacks | BLE-MIDI availability depends on Windows MIDI Services, OS build, driver and application support | Browser Web MIDI support does not establish system BLE-MIDI routing | Validate exact Windows build, MIDI service, adapter and DAW; no universal BLE claim. |
+| Windows native apps | USB-MIDI is supported by Windows MIDI stacks | BLE-MIDI availability is version- and installation-dependent. Microsoft documentation describes Bluetooth MIDI as a separately installed preview transport for the documented MIDI Services setup; do not state universal availability. | Browser Web MIDI support does not establish system BLE-MIDI routing | Record the exact Windows build, MIDI Services version, Bluetooth MIDI transport package/state, adapter and DAW. Re-check the current Microsoft release state before changing this status. |
 
 ### Required caution for FM-1 firmware versions
 
@@ -59,7 +59,9 @@ A host compatibility test should exercise both directions independently.
 
 - Define a single owner for each active Note On so that Note Off is routed to the same destination even if port selection changes.
 - Prevent accidental input-to-output echo loops; distinguish intentional MIDI Thru from monitor feedback.
-- On disconnect, clear or safely reconcile held-note state and provide a deterministic panic/all-notes-off recovery.
+- On a disconnect, immediately clear local note ownership for the disconnected route and prevent stale Note Offs from being delivered to a newly selected endpoint.
+- If an endpoint is still writable when a route is being shut down, attempt best-effort recovery (for example, sustain-off and All Notes Off / CC123 on the affected channels). Do not assume the recovery messages can reach an endpoint after it has disconnected, or that CC123 alone resolves every device's sustain/voice state.
+- On reconnect, initialize a fresh route state and require explicit port re-selection or a documented deterministic rebind policy; do not inherit stale held-note ownership.
 - Do not silently switch a pending transfer or note stream to another transport after disconnect.
 - Keep transport parsing outside audio/DSP real-time callbacks.
 - Preserve event order within each MIDI stream; do not claim a global order across independent transports unless a synchronization contract exists.
@@ -68,37 +70,54 @@ This is an acceptance checklist, not a claim that any downstream project already
 
 ## 4. Reusable transport architecture boundary
 
-A future implementation may use the following logical layers:
+A future implementation may use the following logical layers. RX and TX are shown separately to make the bidirectional path explicit. USB packet decoding and BLE-MIDI GATT framing are transport-adapter responsibilities; normalized MIDI event routing is a separate layer.
 
 ```text
-Instrument / UI / DSP event sources
-              |
-      project event mapping
-              |
-       central MIDI router
-       - port ownership
-       - channel filtering
-       - note ownership
-       - echo prevention
-       - reconnect / panic
-              |
-       normalized MIDI events
-              |
-      transport adapters
-       - USB-MIDI 1.0
-       - BLE-MIDI 1.0
-              |
-       host / DAW / device
+                  DEVICE / PROJECT SIDE
+       Instrument / UI / DSP event producers
+                         |
+                  project event mapping
+                         |
+                  central MIDI router
+                  - port ownership
+                  - channel filtering
+                  - note ownership
+                  - echo prevention
+                  - disconnect / recovery
+                         |
+                  normalized MIDI events
+                         |
+                  TX transport adapters
+                  - USB-MIDI encode
+                  - BLE-MIDI encode
+                         |
+                         v
+                    HOST / DAW
+
+                    HOST / DAW
+                         |
+                         v
+                  RX transport adapters
+                  - USB-MIDI decode
+                  - BLE-MIDI decode
+                         |
+                  normalized MIDI events
+                         |
+                  central MIDI router
+                         |
+                  project event consumers
+       (instrument controls / UI / DSP / sequencer)
 ```
 
 The generic contract should define:
 
 - A normalized MIDI event representation independent of USB packet and BLE GATT framing.
+- Separate transport framing encode/decode and normalized event routing responsibilities.
 - Explicit input and output port lifecycle states.
 - Ordered delivery and bounded queues.
 - Error/disconnect reporting and deterministic recovery.
 - Optional capabilities, rather than assuming every device supports every MIDI message.
-- Test vectors for transport decoding and event normalization.
+- Test vectors for transport decoding, encoding and event normalization.
 
 The router's musical semantics (patch selection, pitch correction controls, sampler key zones, synthesizer parameter mapping) remain project-owned and must not be standardized here without a separate proposal.
 
@@ -154,9 +173,9 @@ This note creates no code dependency and authorizes no changes in those downstre
 
 1. Which exact stock FM-1 firmware versions expose USB-MIDI and BLE-MIDI input/output, and with what routing defaults?
 2. Can stock V16 be validated independently of the public V14 reference source?
-3. Which iOS apps provide reliable bidirectional CoreMIDI routing for the FM-1, beyond GarageBand's documented Bluetooth MIDI connection flow?
+3. Which iOS apps provide reliable bidirectional CoreMIDI routing for the FM-1, beyond GarageBand's documented Bluetooth MIDI device-to-app connection flow?
 4. Which Android DAWs expose BLE-MIDI and USB-MIDI ports to external devices on the target Android builds?
-5. Which Windows MIDI stack/application combinations provide stable BLE-MIDI support?
+5. Which Windows MIDI Services and Bluetooth MIDI transport package versions provide stable BLE-MIDI support?
 6. What measured latency, jitter, reconnect and sustained-event rates are acceptable per transport profile?
 
 These questions require exact platform documentation, source review, or physical tests; this design note does not answer them by assumption.
