@@ -1,25 +1,25 @@
-# Android BLE-MIDI peer — independent handover / review brief
+# Android BLE-MIDI peer — current handover / review brief
 
 ## Purpose
 
-Build and validate a phone-only Phase A peer for `fm1-interop-specs`. The owner has an iPhone and a Nubia Z2462N running Android 16, but no computer. The Android app must act as a BLE-MIDI GATT **peripheral** so the iPhone can connect from Bluefy (Web Bluetooth central).
+Phone-only Phase A P3 test peer for `fm1-interop-specs`. Nubia Z2462N / Android 16 acts as a BLE-MIDI GATT peripheral; iPhone Bluefy acts as the Web Bluetooth central.
 
-This is test tooling only. It must not be used as an FM-1, must not modify firmware/product code, and does not authorize Phase B.
+This is interop test tooling only. It is not an FM-1 implementation and does not authorize Phase B. Do not connect or flash FM-1 firmware as part of this test.
 
-## Ownership and branch boundaries
+## Current review vehicle and branch
 
-- Current integration branch: `integration/android-ble-midi-peer-pr13-2026-12-25`.
-- Current review vehicle: Draft PR #14, based directly on PR #13's branch `consolidate/phase-a-measurement-metrics`.
-- PR #13 consolidates and supersedes the PR #10 measurement harness; the Android peer is an additive layer on top of that baseline.
-- Historical PR #12 is retained for audit history only; its branch ancestry diverges from PR #13 and must not be merged as-is.
-- Claude is not to edit `tools/android-peer/` in parallel. On return, Claude may independently review this branch/PR and report issues without overlapping commits until ownership is agreed.
-- Do not merge PR #13 or #12 without the owner's explicit approval.
-- PR #11 is a duplicate measurement harness; compare any unique useful changes before closing it. Do not merge it.
+- Current PR: [Draft PR #16](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/16).
+- Base branch: `consolidate/phase-a-measurement-metrics`, current base SHA `1b9caac8e11e0ae92bcc13aae79ee121ac358b63`.
+- Head branch: `integration/pr13-plus-android-peer-2026-12-26`, SHA before this documentation/label correction `3c527acef74e69492fa8a67c430d674fb02a568b`.
+- PR #16 is Draft/open/unmerged. Do not merge without owner approval.
+- Older PR #14 remains Draft/open and untouched; it is divergent and is no longer the preferred review vehicle.
+- PR #13 remains Draft/open and is the Phase A measurement baseline.
+- Claude may independently review and report findings, but avoid parallel edits to `tools/android-peer/` until ownership is coordinated.
 
 ## Target topology
 
 1. Nubia Z2462N / Android 16: native Android app, BLE advertiser + GATT server.
-2. iPhone: Bluefy opens the sender page from PR #13 over HTTPS.
+2. iPhone: Bluefy opens the Phase A measurement sender over HTTPS.
 3. Bluefy connects to the BLE-MIDI service and sends v0.3 SysEx DATA frames.
 4. Android reassembles frames, commits each complete message once, and sends ACK/NACK through BLE-MIDI notifications.
 
@@ -30,13 +30,13 @@ First target is P3 only. This does not cover P1 (Android USB-MIDI) or P2 (Androi
 - Service: `03b80e5a-ede8-4b33-a751-6ce34ec4c700`
 - Characteristic: `7772e5db-3868-4112-a1a9-f2669d106bf3`
 - CCCD: `00002902-0000-1000-8000-00805f9b34fb`
-- Characteristic properties: Write, Write Without Response, Notify.
+- Characteristic properties: Read, Write, Write Without Response, Notify.
 
-Review packet timestamp handling carefully. PR #13 contains the current sender-side BLE-MIDI packetizer. Its browser tests validate the packet structure, but physical Bluefy interoperability remains unverified. Keep sender-side and Android-side framing consistent; do not introduce a private protocol.
+The peripheral advertisement includes the BLE-MIDI service UUID and intentionally omits the local device name to remain within the legacy advertising payload limit. The app status label is **Advertising BLE-MIDI service**; the older `FM1-BLE-PEER` text was only a UI label, not a guaranteed scan name. Bluefy's sender filters by service UUID, so the device name is not required.
 
 ## v0.3 protocol requirements
 
-Use the repository's `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority.
+Use repository `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority.
 
 - Frame: `F0 7D 03 type msg_id seq total payload checksum F7`.
 - DATA=1, ACK=2, NACK=3.
@@ -44,33 +44,35 @@ Use the repository's `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority
 - Stop-and-wait, one active transfer per connection.
 - ACK only after complete message validation and commit.
 - NACK reason codes: 1 INVALID_FIELD, 2 SEQUENCE, 3 BUSY, 4 ID_CONFLICT, 5 TIMEOUT, 6 TOO_LARGE, 7 APP_REJECTED.
-- Completion cache: 8 entries, 30 seconds from first commit; retransmission must re-ACK without a second commit; changed content with same cached msg_id must NACK ID_CONFLICT.
+- Completion cache: 8 entries, 30 seconds from first commit; retransmission re-ACKs without a second commit; changed content with same cached msg_id receives NACK ID_CONFLICT.
 - Cache clears on disconnect.
-- The full sender retry sequence, including backoff and lost ACKs, must remain inside 30 seconds. No definitive response timeout/retry/backoff values until physical measurements.
+- Reassembly timeout, response timeout, retry count and backoff remain open pending measurements. Do not substitute the sender's 2000 ms response-timeout UI default for a receiver reassembly timeout.
 
-## Current implementation state
+## Current software evidence
 
-- Native Kotlin Android app with a start/stop UI.
-- BLE advertiser and GATT server.
-- GATT service and characteristic above.
-- Basic BLE-MIDI packet decoding and SysEx reassembly.
-- v0.3 DATA receiver, ACK/NACK, 8-entry / 30-second dedup cache.
-- Root GitHub Actions workflow builds a debug APK and uploads an artifact.
-- No physical Android/Bluefy validation yet. CI result must be checked before calling the APK build successful.
+- Exact PR #16 head before this correction: `3c527acef74e69492fa8a67c430d674fb02a568b`.
+- Android PR CI run [51876848820](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51876848820): SUCCESS; Android JVM tests, debug APK build and artifact upload all completed.
+- Artifact ID: `17883758636`; SHA-256: `d939e1368ed7be187be8f113902f3dff0f1576853981ac228fc9ca0024ddc2ad`.
+- Android conformance runner executes 21 of 22 v0.3 scenarios. V3-20 remains deliberately excluded because the spec does not define the receiver reassembly timeout.
+- The Android test resource currently matches the repository's 22 v0.3 vector scenarios.
+- These results are software/CI evidence only, not physical BLE validation.
 
-## Review checklist
+## P3 physical test
 
-1. Build correctness: Android Gradle Plugin / Gradle / JDK compatibility, manifest permissions, API 31+ runtime permissions.
-2. Peripheral correctness: service registration completes before advertising; connect/disconnect and CCCD notification subscription work.
-3. BLE-MIDI correctness: packet header/timestamp parsing, fragmented SysEx, end timestamp + F7, notification framing, MTU constraints.
-4. v0.3 correctness: validation order, 7-bit/checksum/frame length, seq gaps, identical/conflicting duplicates, BUSY, NACK rejected-id slot, cache expiry/eviction, disconnect reset.
-5. Tests: compare all repository v0.3 vectors against the Android implementation; V3-01..V3-19 and V3-21..V3-22 are now wired into the JVM conformance runner. V3-20 remains excluded until a timeout value is specified. The runner checks exact responses, successful commits and defined counter deltas.
-6. Evidence: separate CI build success, protocol-vector test success, and physical Bluefy/Nubia success. Never conflate them.
+Follow `PHYSICAL_TEST_CHECKLIST_P3.md`:
 
-## Known limitations / questions
+1. Record Android/iPhone/iOS/Bluefy versions and exact artifact identity.
+2. Start the Android BLE-MIDI peripheral and grant Nearby Devices permissions.
+3. Open the Phase A sender page in Bluefy and connect by the BLE-MIDI service UUID.
+4. Test single-frame and multi-frame transfer.
+5. Test duplicate retry and, if the sender supports a controlled fixture, cached message-ID conflict.
+6. Disconnect during a partial transfer, reconnect, then send again from sequence zero.
+7. Copy complete Android diagnostics and save sender JSON/CSV logs.
 
-- Canonical v0.3 vector conformance: 21 scenarios passed in the Android JVM runner; V3-20 is deliberately excluded because SPEC v0.3 does not define a timeout value. Exact-head CI run 51833390691 passed all 28 JVM tests, assembled the debug APK and uploaded artifact 17867441065.
-- The Android peer has not been run on the Nubia.
-- Bluefy connection and log export have not been verified.
-- Current PR #13 BLE packetization needs a device-level check; adjust it only through a coordinated change.
-- P1/P2 remain outside this first milestone.
+Record lost writes/notifications and repeat each group at least three times. Do not infer negotiated ATT MTU or connection interval from application logs.
+
+## Scope of any successful result
+
+A successful run validates only the tested iPhone Bluefy ↔ Nubia Android 16 P3 path and tested revisions. It does not validate Android Chrome, Android USB-MIDI/P1, iPhone native CoreMIDI, FM-1 hardware, firmware, other devices, or production reliability.
+
+No merge, firmware flash, license change, or downstream-project code change is authorized by this handover.
