@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v0.3 measurement sender</title>
+<style>body{font:16px system-ui;margin:1rem;max-width:40rem}label{display:block;margin:.4rem 0}button{margin:.3rem .3rem .3rem 0;padding:.5rem}pre{white-space:pre-wrap;word-break:break-all;font-size:12px}</style>
+<h1>v0.3 measurement sender</h1>
+<p><strong>Test tool. Do not connect an FM-1 (phase B is not approved).</strong></p>
+<button id="midi">List MIDI ports</button>
+<label>Input <select id="in"></select></label>
+<label>Output <select id="out"></select></label>
+<button id="connectMidi">Connect MIDI</button>
+<button id="connectBle">Connect Bluetooth</button>
+<label>BLE packet size <input id="packet" type="number" value="20" min="5" max="20"></label>
+<label>Profile <select id="profile"><option>P1</option><option>P2</option><option>P3</option></select></label>
+<label>Run <select id="run"><option>R1</option><option>R2</option><option>R3</option><option>R4</option></select></label>
+<label>Device, OS, peer <input id="notes"></label>
+<p>The three values below are test settings, not protocol values.</p>
+<label>Response timeout (ms) <input id="timeout" type="number" value="2000"></label>
+<label>Retries <input id="retries" type="number" value="3"></label>
+<label>Backoff (ms) <input id="backoff" type="number" value="500"></label>
+<label>Payload bytes <input id="size" type="number" value="16" min="0" max="2032"></label>
+<label>Transfers <input id="count" type="number" value="10" min="1"></label>
+<button id="start">Start</button><button id="stop">Stop</button>
+<button id="save">Download raw JSON</button>
+<button id="saveCsv">Download CSV</button>
+<p id="summary">No transfers recorded.</p>
+<p id="status">Not connected</p>
+<pre id="log"></pre>
+<script type="module">
+import { Sender } from './protocol.js';
+import { midiPorts, midiLink, bleLink } from './transport.js';
+import { makeLog, fillPorts, summarize } from './log.js';
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value);
+let access, link;
+$('midi').onclick = () => guard(async () => { access = await midiPorts(); fillPorts($('in'), access.inputs); fillPorts($('out'), access.outputs); });
+const guard = fn => fn().catch(e => { $('status').textContent = e.message; log.add({ event: 'error', message: e.message }); });
+let sender, stop = false, running = false, msgId = Math.floor(Math.random() * 128);
+const settings = () => Object.fromEntries(['profile', 'run', 'notes', 'timeout', 'retries', 'backoff', 'size', 'count', 'packet'].map(id => [id, $(id).value]));
+const log = makeLog($('log'), () => ({ role: 'sender', link: link?.name, settings: settings() }));
+const onMessage = m => sender?.onMessage(m);
+const onClose = () => { stop = true; sender?.cancel(new Error('transport disconnected')); link = null; $('status').textContent = 'Disconnected'; log.add({ event: 'disconnect' }); };
+const connected = () => { $('status').textContent = `Connected, ${link.name}`; log.add({ event: 'connect', link: link.name }); };
+$('connectMidi').onclick = () => guard(async () => { if ($('profile').value !== 'P1') throw new Error('Select profile P1 for Web MIDI / USB.'); link = await midiLink(access, $('in').value, $('out').value, onMessage, onClose); connected(); });
+$('connectBle').onclick = () => guard(async () => { if ($('profile').value === 'P1') throw new Error('Select profile P2 or P3 for BLE-MIDI.'); link = await bleLink(num('packet'), onMessage, onClose); connected(); });
+$('stop').onclick = () => { stop = true; };
+$('save').onclick = () => log.download('sender');
+$('saveCsv').onclick = () => log.downloadCsv('sender');
+document.addEventListener('visibilitychange', () => log.add({ event: 'visibility', state: document.visibilityState }));
+$('start').onclick = () => guard(async () => {
+  if (running) return;
+  if (!link) throw new Error('not connected');
+  running = true; stop = false;
+  try {
+    const activeLink = link;
+    sender = new Sender({ send: f => activeLink.send(f), log: e => log.add(e), responseTimeoutMs: num('timeout'), retries: num('retries'), backoffMs: num('backoff') });
+    const tally = {};
+    log.add({ event: 'run_start', ...settings() });
+    for (let i = 0; i < num('count') && !stop; i++) {
+      msgId = (msgId + 1) & 0x7F;
+      const data = Array.from({ length: num('size') }, () => Math.floor(Math.random() * 128));
+      const r = await sender.transfer(msgId, data);
+      tally[r.outcome] = (tally[r.outcome] ?? 0) + 1;
+      $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
+      if (r.cacheWindowExceeded) tally.over30s = (tally.over30s ?? 0) + 1;
+      $('status').textContent = `${i + 1}/${num('count')} ${JSON.stringify(tally)}`;
+    }
+    log.add({ event: 'run_end', stopped: stop, tally });
+    $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
+  } finally { running = false; }
+});
+</script>
