@@ -41,6 +41,15 @@ def decode_usb_event_packet(raw):
     return {"cable": cable, "event": event}
 
 
+def validate_ble_gatt_packet_size(raw, att_mtu):
+    """Validate a BLE-MIDI GATT value against the negotiated ATT MTU."""
+    if not isinstance(att_mtu, int) or not 23 <= att_mtu <= 517:
+        raise ValueError("negotiated ATT MTU must be in range 23..517")
+    if len(raw) > att_mtu - 3:
+        raise ValueError("BLE-MIDI GATT value exceeds negotiated ATT MTU payload (ATT MTU - 3)")
+    return True
+
+
 def decode_ble_midi_packet(raw):
     """Decode BLE-MIDI channel-voice/real-time messages in one GATT packet.
 
