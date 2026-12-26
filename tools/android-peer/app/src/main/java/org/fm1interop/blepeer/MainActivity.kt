@@ -59,8 +59,7 @@ class MainActivity : Activity() {
         log("COMMIT size=${bytes.size} sha256=${sha256(bytes).take(16)}")
         true
     }
-    private val sysex = ArrayList<Byte>()
-    private val bleMidiDecoder = BleMidiSysExPacketDecoder()
+    private val accumulator = SysExAccumulator(::log)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -224,7 +223,7 @@ class MainActivity : Activity() {
                     }
                     activeDevice = device
                     receiver.resetConnection()
-                    sysex.clear()
+                    accumulator.reset()
                     notificationsEnabled = false
                     log("CENTRAL_CONNECTED")
                     status.text = "Connected: ${device.address}"
@@ -232,7 +231,7 @@ class MainActivity : Activity() {
                     if (centralSession.disconnect(device.address)) {
                         activeDevice = null
                         receiver.resetConnection()
-                        sysex.clear()
+                        accumulator.reset()
                         notificationsEnabled = false
                         log("CENTRAL_DISCONNECTED")
                         status.text = if (advertising) "Advertising: FM1-BLE-PEER" else "Stopped"
@@ -285,48 +284,9 @@ class MainActivity : Activity() {
     }
 
     private fun handleBlePacket(packet: ByteArray) {
-        val decoded = try {
-            bleMidiDecoder.decode(packet, sysex.isNotEmpty())
-        } catch (e: IllegalArgumentException) {
-            log("DROP BLE-MIDI packet: ${e.message}")
-            return
-        }
-
-        for (b in decoded) {
-            val value = b.toInt() and 0xFF
-            // MIDI System Real-Time bytes are out-of-band: they may occur
-            // inside SysEx but must never become part of the SysEx payload.
-            if (value >= 0xF8) {
-                log("REALTIME 0x${value.toString(16)}")
-                continue
-            }
-            if (value == 0xF0) {
-                if (sysex.isNotEmpty()) log("SYSEX_ABORT_RESTART")
-                sysex.clear()
-                sysex.add(b)
-            } else if (sysex.isNotEmpty()) {
-                if (value >= 0x80 && value != 0xF7) {
-                    // Any non-realtime status other than F7 aborts SysEx.
-                    log("SYSEX_ABORT status=0x${value.toString(16)}")
-                    sysex.clear()
-                } else {
-                    // A v0.3 frame is at most 25 bytes including F0/F7.
-                    // Bound the transport accumulator before appending untrusted input.
-                    if (sysex.size >= 25) {
-                        log("SYSEX_DROP frame exceeds 25-byte v0.3 limit")
-                        sysex.clear()
-                        continue
-                    }
-                    sysex.add(b)
-                    if (value == 0xF7) {
-                        val result = receiver.accept(sysex.toByteArray())
-                        if (result != null) notifyCentral(encodeBleMidi(result))
-                        sysex.clear()
-                    }
-                }
-            } else if (value >= 0x80) {
-                log("DROP MIDI status outside SysEx: 0x${value.toString(16)}")
-            }
+        for (frame in accumulator.accept(packet)) {
+            val result = receiver.accept(frame)
+            if (result != null) notifyCentral(encodeBleMidi(result))
         }
     }
 
@@ -361,7 +321,7 @@ class MainActivity : Activity() {
         activeDevice = null
         centralSession.clear()
         receiver.resetConnection()
-        sysex.clear()
+        accumulator.reset()
         advertising = false
         notificationsEnabled = false
         status.text = "Stopped"
@@ -374,7 +334,8 @@ class MainActivity : Activity() {
         appendLine("timestamp_ms=${System.currentTimeMillis()}")
         appendLine("connected=${activeDevice != null}")
         appendLine("notifications_enabled=$notificationsEnabled")
-        appendLine("sysex_buffer_bytes=${sysex.size}")
+        appendLine("sysex_buffer_bytes=${accumulator.bufferedBytes}")
+        appendLine("transport_errors=${accumulator.transportErrorCount}")
         appendLine("receiver_framing_errors=${receiver.framingErrorCount}")
         appendLine("receiver_checksum_errors=${receiver.checksumErrorCount}")
         appendLine("receiver_protocol_errors=${receiver.protocolErrorCount}")
