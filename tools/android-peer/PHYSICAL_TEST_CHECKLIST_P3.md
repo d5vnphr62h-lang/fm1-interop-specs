@@ -34,32 +34,30 @@ Use the conservative sender characteristic payload size of 20 bytes. The browser
 
 ## 3. Basic transfer and fragmentation
 
-1. Send one single-frame v0.3 DATA message.
+1. In the sender page, select profile **P3**, set **Payload bytes = 8**, **Transfers = 1**, then connect and start. This is a single-frame message.
 2. Confirm one ACK notification and one `COMMIT` log entry.
-3. Send a multi-frame message requiring at least two DATA frames.
-4. Confirm no ACK before the final frame and one ACK after completion.
-5. Confirm the committed byte count and SHA-256 prefix match the sender-side expected payload.
+3. Set **Payload bytes = 40**, **Transfers = 1**, and run again. This requires multiple DATA frames.
+4. Confirm one ACK after completion. The Android log should show one commit for the transfer; the sender log should show the transfer outcome and timing.
+5. Save the sender's raw JSON log. Confirm the Android committed byte count and SHA-256 prefix match the sender-side expected payload where both are logged.
 
-**PASS:** fragmented payload is reassembled in order, committed once and ACKed only after completion.
+**PASS:** the multi-frame payload is reassembled in order, committed once and ACKed only after completion. Record the observed response time; do not treat the current sender defaults as validated timeout/retry settings.
 
 ## 4. Retry and duplicate handling
 
-1. Send a completed message again with the same `msg_id` and identical content.
-2. Confirm it is ACKed again without a second `COMMIT`.
-3. If the sender supports a controlled conflict fixture, send the same cached `msg_id` with different content.
-4. Confirm NACK reason `0x04 ID_CONFLICT` and no second commit.
+The current browser sender automatically allocates a new `msg_id` for each transfer and does not expose a manual replay/conflict control. Do not claim this hardware case passed from an ordinary run.
 
-**PASS:** duplicate retry is idempotent; changed content with a cached ID is rejected.
+- Duplicate/retry and cached-ID conflict behaviour are covered by the Android JVM receiver tests and canonical vectors.
+- Physical duplicate-notification-loss and ID-conflict tests remain **not run** until a controlled sender fixture can replay a chosen `msg_id` and payload.
 
 ## 5. Disconnect and reconnect
 
-1. Start a fragmented transfer and disconnect before its final frame.
+1. Disconnect Bluefy while the Android peer is connected. If you can interrupt a multi-frame send before completion, record that attempt; the current sender UI does not provide a deterministic pause-between-frames control.
 2. Reconnect from Bluefy.
-3. Confirm the peer logs a new `CENTRAL_CONNECTED`.
-4. Send the message from sequence zero.
+3. Confirm the peer logs a new `CENTRAL_CONNECTED` and that advertising is available again.
+4. Send a fresh transfer from sequence zero (e.g. 40 bytes).
 5. Confirm a fresh commit and ACK.
 
-**PASS:** no partial transfer resumes across disconnect; the connection-local cache is reset.
+**PASS:** the peer accepts a new transfer after reconnect. Mark partial-transfer interruption as **not run** if you could not reliably interrupt it mid-message.
 
 ## 6. Capture diagnostics
 
