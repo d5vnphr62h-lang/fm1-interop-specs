@@ -399,5 +399,109 @@
         }
       ]
     }
+  ],
+  "ble_sysex_sequences": [
+    {
+      "id": "BLE-SYX-01",
+      "packets_hex": [
+        "80 80 F0 01 02 83 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-02",
+      "packets_hex": [
+        "80 80 F0 01 02 03",
+        "80 04 05 86 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              4,
+              5,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-03",
+      "packets_hex": [
+        "80 80 F0 01 02",
+        "80 03 04 05",
+        "80 06 87 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-04",
+      "packets_hex": [
+        "80 80 F0 01 02",
+        "80 03 84 F8 05",
+        "80 06 87 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              5,
+              6,
+              247
+            ]
+          }
+        },
+        {
+          "cable": 0,
+          "event": {
+            "message": "timing_clock"
+          },
+          "timestamp_13bit_ms": 4
+        }
+      ]
+    }
   ]
 }
