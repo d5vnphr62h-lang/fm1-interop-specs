@@ -219,6 +219,15 @@ class BleMidiEncoderTests(unittest.TestCase):
 
 
 class TransportBoundaryRegressionTests(unittest.TestCase):
+    def test_ble_gatt_payload_obeys_negotiated_att_mtu(self):
+        packet = list(bytes.fromhex("80 80 90 3C 64"))
+        self.assertTrue(MODULE.validate_ble_gatt_packet_size(packet, 23))
+        with self.assertRaisesRegex(ValueError, "ATT MTU - 3"):
+            MODULE.validate_ble_gatt_packet_size([0] * 21, 23)
+        with self.assertRaisesRegex(ValueError, "23..517"):
+            MODULE.validate_ble_gatt_packet_size(packet, 22)
+        self.assertTrue(MODULE.validate_ble_gatt_packet_size([0] * 514, 517))
+
     def test_ble_sysex_allows_multiple_realtime_interruptions_and_timestamp_rollover(self):
         packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 FC 83 F7"))]
         decoded = MODULE.decode_ble_midi_sysex_packets(packets)
