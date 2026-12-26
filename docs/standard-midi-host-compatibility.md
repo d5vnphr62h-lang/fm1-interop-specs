@@ -197,6 +197,21 @@ These are **logical MIDI bytes**, after USB-MIDI/BLE-MIDI transport decoding and
 
 The fixture file is proposed and not yet included in the repository's existing SysEx v0.3 catalogue validation. It must not be reported as parser-conformance or hardware evidence. The repository's separate catalogue validator checks unique IDs, byte ranges, channel-message lengths and decoded semantic fields. Its stream cases additionally exercise channel running status and System Real-Time interleaving: real-time bytes may occur between data bytes and do not cancel running status. System Common and SysEx statuses are outside this fixture profile and are rejected by this validator. These checks remain fixture-level logic, not production-parser conformance.
 
+### 6.3 Transport-specific MIDI fixtures
+
+The transport-level fixtures are in [test-vectors/midi-transport-vectors.json](../test-vectors/midi-transport-vectors.json). They are intentionally separate from the logical event fixtures in section 6.2.
+
+**USB-MIDI 1.0 profile:** packets are fixed four-octet Event Packets. The first octet contains the Cable Number (high nibble) and Code Index Number (low nibble); the remaining three octets carry MIDI bytes. The current fixture validator covers the channel-voice CINs used by this profile (8, 9, B, C, D, E) and the declared one-byte System Real-Time subset via CIN F. It validates CIN/status agreement, data-byte ranges, packet length, cable preservation and zero padding for two-byte channel messages. SysEx/System Common CINs and other CINs are deliberately excluded pending a dedicated byte-stream/SysEx transport profile.
+
+**BLE-MIDI 1.0 profile:** each GATT packet begins with a header byte (bit 7 set, reserved bit 6 clear, low six bits carrying timestamp-high). Each MIDI message is preceded by a timestamp byte (bit 7 set, low seven bits carrying timestamp-low). The decoder reconstructs the 13-bit millisecond timestamp. Channel Running Status is accepted within a packet and reset at packet boundary. The current fixtures cover complete channel-voice messages and the declared System Real-Time subset; System Common, SysEx continuation/reassembly and clock-domain synchronization are explicitly outside this first fixture profile.
+
+USB and BLE fixtures are compared after transport decoding to verify that equivalent packets produce the same logical MIDI event. This is a bounded fixture profile, not a claim of full USB-MIDI or BLE-MIDI conformance, production transport implementation, device enumeration, or physical testing. The profile intentionally keeps SysEx v0.3 framing separate.
+
+Primary references:
+- USB-IF, [USB Device Class Definition for MIDI Devices, Release 1.0](https://www.usb.org/sites/default/files/midi10.pdf), section 4 (32-bit Event Packets, Cable Number, CIN and packet examples).
+- MIDI Association, [MIDI over Bluetooth Low Energy (BLE-MIDI)](https://midi.org/midi-over-bluetooth-low-energy-ble-midi), BLE-MIDI 1.0 specification.
+- Microsoft, [Bluetooth Low Energy MIDI Transport Architecture](https://microsoft.github.io/MIDI/kb/ble-midi-transport-architecture/), implementation notes including packet timestamp and Running Status behavior.
+
 ## 7. Project boundaries
 
 - **FM Tune / FM1UNE:** owns vocal pitch/DSP behavior, its UI, project-specific CC/note mapping, and any native iOS/CoreMIDI bridge implementation.
