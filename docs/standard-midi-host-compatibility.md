@@ -189,6 +189,14 @@ For every row, attach the host/firmware identity fields above, the selected port
 
 Do not set a cross-platform latency pass threshold from a single host or interface. Establish per-project budgets only after collecting measurements on the target hardware, OS, DAW and transport.
 
+### 6.2 Logical MIDI 1.0 event vectors
+
+The machine-readable baseline is [test-vectors/midi-1.0-event-vectors.json](../test-vectors/midi-1.0-event-vectors.json). It contains canonical MIDI byte-stream examples for Note On/Off, velocity-zero Note On, Control Change, Pitch Bend, Program Change, Channel Pressure and System Real-Time messages.
+
+These are **logical MIDI bytes**, after USB-MIDI/BLE-MIDI transport decoding and before transport encoding. They are deliberately not USB-MIDI event packets or BLE-MIDI GATT packets. This keeps event semantics separate from transport framing and avoids implying that a vector proves a particular device supports the event.
+
+The fixture file is proposed and not yet included in the repository's existing SysEx v0.3 catalogue validation. It must not be reported as parser-conformance or hardware evidence. A future validator should check JSON structure, unique vector IDs, byte ranges, message lengths and decoded semantic fields without importing product-specific mappings.
+
 ## 7. Project boundaries
 
 - **FM Tune / FM1UNE:** owns vocal pitch/DSP behavior, its UI, project-specific CC/note mapping, and any native iOS/CoreMIDI bridge implementation.
