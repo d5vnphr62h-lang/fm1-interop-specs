@@ -2,7 +2,7 @@
 """Validate a deliberately bounded USB-MIDI 1.0 / BLE-MIDI 1.0 RX fixture profile.
 
 This is transport-fixture validation, not a production transport implementation.
-SysEx and System Common packet forms remain out of profile.
+System Common packet forms remain outside the bounded channel-voice profile; SysEx sequence decoding is provided by a separate fixture-profile decoder.
 """
 import json
 import sys
