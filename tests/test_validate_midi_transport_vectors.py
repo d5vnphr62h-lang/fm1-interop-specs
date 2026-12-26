@@ -221,3 +221,51 @@ class BleMidiEncoderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TransportBoundaryRegressionTests(unittest.TestCase):
+    def test_ble_sysex_allows_multiple_realtime_interruptions_and_timestamp_rollover(self):
+        packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 F7"))]
+        decoded = MODULE.decode_ble_midi_sysex_packets(packets)
+        self.assertEqual([item["event"]["message"] for item in decoded],
+                         ["sysex", "timing_clock", "start", "stop"])
+        self.assertEqual([item.get("timestamp_13bit_ms") for item in decoded[1:]],
+                         [0x80, 0x81, 0x82])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 0x01, 0xF7])
+
+    def test_usb_sysex_allows_interleaved_other_cable_and_preserves_cable_ownership(self):
+        packets = [
+            list(bytes.fromhex("14 F0 01 02")),
+            list(bytes.fromhex("29 90 3C 64")),
+            list(bytes.fromhex("24 F0 03 04")),
+            list(bytes.fromhex("14 05 06 07")),
+            list(bytes.fromhex("26 08 F7 00")),
+            list(bytes.fromhex("16 08 F7 00")),
+        ]
+        decoded = MODULE.decode_usb_event_packets(packets)
+        self.assertEqual([item["cable"] for item in decoded], [1, 2, 2, 1, 2])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 5, 6, 7, 0xF7])
+        self.assertEqual(decoded[2]["event"]["data"], [0xF0, 3, 4, 8, 0xF7])
+        self.assertEqual(decoded[1]["event"]["message"], "note_on")
+
+    def test_usb_rejects_channel_status_mismatched_to_cin(self):
+        malformed = [
+            "08 90 3C 64",  # Note On status under Note Off CIN
+            "0B 91 01 02",  # Control Change status with wrong channel nibble
+            "0C C0 05 01",  # Non-zero padding for two-byte message
+            "0F 90 3C 00",  # Channel status under single-byte CIN
+        ]
+        for packet in malformed:
+            with self.subTest(packet=packet):
+                with self.assertRaises(ValueError):
+                    MODULE.decode_usb_event_packet(list(bytes.fromhex(packet)))
+
+    def test_ble_sysex_rejects_disconnect_truncated_sequence_without_resume(self):
+        with self.assertRaisesRegex(ValueError, "incomplete BLE-MIDI SysEx"):
+            MODULE.decode_ble_midi_sysex_packets([
+                list(bytes.fromhex("80 80 F0 01 02"))
+            ])
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_sysex_packets([
+                list(bytes.fromhex("80 03 04 85 F7"))
+            ])
