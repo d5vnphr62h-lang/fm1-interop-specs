@@ -87,6 +87,26 @@ internal class V03ReceiverCore(
         val seq = body[3]
         val count = body[4]
         val payload = body.drop(5).map { it.toByte() }.toByteArray()
+
+        // Apply the common SPEC field checks to DATA, ACK and NACK before
+        // handling the frame type. ACK/NACK are never answered, but malformed
+        // control frames still count as protocol errors.
+        if (count !in 1..127 || seq >= count) {
+            protocolErrorCount++
+            if (type == 1) {
+                if (activeId == id) { activeId = -1; total = 0; parts.clear() }
+                return nack(id, 1)
+            }
+            return null
+        }
+        if (type == 2 && (seq != 0 || count != 1 || payload.isNotEmpty())) {
+            protocolErrorCount++
+            return null
+        }
+        if (type == 3 && (seq != 0 || count != 1 || payload.size != 1)) {
+            protocolErrorCount++
+            return null
+        }
         if (type != 1) return null
         // Once a message has been rejected, suppress all its later fragments.
         // A fresh seq=0 explicitly starts a new attempt and clears the slot.
