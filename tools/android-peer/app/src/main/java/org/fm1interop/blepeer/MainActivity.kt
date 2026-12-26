@@ -53,6 +53,7 @@ class MainActivity : Activity() {
     private val centralSession = SingleCentralSession()
     private var midiCharacteristic: BluetoothGattCharacteristic? = null
     private var advertising = false
+    private var notifyFailures = 0
     private var notificationsEnabled = false
     private val logLines = ArrayDeque<String>()
     private val receiver = V03ReceiverCore(nowMs = { android.os.SystemClock.elapsedRealtime() }) { bytes ->
@@ -225,6 +226,7 @@ class MainActivity : Activity() {
                     receiver.resetConnection()
                     accumulator.reset()
                     notificationsEnabled = false
+                    notifyFailures = 0
                     log("CENTRAL_CONNECTED")
                     status.text = "Connected: ${device.address}"
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -298,15 +300,27 @@ class MainActivity : Activity() {
         val server = gatt ?: return
         val device = activeDevice ?: return
         val characteristic = midiCharacteristic ?: return
-        if (Build.VERSION.SDK_INT >= 33) {
-            server.notifyCharacteristicChanged(device, characteristic, false, packet)
-        } else {
-            @Suppress("DEPRECATION")
-            characteristic.value = packet
-            @Suppress("DEPRECATION")
-            server.notifyCharacteristicChanged(device, characteristic, false)
+        // "accepted" means Android queued it, not that the central received it.
+        val (accepted, status) = try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                val code = server.notifyCharacteristicChanged(device, characteristic, false, packet)
+                NotifyResult.accepted(code) to code.toString()
+            } else {
+                @Suppress("DEPRECATION")
+                characteristic.value = packet
+                @Suppress("DEPRECATION")
+                val queued = server.notifyCharacteristicChanged(device, characteristic, false)
+                NotifyResult.accepted(queued) to queued.toString()
+            }
+        } catch (e: RuntimeException) {
+            false to e.javaClass.simpleName
         }
-        log("NOTIFY bytes=${packet.size}")
+        if (accepted) {
+            log("NOTIFY accepted bytes=${packet.size}")
+        } else {
+            notifyFailures++
+            log("NOTIFY_FAIL status=$status bytes=${packet.size}")
+        }
     }
 
     private fun encodeBleMidi(sysexMessage: ByteArray): ByteArray =
@@ -334,6 +348,7 @@ class MainActivity : Activity() {
         appendLine("timestamp_ms=${System.currentTimeMillis()}")
         appendLine("connected=${activeDevice != null}")
         appendLine("notifications_enabled=$notificationsEnabled")
+        appendLine("notify_failures=$notifyFailures")
         appendLine("sysex_buffer_bytes=${accumulator.bufferedBytes}")
         appendLine("transport_errors=${accumulator.transportErrorCount}")
         appendLine("receiver_framing_errors=${receiver.framingErrorCount}")
