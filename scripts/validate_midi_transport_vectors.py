@@ -430,7 +430,7 @@ def encode_ble_midi_sysex_packets(message, start_timestamp, end_timestamp=None, 
         packets.append([0x80, *chunk])
         remaining = remaining[len(chunk):]
     packets.append([end_header, end_low, 0xF7] if not remaining
-                   else [end_header, end_low, *remaining, 0xF7])
+                   else [end_header, *remaining, end_low, 0xF7])
     for packet in packets:
         validate_ble_gatt_packet_size(packet, att_mtu)
     return packets
