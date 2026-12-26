@@ -23,12 +23,13 @@ Use the conservative sender characteristic payload size of 20 bytes. The browser
 2. Install and open the debug APK.
 3. Grant the requested Nearby Devices / Bluetooth permissions.
 4. Tap **Start BLE-MIDI peripheral**.
-5. Wait for the app to show **Advertising: FM1-BLE-PEER**.
+5. Wait for the app to show **Advertising BLE-MIDI service**.
 6. On iPhone, open the Phase A sender page in Bluefy over HTTPS.
 7. Connect to the advertised BLE-MIDI service:
    - Service UUID: `03b80e5a-ede8-4b33-a751-6ce34ec4c700`
    - Characteristic UUID: `7772e5db-3868-4112-a1a9-f2669d106bf3`
-8. Confirm the Android log shows `CENTRAL_CONNECTED` and `NOTIFICATIONS enabled`.
+8. The BLE scan name may be generic or absent. Select the device exposing the BLE-MIDI service; the sender filters by service UUID, not by a friendly name.
+9. Confirm the Android log shows `CENTRAL_CONNECTED` and `NOTIFICATIONS enabled`.
 
 **PASS:** service is discoverable, Bluefy connects, and the notification subscription succeeds.
 
