@@ -34,6 +34,9 @@ on:
       - "test-vectors/midi-1.0-event-vectors.json"
       - "scripts/validate_midi_vectors.py"
       - "tests/test_validate_midi_vectors.py"
+      - "test-vectors/midi-transport-vectors.json"
+      - "scripts/validate_midi_transport_vectors.py"
+      - "tests/test_validate_midi_transport_vectors.py"
       - ".github/workflows/schema-validation.yml"
   workflow_dispatch:
 
@@ -78,5 +81,5 @@ jobs:
         run: python scripts/validate_midi_vectors.py
       - name: Validate USB-MIDI and BLE-MIDI transport fixtures
         run: python scripts/validate_midi_transport_vectors.py
-      - name: Test logical MIDI validator
+      - name: Test MIDI validators
         run: python -m unittest discover -s tests -p "test_*.py" -v
