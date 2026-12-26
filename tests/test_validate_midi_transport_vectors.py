@@ -67,6 +67,49 @@ class BleMidiTests(unittest.TestCase):
         MODULE.validate_document(doc)
 
 
+class UsbMidiSysExTests(unittest.TestCase):
+    def test_single_packet_sysex(self):
+        packets = [list(bytes.fromhex("06 F0 F7 00"))]
+        self.assertEqual(MODULE.decode_usb_event_packets(packets), [
+            {"cable": 0, "event": {"message": "sysex", "data": [0xF0, 0xF7]}}
+        ])
+
+    def test_sysex_split_across_two_packets(self):
+        packets = [list(bytes.fromhex("14 F0 01 02")), list(bytes.fromhex("16 03 F7 00"))]
+        self.assertEqual(MODULE.decode_usb_event_packets(packets)[0]["event"]["data"],
+                         [0xF0, 1, 2, 3, 0xF7])
+
+    def test_sysex_split_across_three_packets(self):
+        packets = [list(bytes.fromhex("04 F0 01 02")), list(bytes.fromhex("04 03 04 05")),
+                   list(bytes.fromhex("07 06 07 F7"))]
+        self.assertEqual(MODULE.decode_usb_event_packets(packets)[0]["event"]["data"],
+                         [0xF0, 1, 2, 3, 4, 5, 6, 7, 0xF7])
+
+    def test_realtime_is_allowed_during_sysex_and_order_is_preserved(self):
+        packets = [list(bytes.fromhex("04 F0 01 02")), list(bytes.fromhex("0F F8 00 00")),
+                   list(bytes.fromhex("06 03 F7 00"))]
+        decoded = MODULE.decode_usb_event_packets(packets)
+        self.assertEqual([x["event"]["message"] for x in decoded], ["sysex", "timing_clock"])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 3, 0xF7])
+
+    def test_sysex_isolated_by_cable(self):
+        packets = [list(bytes.fromhex("14 F0 01 02")), list(bytes.fromhex("24 F0 03 04")),
+                   list(bytes.fromhex("16 05 F7 00")), list(bytes.fromhex("26 06 F7 00"))]
+        decoded = MODULE.decode_usb_event_packets(packets)
+        self.assertEqual([x["cable"] for x in decoded], [1, 2])
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 5, 0xF7])
+        self.assertEqual(decoded[1]["event"]["data"], [0xF0, 3, 4, 6, 0xF7])
+
+    def test_rejects_unterminated_sysex(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packets([list(bytes.fromhex("04 F0 01 02"))])
+
+    def test_rejects_termination_without_start(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_usb_event_packets([list(bytes.fromhex("06 01 F7 00"))])
+
+
+
 class UsbMidiEncoderTests(unittest.TestCase):
     def test_round_trip_channel_voice(self):
         message = [0x90, 60, 100]
