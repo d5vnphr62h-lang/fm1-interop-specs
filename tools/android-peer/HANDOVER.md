@@ -49,17 +49,14 @@ Use repository `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority.
 
 ## Exact-current-HEAD software evidence
 
-Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d3e0480b5ba`. The later handover-only update at PR HEAD is being rechecked by CI; do not describe the app artifact below as built from that later documentation commit.
-
-- Android PR workflow [51883352256](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883352256): **SUCCESS** on the exact current HEAD.
-- Android push workflow [51883347773](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883347773): **SUCCESS** on the exact current HEAD.
-- Both jobs completed Android JVM unit tests, debug APK assembly and artifact upload successfully.
-- PR workflow artifact: `fm1-ble-midi-peer-debug-apk`, ID `17886772424`, ZIP size 846,087 bytes, ZIP SHA-256 `898c25c05222f6a6f7a234b6afc590b8fbdbc2e23345c4bbf092c6f949cd911a`.
-- APK inside PR artifact: `app-debug.apk`, size 852,785 bytes, SHA-256 `423224fd7b512707c3fd0af5669ddc7e2124d70bc210736b4b1d7787000486d0`.
-- Push workflow artifact: ID `17887055939`, ZIP size 846,088 bytes, ZIP SHA-256 `bd72b68f3070d99d70bee81f6682e8f7e7f8226347a62c1a52f377c75084c9f5`.
-- APK inside push artifact: size 852,785 bytes, SHA-256 `aa5406581efa346de2aea451454b7f8acdcb3bcf61207b3184959adcf6ae918c`.
-- Both downloaded ZIP files passed archive integrity checks. Their APKs have the same 14 internal entry names and identical uncompressed entry contents; the APK byte hashes differ because the archive packaging differs. Use the PR workflow artifact as the canonical physical-test bundle.
-- Both artifacts expire 2027-01-09; download the PR workflow artifact from its Artifacts section.
+- PR #16 exact HEAD: `0822ee21f31067f50b037b92cab554ff32d6b033`.
+- Android PR workflow [51943270494](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51943270494): **SUCCESS** on the exact PR HEAD.
+- Android push workflow [51943265435](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51943265435): **SUCCESS** on the exact PR HEAD.
+- Both jobs completed Android SDK setup, Gradle setup, JVM unit tests, debug APK assembly and artifact upload successfully.
+- The Android app/test source is from commit `264306d07623f60bd801aa940b485d3e0480b5ba`; later changes through PR HEAD are handover-documentation-only.
+- Canonical PR workflow artifact: `fm1-ble-midi-peer-debug-apk`, ID `17909939413`, ZIP size 846,088 bytes, ZIP SHA-256 `1436f30d5886fd34e800c6927ba26657692c926572bb31277734920c3772ff1a`.
+- APK inside the artifact: `app-debug.apk`, size 852,785 bytes, SHA-256 `70784fe93fec791f9a6efce2d3d4e8d3e175d8715d8dc083d09baf4c10d168d3`.
+- The downloaded ZIP passed `unzip -t`; the APK was extracted and independently hashed. Artifact expires 2027-01-09.
 - Android conformance runner executes V3-01..V3-19, V3-21 and V3-22. V3-20 remains deliberately excluded because SPEC v0.3 does not define a receiver reassembly timeout.
 - The Android test resource contains all 22 v0.3 scenarios; 21 are executed and the unresolved timeout case is explicitly skipped.
 - These results are software/CI evidence only, not physical BLE validation.
@@ -68,7 +65,7 @@ Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d
 
 Follow `PHYSICAL_TEST_CHECKLIST_P3.md`.
 
-1. Download artifact ID `17909844141` from [PR workflow 51942745285](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51942745285). Verify ZIP SHA-256 `1cccd27b9e9f1f49157178b87a99f95958361ed1a26fce32cab3654c68ab4fcd`.
+1. Download artifact ID `17909939413` from [PR workflow 51943270494](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51943270494). Verify ZIP SHA-256 `1436f30d5886fd34e800c6927ba26657692c926572bb31277734920c3772ff1a`.
 2. Install the debug APK on Nubia Z2462N / Android 16 and grant Nearby Devices permissions.
 3. Start the peripheral; the app should show **Advertising BLE-MIDI service**.
 4. Open https://d5vnphr62h-lang.github.io/fm1-interop-specs/ in Bluefy on iPhone.
