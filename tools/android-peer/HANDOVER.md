@@ -11,7 +11,7 @@ This is interop test tooling only. It is not an FM-1 implementation and does not
 - PR: [Draft PR #16](https://github.com/d5vnphr62h-lang/fm1-interop-specs/pull/16).
 - Base: `consolidate/phase-a-measurement-metrics` at `1b9caac8e11e0ae92bcc13aae79ee121ac358b63`.
 - Branch: `integration/pr13-plus-android-peer-2026-12-26`.
-- Current tested head: `8ec6f31bb9ded58c41ee1a3e82536ad172869bca`.
+- Current HEAD: `46b92113e896f3365e22453b7e59d93ef38b2efa`.
 - PR #16 remains Draft/open/unmerged. Do not merge without owner approval.
 - Older PR #14 remains Draft/open and untouched; it is divergent and is no longer the preferred review vehicle.
 - PR #13 remains Draft/open and is the Phase A measurement baseline.
@@ -47,17 +47,19 @@ Use repository `SPEC.md` and `test-vectors/v0.3-vectors.json` as authority.
 - Cache clears on disconnect.
 - Reassembly timeout, response timeout, retry count and backoff remain open pending measurements. Do not substitute the sender's 2000 ms response-timeout UI default for a receiver reassembly timeout.
 
-## Exact-head software evidence
+## Exact-current-HEAD software evidence
 
-Tested head: `8ec6f31bb9ded58c41ee1a3e82536ad172869bca`.
+Current tested HEAD: `46b92113e896f3365e22453b7e59d93ef38b2efa`.
 
-- Android PR workflow [51881076193](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51881076193): **SUCCESS**.
-- Android push workflow [51881073829](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51881073829): **SUCCESS**.
-- Both ran the Android JVM tests, debug APK assembly and artifact upload successfully.
-- Artifact: `fm1-ble-midi-peer-debug-apk`, ID `17885322520`, ZIP size 846,086 bytes.
-- Artifact ZIP SHA-256: `26fa198b1e31ebbd080a579d355b95f242c09be59cac99dc6b3e9dda149a417b`.
-- APK inside ZIP: `app-debug.apk`, size 852,785 bytes, SHA-256 `d8c2c4a22058a916a3fde8c6821a4df9f617c74f992855ce5fba6f0cadabff11`.
-- Artifact expires 2027-01-09 02:02:50Z; download from the PR workflow run's Artifacts section.
+- Android PR workflow [51882859751](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51882859751): **SUCCESS** on the exact current HEAD.
+- Android push workflow [51882855482](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51882855482): **SUCCESS** on the exact current HEAD.
+- Both jobs completed Android JVM unit tests, debug APK assembly and artifact upload successfully.
+- PR workflow artifact: `fm1-ble-midi-peer-debug-apk`, ID `17885309864`, ZIP size 846,087 bytes, ZIP SHA-256 `a6201e685fd828b15929e627fe7a192dc04fdfb05acff57648057ecf25669565`.
+- APK inside PR artifact: `app-debug.apk`, size 852,785 bytes, SHA-256 `de2d593b9e0939470ef4164a33d27b07c39fe91a83be734febb6cb2a6de376d9`.
+- Push workflow artifact: ID `17886273234`, ZIP size 846,088 bytes, ZIP SHA-256 `9cf02f35f50eaee8a1f3433a16d647933037253fddc589ddbe6c7be10eca6da5`.
+- APK inside push artifact: size 852,785 bytes, SHA-256 `aa5406581efa346de2aea451454b7f8acdcb3bcf61207b3184959adcf6ae918c`.
+- Both downloaded ZIP files passed archive integrity checks. Their APKs have the same 14 internal entry names and identical uncompressed entry contents; the APK byte hashes differ because the archive packaging differs. Use the PR workflow artifact as the canonical physical-test bundle.
+- Both artifacts expire 2027-01-09; download the PR workflow artifact from its Artifacts section.
 - Android conformance runner executes V3-01..V3-19, V3-21 and V3-22. V3-20 remains deliberately excluded because SPEC v0.3 does not define a receiver reassembly timeout.
 - The Android test resource contains all 22 v0.3 scenarios; 21 are executed and the unresolved timeout case is explicitly skipped.
 - These results are software/CI evidence only, not physical BLE validation.
@@ -66,7 +68,7 @@ Tested head: `8ec6f31bb9ded58c41ee1a3e82536ad172869bca`.
 
 Follow `PHYSICAL_TEST_CHECKLIST_P3.md`.
 
-1. Download artifact ID `17885322520` from [PR workflow 51881076193](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51881076193) or [push workflow 51881073829](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51881073829). Verify the ZIP SHA-256 above.
+1. Download artifact ID `17885309864` from [PR workflow 51882859751](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51882859751). Verify ZIP SHA-256 `a6201e685fd828b15929e627fe7a192dc04fdfb05acff57648057ecf25669565`.
 2. Install the debug APK on Nubia Z2462N / Android 16 and grant Nearby Devices permissions.
 3. Start the peripheral; the app should show **Advertising BLE-MIDI service**.
 4. Open https://d5vnphr62h-lang.github.io/fm1-interop-specs/ in Bluefy on iPhone.
