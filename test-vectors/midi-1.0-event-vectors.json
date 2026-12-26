@@ -1,0 +1,123 @@
+{
+  "profile": "MIDI 1.0 channel voice and system real-time event bytes",
+  "fixture_version": "1.0.0",
+  "status": "Proposed — not executed against a production parser or physical transport",
+  "scope": {
+    "layer": "logical MIDI byte stream after transport decoding and before transport encoding",
+    "channel_numbering": "human-readable 1-based",
+    "channel_status_nibble": "0x0 = MIDI channel 1",
+    "excluded": [
+      "USB-MIDI event packet framing",
+      "BLE-MIDI GATT packet framing and timestamps",
+      "device-specific control mappings",
+      "SysEx v0.3 DATA/ACK/NACK transactions"
+    ]
+  },
+  "vectors": [
+    {
+      "id": "MIDI-01",
+      "name": "Note On, channel 1, middle C, velocity 100",
+      "direction": "both",
+      "bytes_hex": "90 3C 64",
+      "expected": { "message": "note_on", "channel": 1, "note": 60, "velocity": 100 }
+    },
+    {
+      "id": "MIDI-02",
+      "name": "Note Off, channel 1, middle C, release velocity 64",
+      "direction": "both",
+      "bytes_hex": "80 3C 40",
+      "expected": { "message": "note_off", "channel": 1, "note": 60, "velocity": 64 }
+    },
+    {
+      "id": "MIDI-03",
+      "name": "Note On with velocity zero has Note Off semantics",
+      "direction": "both",
+      "bytes_hex": "90 3C 00",
+      "expected": { "message": "note_off", "channel": 1, "note": 60, "source_encoding": "note_on_velocity_zero" }
+    },
+    {
+      "id": "MIDI-04",
+      "name": "Control Change, modulation wheel value 64",
+      "direction": "both",
+      "bytes_hex": "B0 01 40",
+      "expected": { "message": "control_change", "channel": 1, "controller": 1, "value": 64 }
+    },
+    {
+      "id": "MIDI-05",
+      "name": "Control Change, sustain pedal on",
+      "direction": "both",
+      "bytes_hex": "B0 40 7F",
+      "expected": { "message": "control_change", "channel": 1, "controller": 64, "value": 127 }
+    },
+    {
+      "id": "MIDI-06",
+      "name": "Pitch Bend minimum",
+      "direction": "both",
+      "bytes_hex": "E0 00 00",
+      "expected": { "message": "pitch_bend", "channel": 1, "value_14bit": 0 }
+    },
+    {
+      "id": "MIDI-07",
+      "name": "Pitch Bend center",
+      "direction": "both",
+      "bytes_hex": "E0 00 40",
+      "expected": { "message": "pitch_bend", "channel": 1, "value_14bit": 8192 }
+    },
+    {
+      "id": "MIDI-08",
+      "name": "Pitch Bend maximum",
+      "direction": "both",
+      "bytes_hex": "E0 7F 7F",
+      "expected": { "message": "pitch_bend", "channel": 1, "value_14bit": 16383 }
+    },
+    {
+      "id": "MIDI-09",
+      "name": "Program Change, program number 5",
+      "direction": "both",
+      "bytes_hex": "C0 05",
+      "expected": { "message": "program_change", "channel": 1, "program": 5 }
+    },
+    {
+      "id": "MIDI-10",
+      "name": "Channel Pressure, value 32",
+      "direction": "both",
+      "bytes_hex": "D0 20",
+      "expected": { "message": "channel_pressure", "channel": 1, "pressure": 32 }
+    },
+    {
+      "id": "MIDI-11",
+      "name": "Timing Clock system real-time",
+      "direction": "both",
+      "bytes_hex": "F8",
+      "expected": { "message": "timing_clock" }
+    },
+    {
+      "id": "MIDI-12",
+      "name": "Start system real-time",
+      "direction": "both",
+      "bytes_hex": "FA",
+      "expected": { "message": "start" }
+    },
+    {
+      "id": "MIDI-13",
+      "name": "Continue system real-time",
+      "direction": "both",
+      "bytes_hex": "FB",
+      "expected": { "message": "continue" }
+    },
+    {
+      "id": "MIDI-14",
+      "name": "Stop system real-time",
+      "direction": "both",
+      "bytes_hex": "FC",
+      "expected": { "message": "stop" }
+    }
+  ],
+  "conformance_notes": [
+    "These vectors define logical MIDI bytes only. A USB-MIDI adapter or BLE-MIDI adapter must add/remove its own transport framing without changing the decoded MIDI event.",
+    "The direction field means the logical event is eligible for testing in both device-to-host and host-to-device campaigns; it does not assert that a particular device supports the message.",
+    "Unsupported message classes must be reported as UNSUPPORTED, not PASS.",
+    "System Real-Time messages are single-byte messages and must not be interpreted as channel voice data.",
+    "This fixture file is not currently covered by the existing SysEx v0.3 catalogue validator and does not prove parser or hardware conformance."
+  ]
+}
