@@ -203,6 +203,28 @@ async function run(lose, retries = 3) {
   assert.equal(sends, 1, 'disconnect must not trigger retransmission');
 }
 
+// The response timeout starts after the last frame: a slow send must not be cut short.
+{
+  const r = new P.Receiver();
+  let sent = 0;
+  const sender = new P.Sender({
+    responseTimeoutMs: 50, retries: 0, backoffMs: 1,
+    send: async f => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      sent++;
+      for (const t of r.rx(f, Date.now()).tx) queueMicrotask(() => sender.onMessage(t));
+    },
+  });
+  const result = await sender.transfer(40, new Array(16 * 10).fill(1));
+  assert.deepEqual([result.outcome, sent], ['ack', 10], 'slow multi-frame send must complete');
+}
+
+// ...and the timeout still expires when no reply follows the last frame.
+{
+  const sender = new P.Sender({ responseTimeoutMs: 20, retries: 0, backoffMs: 1, send: async () => {} });
+  assert.equal((await sender.transfer(41, [1])).outcome, 'abandoned');
+}
+
 let t = await run(2);
 assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1]);
 t = await run(99, 1);

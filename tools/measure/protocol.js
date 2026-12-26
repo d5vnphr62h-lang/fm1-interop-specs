@@ -138,19 +138,24 @@ export class Sender {
     pending.resolve(f);
   }
   wait(msgId) {
-    let timer;
+    let entry;
     const promise = new Promise((resolve, reject) => {
-      timer = setTimeout(() => {
-        if (this.pending?.msgId === msgId) this.pending = null;
-        resolve(null);
-      }, this.responseTimeoutMs);
-      this.pending = { msgId, resolve, reject, timer };
+      this.pending = entry = { msgId, resolve, reject, timer: undefined };
     });
     // The transport can fail while frames are still being written, before this
     // promise is awaited. Mark the rejection handled while preserving it for await.
     promise.catch(() => {});
     return {
       promise,
+      // Start the response timeout only once every frame has been written; the
+      // waiter itself is registered earlier so a mid-send NACK is not lost.
+      arm: () => {
+        if (this.pending !== entry) return;
+        entry.timer = setTimeout(() => {
+          if (this.pending === entry) this.pending = null;
+          entry.resolve(null);
+        }, this.responseTimeoutMs);
+      },
       cancel: () => {
         if (this.pending?.msgId === msgId) {
           const pending = this.pending;
@@ -182,6 +187,7 @@ export class Sender {
             if (!this.pending) break; // an early ACK/NACK arrived while sending
           }
           sent = this.now();
+          waiter.arm();
         } catch (error) {
           waiter.cancel();
           await waiter.promise.catch(() => {});
