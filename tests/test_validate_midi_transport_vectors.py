@@ -110,6 +110,46 @@ class UsbMidiSysExTests(unittest.TestCase):
 
 
 
+class BleMidiSysExTests(unittest.TestCase):
+    def test_single_packet_sysex(self):
+        packets = [list(bytes.fromhex("80 80 F0 01 02 83 F7"))]
+        self.assertEqual(MODULE.decode_ble_midi_sysex_packets(packets), [
+            {"cable": 0, "event": {"message": "sysex", "data": [0xF0, 1, 2, 0xF7]}}
+        ])
+
+    def test_sysex_split_across_two_packets(self):
+        packets = [list(bytes.fromhex("80 80 F0 01 02 03")), list(bytes.fromhex("80 04 05 86 F7"))]
+        decoded = MODULE.decode_ble_midi_sysex_packets(packets)
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 3, 4, 5, 0xF7])
+
+    def test_sysex_split_across_three_packets(self):
+        packets = [list(bytes.fromhex("80 80 F0 01 02")), list(bytes.fromhex("80 03 04 05")),
+                   list(bytes.fromhex("80 06 87 F7"))]
+        decoded = MODULE.decode_ble_midi_sysex_packets(packets)
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 2, 3, 4, 5, 6, 0xF7])
+
+    def test_realtime_inside_sysex_requires_timestamp(self):
+        packets = [list(bytes.fromhex("80 80 F0 01 02")),
+                   list(bytes.fromhex("80 03 84 F8 05")),
+                   list(bytes.fromhex("80 06 87 F7"))]
+        decoded = MODULE.decode_ble_midi_sysex_packets(packets)
+        self.assertEqual([x["event"]["message"] for x in decoded], ["sysex", "timing_clock"])
+        self.assertEqual(decoded[1]["timestamp_13bit_ms"], 4)
+
+    def test_rejects_continuation_without_start(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_sysex_packets([list(bytes.fromhex("80 01 02"))])
+
+    def test_rejects_untimestamped_eox(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_sysex_packets([list(bytes.fromhex("80 80 F0 01 F7"))])
+
+    def test_rejects_unterminated_sysex(self):
+        with self.assertRaises(ValueError):
+            MODULE.decode_ble_midi_sysex_packets([list(bytes.fromhex("80 80 F0 01 02"))])
+
+
+
 class UsbMidiEncoderTests(unittest.TestCase):
     def test_round_trip_channel_voice(self):
         message = [0x90, 60, 100]
