@@ -349,3 +349,64 @@ class EncoderGoldenVectorTests(unittest.TestCase):
                 (100, [0x90, 60, 100]),
                 (99, [0x90, 61, 100]),
             ])
+
+
+class SysExEncoderGoldenVectorTests(unittest.TestCase):
+    def test_usb_sysex_single_packet_golden_bytes(self):
+        packets = MODULE.encode_usb_sysex_packets(0, [0xF0, 0x01, 0xF7])
+        self.assertEqual(packets, [list(bytes.fromhex("07 F0 01 F7"))])
+        self.assertEqual(MODULE.decode_usb_event_packets(packets)[0]["event"]["data"],
+                         [0xF0, 0x01, 0xF7])
+
+    def test_usb_sysex_mult_packet_golden_bytes(self):
+        message = [0xF0, 1, 2, 3, 4, 5, 6, 7, 0xF7]
+        packets = MODULE.encode_usb_sysex_packets(0, message)
+        self.assertEqual(packets, [
+            list(bytes.fromhex("04 F0 01 02")),
+            list(bytes.fromhex("04 03 04 05")),
+            list(bytes.fromhex("07 06 07 F7")),
+        ])
+        self.assertEqual(MODULE.decode_usb_event_packets(packets)[0]["event"]["data"], message)
+
+    def test_usb_sysex_rejects_bad_envelope_and_data(self):
+        for message in ([1, 2, 0xF7], [0xF0, 0x80, 0xF7], [0xF0, 1]):
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError):
+                    MODULE.encode_usb_sysex_packets(0, message)
+        with self.assertRaises(ValueError):
+            MODULE.encode_usb_sysex_packets(16, [0xF0, 0xF7])
+
+    def test_ble_sysex_single_packet_golden_bytes(self):
+        packets = MODULE.encode_ble_midi_sysex_packets(
+            [0xF0, 1, 2, 0xF7], start_timestamp=0x0123, end_timestamp=0x0124)
+        self.assertEqual(packets, [list(bytes.fromhex("82 A3 F0 01 02 A4 F7"))])
+        self.assertEqual(MODULE.decode_ble_midi_sysex_packets(packets)[0]["event"]["data"],
+                         [0xF0, 1, 2, 0xF7])
+
+    def test_ble_sysex_fragmentation_obeys_att_payload_and_round_trips(self):
+        message = [0xF0, *range(1, 41), 0xF7]
+        packets = MODULE.encode_ble_midi_sysex_packets(
+            message, start_timestamp=100, end_timestamp=101, att_mtu=23)
+        self.assertGreater(len(packets), 1)
+        self.assertTrue(all(len(packet) <= 20 for packet in packets))
+        self.assertEqual(MODULE.decode_ble_midi_sysex_packets(packets)[0]["event"]["data"],
+                         message)
+
+    def test_ble_sysex_full_timestamp_wrap_and_mtu_validation(self):
+        packets = MODULE.encode_ble_midi_sysex_packets(
+            [0xF0, 1, 0xF7], start_timestamp=0x1FFF, end_timestamp=0)
+        decoded = MODULE.decode_ble_midi_sysex_packets(packets)
+        self.assertEqual(decoded[0]["event"]["data"], [0xF0, 1, 0xF7])
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_sysex_packets(
+                [0xF0, 0xF7], start_timestamp=0, att_mtu=22)
+        with self.assertRaises(ValueError):
+            MODULE.encode_ble_midi_sysex_packets(
+                [0xF0, 0xF7], start_timestamp=0, end_timestamp=0x1000)
+
+    def test_ble_sysex_rejects_bad_envelope_and_data(self):
+        for message in ([1, 0xF7], [0xF0, 0x80, 0xF7], [0xF0, 1]):
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError):
+                    MODULE.encode_ble_midi_sysex_packets(message, start_timestamp=0)
+
