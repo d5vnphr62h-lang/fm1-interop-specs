@@ -28,7 +28,14 @@ export async function bleLink(packetSize, onMessage, onClose) {
   const decoder = new StreamDecoder();
   ch.addEventListener('characteristicvaluechanged', e => {
     const value = e.target.value;
-    decoder.push(bleDecode(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))).forEach(onMessage);
+    let bytes;
+    try {
+      bytes = bleDecode(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+    } catch {
+      decoder.abort(); // the lost packet may have held part of the open SysEx
+      return;
+    }
+    decoder.push(bytes).forEach(onMessage);
   });
   await ch.startNotifications();
   return {

@@ -225,6 +225,27 @@ async function run(lose, retries = 3) {
   assert.equal((await sender.transfer(41, [1])).outcome, 'abandoned');
 }
 
+// A malformed BLE packet is counted and aborts the open SysEx instead of throwing.
+{
+  let notification;
+  const characteristic = { addEventListener(_, fn) { notification = fn; }, async startNotifications() {} };
+  const device = { name: 'bad peer', addEventListener() {}, gatt: { async connect() { return {
+    async getPrimaryService() { return { async getCharacteristic() { return characteristic; } }; } }; } } };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { bluetooth: { async requestDevice() { return device; } } } });
+  try {
+    const received = [];
+    const link = await bleLink(20, m => received.push(m), () => {});
+    const send = bytes => notification({ target: { value: new DataView(Uint8Array.from(bytes).buffer) } });
+    send([0x80, 0x80, 0xF0, 1]);
+    assert.doesNotThrow(() => send([0x40, 0x80]));
+    send([0x80, 2, 0x80, 0xF7]);
+    assert.deepEqual([received, link.decoder.errors], [[], 1]);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'navigator', previous); else delete globalThis.navigator;
+  }
+}
+
 let t = await run(2);
 assert.deepEqual([t.result.outcome, t.result.attempt, t.commits], ['ack', 2, 1]);
 t = await run(99, 1);

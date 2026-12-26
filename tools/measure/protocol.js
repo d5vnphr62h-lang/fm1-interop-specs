@@ -36,6 +36,7 @@ export function parse(b) {
 
 export class StreamDecoder {
   constructor() { this.current = null; this.errors = 0; this.realtime = 0; }
+  abort() { this.current = null; this.errors++; }
   push(bytes) {
     const out = [];
     for (const b of bytes) {
