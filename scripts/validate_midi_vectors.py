@@ -52,6 +52,56 @@ def decode_logical_message(raw):
     raise ValueError("system status is outside the declared fixture profile")
 
 
+
+class MidiStreamDecoder:
+    """Logical MIDI stream decoder with running status and real-time interleaving."""
+    def __init__(self):
+        self.running_status = None
+        self.pending_status = None
+        self.pending_data = []
+
+    def feed(self, byte):
+        if not isinstance(byte, int) or not 0 <= byte <= 0xFF:
+            raise ValueError("MIDI stream bytes must be integers in 0..255")
+        if 0xF8 <= byte <= 0xFF:
+            if byte not in REALTIME_NAMES:
+                raise ValueError("system real-time status is outside the declared profile")
+            return [{"message": REALTIME_NAMES[byte]}]
+        if byte & 0x80:
+            if 0x80 <= byte <= 0xEF:
+                self.running_status = byte
+                self.pending_status = byte
+                self.pending_data = []
+                return []
+            self.running_status = None
+            self.pending_status = None
+            self.pending_data = []
+            raise ValueError("system status is outside the declared fixture profile")
+        if self.pending_status is None:
+            if self.running_status is None:
+                raise ValueError("data byte received without a channel status")
+            self.pending_status = self.running_status
+            self.pending_data = []
+        self.pending_data.append(byte)
+        needed = CHANNEL_LENGTHS[self.pending_status >> 4] - 1
+        if len(self.pending_data) < needed:
+            return []
+        message = decode_logical_message([self.pending_status, *self.pending_data])
+        self.pending_data = []
+        self.pending_status = self.running_status
+        return [message]
+
+
+def decode_logical_stream(raw):
+    decoder = MidiStreamDecoder()
+    events = []
+    for byte in raw:
+        events.extend(decoder.feed(byte))
+    if decoder.pending_data:
+        raise ValueError("incomplete MIDI message at end of stream")
+    return events
+
+
 def validate_document(document):
     assert document["fixture_version"] == "1.0.0"
     assert document["scope"]["layer"].startswith("logical MIDI byte stream")
@@ -70,6 +120,15 @@ def validate_document(document):
         assert vector["direction"] in ("device_to_host", "host_to_device", "both")
     assert [decode_logical_message([0xE0, lsb, msb])["value_14bit"]
             for lsb, msb in ((0, 0), (0, 64), (127, 127))] == [0, 8192, 16383]
+    stream_cases = document.get("stream_cases", [])
+    stream_ids = [case["id"] for case in stream_cases]
+    assert len(stream_ids) == len(set(stream_ids)), "duplicate stream case IDs"
+    assert len(stream_cases) >= 4, "running-status and real-time stream cases are required"
+    for case in stream_cases:
+        actual = decode_logical_stream(list(bytes.fromhex(case["bytes_hex"])))
+        assert actual == case["expected_events"], (
+            f'{case["id"]}: decoded {actual!r}, expected {case["expected_events"]!r}'
+        )
 
 
 def main():
