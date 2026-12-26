@@ -55,7 +55,7 @@ Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d
 - Android push workflow [51883347773](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883347773): **SUCCESS** on the exact current HEAD.
 - Both jobs completed Android JVM unit tests, debug APK assembly and artifact upload successfully.
 - PR workflow artifact: `fm1-ble-midi-peer-debug-apk`, ID `17886772424`, ZIP size 846,087 bytes, ZIP SHA-256 `898c25c05222f6a6f7a234b6afc590b8fbdbc2e23345c4bbf092c6f949cd911a`.
-- APK inside PR artifact: `app-debug.apk`, size 852,785 bytes, SHA-256 `c0b1bb78824282d49c4b0ff6dea8fa3ef8391d49f160587a9d7efbf59eb15796`.
+- APK inside PR artifact: `app-debug.apk`, size 852,785 bytes, SHA-256 `423224fd7b512707c3fd0af5669ddc7e2124d70bc210736b4b1d7787000486d0`.
 - Push workflow artifact: ID `17887055939`, ZIP size 846,088 bytes, ZIP SHA-256 `bd72b68f3070d99d70bee81f6682e8f7e7f8226347a62c1a52f377c75084c9f5`.
 - APK inside push artifact: size 852,785 bytes, SHA-256 `aa5406581efa346de2aea451454b7f8acdcb3bcf61207b3184959adcf6ae918c`.
 - Both downloaded ZIP files passed archive integrity checks. Their APKs have the same 14 internal entry names and identical uncompressed entry contents; the APK byte hashes differ because the archive packaging differs. Use the PR workflow artifact as the canonical physical-test bundle.
@@ -68,7 +68,7 @@ Latest successful Android app/test build commit: `264306d07623f60bd801aa940b485d
 
 Follow `PHYSICAL_TEST_CHECKLIST_P3.md`.
 
-1. Download artifact ID `17886772424` from [PR workflow 51883352256](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51883352256). Verify ZIP SHA-256 `898c25c05222f6a6f7a234b6afc590b8fbdbc2e23345c4bbf092c6f949cd911a`.
+1. Download artifact ID `17909844141` from [PR workflow 51942745285](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51942745285). Verify ZIP SHA-256 `1cccd27b9e9f1f49157178b87a99f95958361ed1a26fce32cab3654c68ab4fcd`.
 2. Install the debug APK on Nubia Z2462N / Android 16 and grant Nearby Devices permissions.
 3. Start the peripheral; the app should show **Advertising BLE-MIDI service**.
 4. Open https://d5vnphr62h-lang.github.io/fm1-interop-specs/ in Bluefy on iPhone.
