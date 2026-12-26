@@ -218,11 +218,6 @@ class BleMidiEncoderTests(unittest.TestCase):
             MODULE.encode_ble_midi_packet([(0x2000, [0x90, 60, 100])])
 
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TransportBoundaryRegressionTests(unittest.TestCase):
     def test_ble_sysex_allows_multiple_realtime_interruptions_and_timestamp_rollover(self):
         packets = [list(bytes.fromhex("80 FF F0 01 80 F8 81 FA 02 82 F7"))]
@@ -239,7 +234,7 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
             list(bytes.fromhex("29 90 3C 64")),
             list(bytes.fromhex("24 F0 03 04")),
             list(bytes.fromhex("14 05 06 07")),
-            list(bytes.fromhex("26 08 F7 00")),
+            list(bytes.fromhex("16 08 F7 00")),
             list(bytes.fromhex("26 08 F7 00")),
         ]
         decoded = MODULE.decode_usb_event_packets(packets)
@@ -269,3 +264,7 @@ class TransportBoundaryRegressionTests(unittest.TestCase):
             MODULE.decode_ble_midi_sysex_packets([
                 list(bytes.fromhex("80 03 04 85 F7"))
             ])
+
+
+if __name__ == "__main__":
+    unittest.main()
