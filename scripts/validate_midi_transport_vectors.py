@@ -359,6 +359,83 @@ def encode_ble_midi_packet(messages):
     return output
 
 
+
+def encode_usb_sysex_packets(cable, message):
+    """Packetize one complete F0...F7 SysEx message as USB-MIDI Event Packets."""
+    if not isinstance(cable, int) or not 0 <= cable <= 15:
+        raise ValueError("USB cable number must be in range 0..15")
+    if (not isinstance(message, (list, tuple)) or len(message) < 2
+            or message[0] != 0xF0 or message[-1] != 0xF7):
+        raise ValueError("USB SysEx message must begin with F0 and end with F7")
+    if any(not isinstance(b, int) or not 0 <= b <= 0x7F for b in message[1:-1]):
+        raise ValueError("USB SysEx payload bytes must be 7-bit data")
+    packets = []
+    offset = 0
+    while len(message) - offset > 3:
+        packets.append([(cable << 4) | 0x4, *message[offset:offset + 3]])
+        offset += 3
+    tail = list(message[offset:])
+    cin = {1: 0x5, 2: 0x6, 3: 0x7}[len(tail)]
+    packets.append([(cable << 4) | cin, *tail, *([0] * (3 - len(tail)))])
+    return packets
+
+
+def encode_ble_midi_sysex_packets(message, start_timestamp, end_timestamp=None, att_mtu=23):
+    """Packetize one complete BLE-MIDI SysEx message within the ATT payload limit.
+
+    The first packet timestamps F0; the final packet timestamps F7. Intermediate
+    continuation packets carry un-timestamped SysEx data, matching this
+    repository's bounded decoder fixture profile.
+    """
+    if (not isinstance(message, (list, tuple)) or len(message) < 2
+            or message[0] != 0xF0 or message[-1] != 0xF7):
+        raise ValueError("BLE-MIDI SysEx message must begin with F0 and end with F7")
+    if any(not isinstance(b, int) or not 0 <= b <= 0x7F for b in message[1:-1]):
+        raise ValueError("BLE-MIDI SysEx payload bytes must be 7-bit data")
+    if not isinstance(start_timestamp, int) or not 0 <= start_timestamp <= 0x1FFF:
+        raise ValueError("BLE-MIDI start timestamp must be a 13-bit unsigned value")
+    if end_timestamp is None:
+        end_timestamp = start_timestamp
+    if not isinstance(end_timestamp, int) or not 0 <= end_timestamp <= 0x1FFF:
+        raise ValueError("BLE-MIDI end timestamp must be a 13-bit unsigned value")
+    if ((end_timestamp - start_timestamp) & 0x1FFF) >= 0x1000:
+        raise ValueError("BLE-MIDI SysEx timestamps must be monotonically increasing")
+    if not isinstance(att_mtu, int) or not 23 <= att_mtu <= 517:
+        raise ValueError("negotiated ATT MTU must be in range 23..517")
+
+    max_payload = min(512, att_mtu - 3)
+    interior = list(message[1:-1])
+    start_header = 0x80 | (start_timestamp >> 7)
+    end_header = 0x80 | (end_timestamp >> 7)
+    start_low = 0x80 | (start_timestamp & 0x7F)
+    end_low = 0x80 | (end_timestamp & 0x7F)
+
+    if len(interior) + 5 <= max_payload:
+        packet = [start_header, start_low, 0xF0, *interior, end_low, 0xF7]
+        validate_ble_gatt_packet_size(packet, att_mtu)
+        return [packet]
+
+    first_capacity = max_payload - 3  # header, start timestamp, F0
+    continuation_capacity = max_payload - 1  # header only
+    final_capacity = max_payload - 3  # header, end timestamp, F7
+    if first_capacity < 1 or final_capacity < 0:
+        raise ValueError("ATT MTU leaves no room for BLE-MIDI SysEx payload")
+
+    packets = []
+    first_chunk = interior[:first_capacity]
+    packets.append([start_header, start_low, 0xF0, *first_chunk])
+    remaining = interior[first_capacity:]
+    while len(remaining) > final_capacity:
+        chunk = remaining[:continuation_capacity]
+        packets.append([0x80, *chunk])
+        remaining = remaining[len(chunk):]
+    packets.append([end_header, end_low, 0xF7] if not remaining
+                   else [end_header, end_low, *remaining, 0xF7])
+    for packet in packets:
+        validate_ble_gatt_packet_size(packet, att_mtu)
+    return packets
+
+
 def validate_document(document):
     assert document["fixture_version"] == "1.0.0"
     assert document["status"].startswith("Proposed")
