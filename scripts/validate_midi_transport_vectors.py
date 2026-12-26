@@ -45,8 +45,9 @@ def validate_ble_gatt_packet_size(raw, att_mtu):
     """Validate a BLE-MIDI GATT value against the negotiated ATT MTU."""
     if not isinstance(att_mtu, int) or not 23 <= att_mtu <= 517:
         raise ValueError("negotiated ATT MTU must be in range 23..517")
-    if len(raw) > att_mtu - 3:
-        raise ValueError("BLE-MIDI GATT value exceeds negotiated ATT MTU payload (ATT MTU - 3)")
+    max_payload = min(512, att_mtu - 3)
+    if len(raw) > max_payload:
+        raise ValueError("BLE-MIDI GATT value exceeds characteristic/negotiated ATT MTU payload limit")
     return True
 
 
