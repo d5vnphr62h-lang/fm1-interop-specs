@@ -28,6 +28,9 @@ on:
       - "schemas/v0.3-vectors.schema.json"
       - "test-vectors/v0.3-vectors.json"
       - "scripts/validate_v03_vectors.py"
+      - "test-vectors/midi-1.0-event-vectors.json"
+      - "scripts/validate_midi_vectors.py"
+      - "tests/test_validate_midi_vectors.py"
       - ".github/workflows/schema-validation.yml"
   workflow_dispatch:
 
