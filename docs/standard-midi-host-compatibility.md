@@ -73,41 +73,42 @@ This is an acceptance checklist, not a claim that any downstream project already
 A future implementation may use the following logical layers. RX and TX are shown separately to make the bidirectional path explicit. USB packet decoding and BLE-MIDI GATT framing are transport-adapter responsibilities; normalized MIDI event routing is a separate layer.
 
 ```text
-                  DEVICE / PROJECT SIDE
-       Instrument / UI / DSP event producers
-                         |
-                  project event mapping
-                         |
-                  central MIDI router
-                  - port ownership
-                  - channel filtering
-                  - note ownership
-                  - echo prevention
-                  - disconnect / recovery
-                         |
-                  normalized MIDI events
-                         |
-                  TX transport adapters
-                  - USB-MIDI encode
-                  - BLE-MIDI encode
-                         |
-                         v
-                    HOST / DAW
+ DEVICE / PROJECT SIDE                               HOST / DAW SIDE
 
-                    HOST / DAW
-                         |
-                         v
-                  RX transport adapters
-                  - USB-MIDI decode
-                  - BLE-MIDI decode
-                         |
-                  normalized MIDI events
-                         |
-                  central MIDI router
-                         |
-                  project event consumers
-       (instrument controls / UI / DSP / sequencer)
+ event producers                                      event producers
+       |                                                    |
+ project event mapping                              host MIDI output
+       |                                                    |
+ central MIDI router                                  host TX adapter
+ - port / channel policy                              - USB-MIDI encode
+ - note ownership                                     - BLE-MIDI encode
+ - echo prevention                                          |
+ - disconnect recovery                                      |
+       |                                                    |
+ normalized MIDI events                                      |
+       |                                                    |
+ device TX adapter  --------------------------------------> host RX adapter
+ - USB-MIDI encode      DEVICE -> HOST direction           - USB-MIDI decode
+ - BLE-MIDI encode                                          - BLE-MIDI decode
+                                                               |
+                                                               v
+                                                        host event consumers
+
+
+ device RX adapter  <-------------------------------------- host TX adapter
+ - USB-MIDI decode       HOST -> DEVICE direction           - USB-MIDI encode
+ - BLE-MIDI decode                                          - BLE-MIDI encode
+       |                                                    ^
+       v                                                    |
+ normalized MIDI events                               host MIDI output
+       |
+ central MIDI router
+       |
+ project event consumers
+ (instrument controls / UI / DSP / sequencer)
 ```
+
+Each direction has its own TX and RX adapter at opposite endpoints. The transport adapters own USB-MIDI packet or BLE-MIDI GATT framing; the normalized event routers own project-independent event dispatch and routing policy. The host-side boxes are conceptual boundaries, not a requirement for a particular DAW implementation.
 
 The generic contract should define:
 
