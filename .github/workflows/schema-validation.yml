@@ -13,6 +13,9 @@ on:
       - "schemas/v0.3-vectors.schema.json"
       - "test-vectors/v0.3-vectors.json"
       - "scripts/validate_v03_vectors.py"
+      - "test-vectors/midi-1.0-event-vectors.json"
+      - "scripts/validate_midi_vectors.py"
+      - "tests/test_validate_midi_vectors.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
@@ -65,3 +68,7 @@ jobs:
             test-vectors/v0.3-vectors.json
       - name: Replay v0.3 scenarios
         run: python scripts/validate_v03_vectors.py
+      - name: Validate logical MIDI 1.0 vectors
+        run: python scripts/validate_midi_vectors.py
+      - name: Test logical MIDI validator
+        run: python -m unittest discover -s tests -p "test_*.py" -v
