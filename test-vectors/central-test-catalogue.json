@@ -596,6 +596,31 @@
       "status": "EXISTING-PROJECT-TESTS",
       "expected": "Host tests validate 27-key note generation, captured Note On/Off channel and note ownership, forced release, retrigger/short-tap pairing, inbound note consumption without thru echo, mocked queue draining and queue-pressure behavior.",
       "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established."
+    },
+    {
+      "id": "ADAPTER-001",
+      "title": "Synthetic MIDI adapter selection, note ownership and port lifecycle",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "schemas/adapter-lifecycle-vectors.schema.json",
+        "test-vectors/adapter-lifecycle-vectors.json",
+        "scripts/adapter_lifecycle_contract.py",
+        "tests/test_adapter_lifecycle_contract.py"
+      ],
+      "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
+      "status": "EXISTING-CI",
+      "expected": "Synthetic cases enforce sole-candidate selection, ambiguity and explicit-none handling, Note Off ownership capture, same-ID reconnect and no silent failover.",
+      "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping."
     }
   ]
 }
