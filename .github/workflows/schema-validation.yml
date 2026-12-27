@@ -36,6 +36,10 @@ on:
       - "test-vectors/evidence-register.json"
       - "scripts/validate_mapping_evidence.py"
       - "tests/test_validate_mapping_evidence.py"
+      - "schemas/adapter-lifecycle-vectors.schema.json"
+      - "test-vectors/adapter-lifecycle-vectors.json"
+      - "scripts/adapter_lifecycle_contract.py"
+      - "tests/test_adapter_lifecycle_contract.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
