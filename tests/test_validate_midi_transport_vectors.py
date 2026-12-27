@@ -377,6 +377,16 @@ class EncoderGoldenVectorTests(unittest.TestCase):
                 (99, [0x90, 61, 100]),
             ])
 
+    def test_ble_encoder_rejects_timestamp_high_jump_not_representable_in_one_packet(self):
+        # The packet header carries only the first timestampHigh. A later
+        # timestampLow rollover can imply exactly one increment, not a jump
+        # across multiple timestampHigh values.
+        with self.assertRaisesRegex(ValueError, "timestampHigh cannot be represented"):
+            MODULE.encode_ble_midi_packet([
+                (1000, [0x90, 60, 100]),
+                (5000, [0x90, 61, 100]),
+            ])
+
 
 class SysExEncoderGoldenVectorTests(unittest.TestCase):
     def test_usb_sysex_single_packet_golden_bytes(self):
