@@ -93,8 +93,8 @@
       ],
       "att_mtu": 23,
       "packet_hex": "BF FF 90 3C 64 80 80 3C 00"
-    }
-,    {
+    },
+    {
       "id": "BLE-ENC-04",
       "name": "Maximum-sized event packet below ATT MTU 23 payload limit",
       "timestamped_messages": [
