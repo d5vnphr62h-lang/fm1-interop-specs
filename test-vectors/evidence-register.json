@@ -45,6 +45,28 @@
         "Profile example mapping arrays are empty and firmware mapping claims remain unverified.",
         "No downstream project suite or physical FM-1 transport was tested by this record."
       ]
+    },
+    {
+      "record_id": "interspecs.synthetic-mapping-replay.52108383696",
+      "test_id": "MAP-002",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "0de1641c87060629a58f5399166c3fe9d8aa2c33",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52108383696",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted ubuntu-latest; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Seven synthetic replay vectors passed for source matching and identity, scale, offset and lookup transforms.",
+        "The fixtures are synthetic contract examples and do not represent captured FM-1 MIDI messages.",
+        "No production adapter, firmware behavior, physical transport or downstream project suite was tested."
+      ]
     }
   ]
 }
