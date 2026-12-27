@@ -89,6 +89,8 @@ Installation is a separate, owner-controlled operation. Before flashing:
 
 After installation, capture the device-reported firmware identity and compare it with the package/build record before testing controls. If identity cannot be established, the physical result is inconclusive.
 
+Recovery and installer behavior must be verified against the exact firmware/bootloader identity on the device. Do not copy a recovery key combination, soft-key command, identity handshake or update protocol from another FM-1 firmware family. Where the active firmware cannot expose its own recovery UI, the project must document and test the independent bootloader/ROM recovery route before the candidate is considered flash-ready.
+
 No automated workflow or central catalogue entry grants permission to flash. A failed or interrupted update must have a documented recovery procedure; never improvise flash-region writes during acceptance.
 
 ## 7. Cross-project application and boundaries
