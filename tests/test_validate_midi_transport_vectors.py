@@ -410,3 +410,38 @@ class SysExEncoderGoldenVectorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     MODULE.encode_ble_midi_sysex_packets(message, start_timestamp=0)
 
+    def test_ble_sysex_mtu_23_fragmentation_boundaries(self):
+        # ATT MTU 23 permits a 20-byte GATT value. Exercise the exact
+        # single-packet/fragmentation boundary and continuation/final capacities.
+        for interior_length in (0, 1, 15, 16, 17, 18, 34, 35, 36, 54, 55):
+            message = [0xF0, *([0x01] * interior_length), 0xF7]
+            with self.subTest(interior_length=interior_length):
+                packets = MODULE.encode_ble_midi_sysex_packets(
+                    message, start_timestamp=127, end_timestamp=128, att_mtu=23)
+                self.assertTrue(all(len(packet) <= 20 for packet in packets))
+                self.assertEqual(
+                    MODULE.decode_ble_midi_sysex_packets(packets)[0]["event"]["data"],
+                    message)
+
+    def test_ble_sysex_max_att_mtu_boundary_and_timestamp_wrap(self):
+        # Maximum ATT MTU is capped at a 512-byte characteristic value.
+        for interior_length in (507, 508, 509, 1018, 1020):
+            message = [0xF0, *([0x02] * interior_length), 0xF7]
+            with self.subTest(interior_length=interior_length):
+                packets = MODULE.encode_ble_midi_sysex_packets(
+                    message, start_timestamp=0x1FFF, end_timestamp=0, att_mtu=517)
+                self.assertTrue(all(len(packet) <= 512 for packet in packets))
+                self.assertEqual(
+                    MODULE.decode_ble_midi_sysex_packets(packets)[0]["event"]["data"],
+                    message)
+
+    def test_usb_sysex_packet_length_boundaries_round_trip(self):
+        for interior_length in range(0, 10):
+            message = [0xF0, *([0x03] * interior_length), 0xF7]
+            with self.subTest(interior_length=interior_length):
+                packets = MODULE.encode_usb_sysex_packets(15, message)
+                self.assertTrue(all(len(packet) == 4 for packet in packets))
+                decoded = MODULE.decode_usb_event_packets(packets)
+                self.assertEqual(decoded[0]["cable"], 15)
+                self.assertEqual(decoded[0]["event"]["data"], message)
+
