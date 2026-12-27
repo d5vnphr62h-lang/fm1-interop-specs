@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://d5vnphr62h-lang.github.io/fm1-interop-specs/schemas/mapping-replay-vectors.schema.json",
+  "title": "Synthetic MIDI Mapping Replay Vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalogue_version", "scope", "cases"],
+  "properties": {
+    "catalogue_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+-draft$"},
+    "scope": {"const": "SYNTHETIC-ONLY"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "event": {"type": "object", "additionalProperties": false, "required": ["event", "channel", "number", "value"], "properties": {
+      "event": {"enum": ["NOTE_ON", "NOTE_OFF", "CC", "PROGRAM_CHANGE", "PITCH_BEND"]},
+      "channel": {"type": "integer", "minimum": 1, "maximum": 16},
+      "number": {"type": "integer", "minimum": 0, "maximum": 127},
+      "value": {"type": "integer", "minimum": 0, "maximum": 16383}
+    }},
+    "case": {"type": "object", "additionalProperties": false, "required": ["case_id", "description", "input", "mapping", "expected"], "properties": {
+      "case_id": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]{2,63}$"},
+      "description": {"type": "string", "minLength": 8},
+      "input": {"$ref": "#/$defs/event"},
+      "mapping": {"type": "object", "additionalProperties": false, "required": ["source", "action", "target", "transform"], "properties": {
+        "source": {"type": "object", "additionalProperties": false, "required": ["event", "channel", "number"], "properties": {
+          "event": {"enum": ["NOTE_ON", "NOTE_OFF", "CC", "PROGRAM_CHANGE", "PITCH_BEND"]},
+          "channel": {"type": "integer", "minimum": 1, "maximum": 16},
+          "number": {"type": "integer", "minimum": 0, "maximum": 127}
+        }},
+        "action": {"type": "string", "minLength": 2},
+        "target": {"type": "string", "minLength": 1},
+        "transform": {"type": "object", "additionalProperties": false, "required": ["kind", "parameters"], "properties": {
+          "kind": {"enum": ["IDENTITY", "SCALE", "OFFSET", "LOOKUP"]},
+          "parameters": {"type": "object"}
+        }}
+      }},
+      "expected": {"type": ["object", "null"], "additionalProperties": false, "required": ["action", "target", "value"], "properties": {
+        "action": {"type": "string"}, "target": {"type": "string"}, "value": {"type": "integer"}
+      }}
+    }}
+  }
+}
