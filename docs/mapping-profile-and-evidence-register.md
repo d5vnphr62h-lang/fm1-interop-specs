@@ -29,7 +29,7 @@ Profile status is not a confidence adjective. `HARDWARE-VERIFIED` requires a phy
 
 A PASS record is scoped to the listed test and environment. It must not be propagated to a downstream project, firmware or physical transport unless the evidence directly covers that exact target. Null firmware and transport fields in a CI record mean those dimensions were not tested.
 
-The initial example records the Interspecs central CI run `52106865084` at commit `7fd24c33a01bc8e22028812f977a9964d407d3ab`. It validates central fixture/catalogue checks only; it is not evidence that FM1UNE, Moog or Roland project suites were freshly executed.
+The register includes central Interspecs CI records with exact run URLs and commit SHAs. Each record states the narrow validation scope; none should be read as evidence that FM1UNE, Moog or Roland project suites were freshly executed.
 
 ## Validation
 
@@ -43,3 +43,16 @@ python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 The semantic validator rejects duplicate profile/evidence IDs, unknown central test references, mismatched CI/physical environment declarations, and hardware-verified profiles without physical-capture provenance and known firmware identity.
+
+## Synthetic replay contract
+
+`test-vectors/mapping-replay-vectors.json` contains synthetic-only examples for exact source matching and identity, scale, offset and lookup transforms. The replay engine is deliberately independent of the three project profiles: no fixture claims that a given CC number or event is emitted by FM-1 firmware or consumed by a production project adapter.
+
+Unmatched event type, channel or controller number produces no action. A lookup miss also produces no action. Scale uses deterministic integer arithmetic and rejects a non-positive denominator. The test vectors are intended to validate the shape and deterministic behavior of mapping contracts before project-specific adapters are connected.
+
+Run:
+
+```sh
+check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json
+python scripts/replay_mapping_vectors.py
+```
