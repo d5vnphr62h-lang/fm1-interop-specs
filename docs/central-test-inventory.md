@@ -200,3 +200,31 @@ These are historical exact-SHA workflow observations, not live status claims and
 
 
 A final path-resolution check verified **97/97 repository-qualified `source_paths`** against the exact four source snapshots recorded above. This establishes that the listed paths exist at those commits; it does not establish that every path is compiled/executed by a workflow or that every downstream suite is currently green.
+
+
+## 9. Moog WebPlayer-to-firmware parity review and cross-project transfer (2026-12-27)
+
+A separate source audit was performed against Moog PR #150 candidate HEAD \`373528928e3bdb6e2ca0eb0918e711fe61a0dc7f\`, not the older Moog \`main\` snapshot listed at the top of this inventory. See [Moog WebPlayer/firmware parity post-mortem](moog55-webplayer-firmware-parity-review-2026-12-27.md).
+
+### Moog source findings
+
+- The WebPlayer has a full 1200×675 FM-1 chassis, a 240×240 TFT canvas, context-sensitive software knobs, MIDI Learn and a separate RemoteFM1 profile.
+- The firmware is a separate C UI/control implementation. Its \`draw()\` uses the 240×240 framebuffer but shows a compact text/status/parameter editor, not the WebPlayer's complete chassis and feature context.
+- Firmware K1–K4 patch editing is gated by EDIT; when EDIT is disabled the app drains encoder deltas.
+- Firmware inbound parameter CC is fixed to channel 16 / CC40–54. The outbound panel encoder map CC16–22 and outbound MASTER CC7/39 are different directions/contracts. Generic controller CCs are not automatically learned by this firmware candidate.
+- The target manifest compiles the M55 C engine and modules; host logs show module-specific tests. This proves build/test integration at those layers, not feature discoverability or physical sound/control behavior.
+- Exact evidence: host validation [#1003](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026453905) PASS on candidate SHA; target package [#212](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026448833) target job PASS but FM1Kit audit job cancelled; separate FM1Kit audit [#214](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52032461281) PASS for the byte-identical package SHA recorded in the parity review. None of these is physical FM-1 UI/audio/MIDI acceptance.
+- Moog PR #150 remains Draft/HOLD. The exact flashed package used in the owner's report has not been identified by binary hash in this review.
+
+### Cross-project transfer
+
+- **FM Tune:** Draft PR #24 already defines the essential parity rule: every WebPlayer-visible feature needs a named firmware access route or an explicit HOST REQUIRED / NOT IMPLEMENTED / HARDWARE NOT VERIFIED state. Draft PR #23 explicitly excludes M55 DSP, preset-bank decisions and CC40–54/channel-16 assignments. Keep FM Tune's own channel-1 protocol, learned CC profiles, shared C/WASM parameter model and F0–F8 gates.
+- **Roland S-760:** Draft PR #29 already adopts the fixed 1200×675 chassis, central 240×240 TFT, full physical control geometry and rotate/scale viewport approach, with host geometry checks. Keep Roland's object/sample model and control mapping independent of Moog. Host geometry checks do not prove physical TFT scaling or encoder behavior.
+- **All projects:** a compiled module is not necessarily exposed by a control route; a mapped control is not proof of DSP state change; a passing host test is not a physical audio/control pass. Test each edge from input event through canonical parameter state and DSP handoff to visible/audible feedback.
+
+### New proposed catalogue methods
+
+- \`CONTROL-001\`: project-specific encoder/external MIDI CC → named parameter → DSP/state/UI feedback, including exact mapping and echo boundaries.
+- \`UI-002\`: project-specific full-screen layout and firmware feature discoverability, including chassis fit, TFT content, visible knob labels/values and explicit unavailable states.
+
+Both are PROPOSED methods only. They do not define common CC assignments or shared UI code. The exact project implementation tests remain in FM1UNE, Moog and Roland repositories.
