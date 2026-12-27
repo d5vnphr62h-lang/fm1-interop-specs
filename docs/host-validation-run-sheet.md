@@ -70,12 +70,13 @@ BLE-MIDI 1.0 uses MIDI Service UUID `03B80E5A-EDE8-4B33-A751-6CE34EC4C700` and M
 | Security/pairing state | [record] |
 | Negotiated ATT MTU | [record exact value] |
 | Maximum characteristic value | min(512, ATT MTU − 3) = [calculate and record] |
-| Negotiated connection interval | [record, if available] |
+| Requested connection interval | [record; BLE-MIDI 1.0 accessory target is 15 ms or less] |
+| Negotiated connection interval | [record actual value, if available; lower is preferred] |
 | Notification subscription confirmed | YES / NO / NOT EXPOSED |
 
 | Test ID | Action | Direction | Expected observation | Result |
 |---|---|---|---|---|
-| BLE-01 | Discover MIDI service and characteristic; subscribe and open port | Both | Correct MIDI endpoint appears and notifications are active | NOT RUN |
+| BLE-01 | Discover MIDI service and characteristic; perform the initial characteristic read; subscribe and open port | Both | Correct MIDI endpoint appears, initial read returns an empty payload, and notifications are active | NOT RUN |
 | BLE-02 | Send 100 Note On/Off cycles | Device → host | Exactly one matching event pair per cycle; no stuck notes | NOT RUN |
 | BLE-03 | Send 100 Note On/Off cycles | Host → device | Exactly one matching event pair per cycle; no stuck notes | NOT RUN |
 | BLE-04 | Send multiple complete channel messages in one GATT value | Each direction | Events decoded in order with correct timestamps | NOT RUN |
