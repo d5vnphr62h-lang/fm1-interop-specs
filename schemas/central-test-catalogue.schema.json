@@ -116,6 +116,9 @@
             "bidirectional"
           ]
         },
+        "runner_project": {
+          "enum": ["fm1-interop-specs", "fm1une", "moog55", "rs760-for-fm1"]
+        },
         "projects": {
           "type": "array",
           "minItems": 1,
