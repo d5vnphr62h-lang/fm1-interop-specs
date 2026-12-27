@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "fixture_version",
+    "status",
+    "scope",
+    "usb_midi",
+    "ble_midi",
+    "usb_sysex",
+    "ble_sysex"
+  ],
+  "properties": {
+    "profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fixture_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "excludes"
+      ],
+      "properties": {
+        "layer": {
+          "type": "string"
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "usb_midi": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/usb"
+      }
+    },
+    "ble_midi": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ble"
+      }
+    },
+    "usb_sysex": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/usbSysex"
+      }
+    },
+    "ble_sysex": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/bleSysex"
+      }
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^(?:[0-9A-F]{2})(?: [0-9A-F]{2})*$"
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(USB|BLE)(-SYX)?-ENC-[0-9]{2}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "usb": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "cable",
+            "message_hex",
+            "packets_hex"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "cable": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "message_hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "packets_hex": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/hex"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ble": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "timestamped_messages",
+            "packet_hex"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "timestamped_messages": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "timestamp",
+                  "message_hex"
+                ],
+                "properties": {
+                  "timestamp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8191
+                  },
+                  "message_hex": {
+                    "$ref": "#/$defs/hex"
+                  }
+                }
+              }
+            },
+            "packet_hex": {
+              "$ref": "#/$defs/hex"
+            }
+          }
+        }
+      ]
+    },
+    "usbSysex": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "cable",
+            "message_hex",
+            "packets_hex"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "cable": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "message_hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "packets_hex": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/hex"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bleSysex": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "message_hex",
+            "start_timestamp",
+            "end_timestamp",
+            "att_mtu",
+            "packets_hex"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "message_hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "start_timestamp": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8191
+            },
+            "end_timestamp": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8191
+            },
+            "att_mtu": {
+              "type": "integer",
+              "minimum": 23,
+              "maximum": 517
+            },
+            "packets_hex": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/hex"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
