@@ -162,3 +162,19 @@ For PHYSICAL-TESTED records, the validator additionally requires exact firmware 
 8. Add project traceability reports.
 
 This proposal does not claim that the central runner or automatic evidence propagation is implemented yet.
+
+
+## 11. Firmware feature, control and display parity boundary
+
+A product's WebPlayer and native firmware are separate implementations unless the repository proves that they share the same control and presentation layer. The central hub therefore distinguishes four independently evidenced edges:
+
+1. **Implementation/build:** source is included in the target build and linked into the package.
+2. **DSP behavior:** the relevant engine/module has deterministic host or target tests.
+3. **Control exposure:** a physical encoder, button or inbound MIDI message has a documented route to the intended parameter/state, with exact mapping and value scaling.
+4. **Operator feedback and hardware behavior:** the display shows the active page, parameter labels/values and unavailable states; physical controls and audible output are verified on the named hardware/firmware tuple.
+
+Evidence at one edge must not be used to claim another. A module that compiles may have no user-accessible control route. A host test that changes a patch structure does not prove that the physical encoder reaches it. A full-size browser chassis does not prove the target TFT uses the same content or geometry.
+
+The proposed \`CONTROL-001\` and \`UI-002\` catalogue methods index these boundaries without centralizing product UI/DSP code. Each project retains its own feature registry, MIDI/control map, screen renderer and acceptance tests. No common CC assignment is implied. Firmware pages may be compact, but every WebPlayer-visible capability must have a named firmware access route or an explicit state such as HOST REQUIRED, NOT IMPLEMENTED, HARDWARE NOT VERIFIED or DISABLED.
+
+Target package build, static package audit, host simulator, browser layout automation and physical FM-1 testing remain separate evidence classes. No build or audit result authorizes flashing.
