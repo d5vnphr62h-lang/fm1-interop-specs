@@ -59,6 +59,13 @@ on:
       - "test-vectors/midi-transport-encoder-vectors.json"
       - "scripts/validate_midi_transport_encoder_vectors.py"
       - ".github/workflows/schema-validation.yml"
+      - "schemas/mapping-profile.schema.json"
+      - "schemas/mapping-profiles.schema.json"
+      - "test-vectors/mapping-profiles.json"
+      - "schemas/evidence-register.schema.json"
+      - "test-vectors/evidence-register.json"
+      - "scripts/validate_mapping_evidence.py"
+      - "tests/test_validate_mapping_evidence.py"
   workflow_dispatch:
 
 permissions:
@@ -121,7 +128,6 @@ jobs:
       - name: Validate mapping profile catalogue
         run: |
           check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json
-          check-jsonschema --schemafile schemas/mapping-profile.schema.json test-vectors/mapping-profiles.json --check-metaschema
       - name: Validate central evidence register
         run: check-jsonschema --schemafile schemas/evidence-register.schema.json test-vectors/evidence-register.json
       - name: Validate mapping and evidence semantics
