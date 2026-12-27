@@ -26,6 +26,8 @@ on:
       - "schemas/central-test-catalogue.schema.json"
       - "test-vectors/central-test-catalogue.json"
       - "scripts/validate_central_test_catalogue.py"
+      - "scripts/central_preflight.py"
+      - "tests/test_central_preflight.py"
       - "tests/test_validate_central_test_catalogue.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
@@ -107,5 +109,7 @@ jobs:
             test-vectors/central-test-catalogue.json
       - name: Validate central test catalogue semantics
         run: python scripts/validate_central_test_catalogue.py
+      - name: Generate central no-device preflight classification
+        run: python scripts/central_preflight.py
       - name: Test MIDI validators
         run: python -m unittest discover -s tests -p "test_*.py" -v
