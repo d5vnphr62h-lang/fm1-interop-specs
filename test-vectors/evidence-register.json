@@ -287,6 +287,48 @@
         "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
         "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
       ]
+    },
+    {
+      "record_id": "rs760-midi-001-pr2-host-51955365185",
+      "test_id": "RS760-MIDI-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "0173a510e7763ce979c591473c9607ca770050c7",
+      "workflow": "S-760 PCM host tests",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/51955365185",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "limitations": [
+        "The workflow checked out PR #2 merge commit 0173a510e7763ce979c591473c9607ca770050c7, merging branch head 1c95df40a05c12b3e900203c462ec139fbb11c80 into base 30086922d6ed1a73055922308f81028fcedb1ac1.",
+        "Host tests passed for key-state, app-key integration, PCM, audio runtime dispatcher and sample-bank lifecycle; these are mocked/host tests, not physical FM-1 MIDI or transport evidence.",
+        "The run does not establish USB/BLE endpoint behavior, OS MIDI port lifecycle, stock firmware mapping or hardware timing."
+      ]
+    },
+    {
+      "record_id": "s760-target-001-pr2-pi32v2-51955365197",
+      "test_id": "S760-TARGET-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "0173a510e7763ce979c591473c9607ca770050c7",
+      "workflow": "S-760 PI32v2 PCM compile smoke",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/51955365197",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "limitations": [
+        "The workflow checked out PR #2 merge commit 0173a510e7763ce979c591473c9607ca770050c7, merging branch head 1c95df40a05c12b3e900203c462ec139fbb11c80 into base 30086922d6ed1a73055922308f81028fcedb1ac1.",
+        "The run passed the PI32v2 AC791N compile/link, memory audit and forbidden-helper checks; it is target-toolchain build evidence only.",
+        "The linked PCM and queue probe ELF is not executed. This is not a physical FM-1 test, installable firmware package, runtime timing result or firmware flash."
+      ]
     }
   ]
 }
