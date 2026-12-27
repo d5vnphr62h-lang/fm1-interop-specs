@@ -11,7 +11,7 @@ class MappingEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.mapping = {"profiles": [{"profile_id":"p.one","status":"PROPOSED","provenance":{"kind":"DOCUMENTED-PROPOSAL"},"firmware_scope":{"identity_status":"UNKNOWN"},"mappings":[]}]}
         self.evidence = {"records": [{"record_id":"e.one","test_id":"PRO-001","evidence_class":"HOST-CI","result":"PASS","environment":{"kind":"CI"},"limitations":["scope limited"]}]}
-        self.catalogue = {"tests":[{"id":"PRO-001"}]}
+        self.catalogue = {"tests":[{"id":"PRO-001","projects":["fm1-interop-specs"]}]}
 
     def test_valid_records_pass(self):
         self.assertEqual(MODULE.validate(self.mapping, self.evidence, self.catalogue), [])
@@ -30,6 +30,38 @@ class MappingEvidenceTests(unittest.TestCase):
         errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
         self.assertTrue(any("unknown central test ID" in e for e in errors))
         self.assertTrue(any("requires CI environment" in e for e in errors))
+
+    def test_project_must_be_listed_for_catalogue_test(self):
+        self.evidence["records"][0]["project"] = "moog55"
+        errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
+        self.assertTrue(any("is not listed for test" in e for e in errors))
+
+    def test_unknown_profile_reference_rejected(self):
+        self.evidence["records"][0]["profile_id"] = "missing.profile"
+        errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
+        self.assertTrue(any("unknown mapping profile" in e for e in errors))
+
+    def test_hardware_verified_profile_requires_linked_physical_evidence(self):
+        p = self.mapping["profiles"][0]
+        p["status"] = "HARDWARE-VERIFIED"
+        p["provenance"]["kind"] = "PHYSICAL-CAPTURE"
+        p["firmware_scope"] = {"family": "FM-1", "version": "V16", "identity_status": "KNOWN"}
+        self.evidence["records"][0].update({
+            "evidence_class": "PHYSICAL-TESTED",
+            "environment": {"kind": "PHYSICAL-HARDWARE"},
+            "profile_id": p["profile_id"],
+            "firmware_identity": "FM-1 V16"
+        })
+        errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
+        self.assertEqual(errors, [])
+
+    def test_hardware_verified_profile_rejects_missing_linked_evidence(self):
+        p = self.mapping["profiles"][0]
+        p["status"] = "HARDWARE-VERIFIED"
+        p["provenance"]["kind"] = "PHYSICAL-CAPTURE"
+        p["firmware_scope"] = {"family": "FM-1", "version": "V16", "identity_status": "KNOWN"}
+        errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
+        self.assertTrue(any("requires matching PASS PHYSICAL-TESTED evidence" in e for e in errors))
 
     def test_duplicate_profile_and_evidence_ids_rejected(self):
         self.mapping["profiles"].append(dict(self.mapping["profiles"][0]))
