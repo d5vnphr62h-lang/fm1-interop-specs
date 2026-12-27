@@ -59,6 +59,7 @@
           "message_hex": "90 3C 64"
         }
       ],
+      "att_mtu": 23,
       "packet_hex": "82 A3 90 3C 64"
     },
     {
@@ -74,6 +75,7 @@
           "message_hex": "F8"
         }
       ],
+      "att_mtu": 23,
       "packet_hex": "82 A3 90 3C 64 A4 F8"
     },
     {
@@ -89,7 +91,20 @@
           "message_hex": "80 3C 00"
         }
       ],
+      "att_mtu": 23,
       "packet_hex": "BF FF 90 3C 64 80 80 3C 00"
+    }
+,    {
+      "id": "BLE-ENC-04",
+      "name": "Maximum-sized event packet below ATT MTU 23 payload limit",
+      "timestamped_messages": [
+        {"timestamp": 1, "message_hex": "90 3C 64"},
+        {"timestamp": 2, "message_hex": "90 3D 64"},
+        {"timestamp": 3, "message_hex": "90 3E 64"},
+        {"timestamp": 4, "message_hex": "90 3F 64"}
+      ],
+      "att_mtu": 23,
+      "packet_hex": "80 81 90 3C 64 82 90 3D 64 83 90 3E 64 84 90 3F 64"
     }
   ],
   "usb_sysex": [
