@@ -1,0 +1,19 @@
+{
+  "register_version": "0.1.0-draft",
+  "policy": "Evidence is scoped to the exact commit, test and environment recorded. A central catalogue validation result does not imply downstream project or physical hardware conformance.",
+  "records": [
+    {
+      "record_id": "interspecs.central-ci.52106865084",
+      "test_id": "PRO-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "7fd24c33a01bc8e22028812f977a9964d407d3ab",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52106865084",
+      "environment": {"kind": "CI", "host": "GitHub-hosted ubuntu-latest; Python 3.12", "firmware": null, "transport": null},
+      "observed_at": null,
+      "limitations": ["This run validates the Interspecs fixture and catalogue workflow only.", "It is not a fresh execution of any downstream project suite.", "It provides no physical FM-1, USB or BLE hardware evidence."]
+    }
+  ]
+}
