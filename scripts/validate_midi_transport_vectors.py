@@ -348,6 +348,9 @@ def encode_ble_midi_packet(messages, att_mtu=23):
             wraps += 1
             if wraps > 1:
                 raise ValueError("more than one timestamp-low rollover in a BLE-MIDI packet")
+        expected_high = ((normalized[0][0] >> 7) + wraps) & 0x3F
+        if (timestamp >> 7) != expected_high:
+            raise ValueError("BLE-MIDI timestampHigh cannot be represented by this packet's header and timestamp-low rollover")
         if previous_timestamp is not None:
             delta = (timestamp - previous_timestamp) & 0x1FFF
             if delta >= 0x1000:
