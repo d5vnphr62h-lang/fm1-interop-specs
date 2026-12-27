@@ -49,11 +49,13 @@ The projects already contain substantial tests, but they test different layers a
 - `web-player/tests/`: `wasm-parity.test.mjs`, `f0-detector.test.mjs`, `diag-console.test.mjs`, `feature-parity.test.mjs`.
 - CI includes browser syntax checks, preset-bank schema validation, native C/WASM build, ASan/UBSan, WASM parity and WebPlayer behavior tests.
 - A separate FM1U CI workflow exists; workflow overlap should be reviewed before any CI consolidation.
-- `docs/MIDI_PROTOCOL.md` documents a provisional CC map and browser prototype behavior.
+- `docs/MIDI_PROTOCOL.md` documents a provisional CC map; `web-player/app.js` implements a browser MIDI path with first-output/all-input selection.
+- Source review: `docs/fm1une-midi-adapter-source-review.md`. No dedicated MIDI adapter test file or browser Web MIDI integration test was found; the central catalogue records this as DOCUMENTED-ONLY.
 - `docs/FEATURE_PARITY.md` distinguishes shared C/WASM/firmware-adapter DSP from web-only and unverified hardware behavior.
 
 ### Mapping/compatibility caveats
-- The documented CC mapping is project proposal v0, not stock FM-1 firmware behavior.
+- The documented CC mapping is project proposal v0, not stock FM-1 firmware behavior. The app source additionally declares CC 30–37, while the protocol table stops at CC 30; reconcile this before treating the document as a complete normative map.
+- The browser prototype automatically binds all inputs and chooses the first output; it has no port chooser or robust multi-source arbitration.
 - Channel 1 is the browser prototype's supported channel in that document.
 - CC 26 and CC 30 are proposed only; some control metadata does not yet correspond to an implemented audio stage.
 - USB/BLE/host interoperability is a separate platform/hardware evidence class.
