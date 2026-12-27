@@ -102,3 +102,8 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Moog WebPlayer/firmware parity post-mortem and cross-project lessons](docs/moog55-webplayer-firmware-parity-review-2026-12-27.md)
 
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
+
+
+## WebPlayer-first shared-core architecture study
+
+The cross-project architecture review is available in [docs/webplayer-first-shared-core-architecture-study-2026-12-27.md](docs/webplayer-first-shared-core-architecture-study-2026-12-27.md). It compares Moog Modeler 55, FM Tune and Roland S-760 × FM-1, proposes a shared FM-1 platform/control/validation foundation, and recommends WebPlayer-first development backed by portable project-specific cores. It does not merge the instrument engines or claim a common HAL already exists.
