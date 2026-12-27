@@ -53,6 +53,37 @@ def validate(mapping_data: dict, evidence_data: dict, catalogue: dict) -> list[s
             errors.append(f"{rid}: PHYSICAL-TESTED requires PHYSICAL-HARDWARE environment")
         if r.get("evidence_class") == "HOST-CI" and env.get("kind") != "CI":
             errors.append(f"{rid}: HOST-CI requires CI environment")
+        extended_classes = {"HOST-INTEGRATION", "PHYSICAL-TESTED", "HARDWARE-BUILD"}
+        if r.get("evidence_class") in extended_classes:
+            campaign = r.get("campaign_details")
+            required_campaign_fields = (
+                "catalogue_revision", "procedure_revision", "operator", "requirements",
+                "expected_result", "observed_result", "artifact_references", "reviewer_disposition"
+            )
+            if not isinstance(campaign, dict):
+                errors.append(f"{rid}: extended evidence requires campaign_details")
+            else:
+                missing = [field for field in required_campaign_fields if not campaign.get(field)]
+                if missing:
+                    errors.append(f"{rid}: campaign_details missing required fields {', '.join(missing)}")
+            if not r.get("observed_at"):
+                errors.append(f"{rid}: extended evidence requires an exact observed_at timestamp")
+        if r.get("evidence_class") == "HOST-INTEGRATION":
+            if env.get("kind") != "HOST":
+                errors.append(f"{rid}: HOST-INTEGRATION requires HOST environment")
+            campaign = r.get("campaign_details", {})
+            for field in ("host_model", "os_build", "app_version"):
+                if not campaign.get(field):
+                    errors.append(f"{rid}: HOST-INTEGRATION requires campaign_details.{field}")
+        if r.get("evidence_class") == "PHYSICAL-TESTED":
+            if not r.get("firmware_identity"):
+                errors.append(f"{rid}: PHYSICAL-TESTED requires exact firmware_identity")
+            campaign = r.get("campaign_details", {})
+            for field in ("device_model", "hardware_revision", "host_model", "os_build", "cable_adapter", "port_ids", "midi_direction", "channel"):
+                if not campaign.get(field):
+                    errors.append(f"{rid}: PHYSICAL-TESTED requires campaign_details.{field}")
+        if r.get("evidence_class") == "HARDWARE-BUILD" and env.get("kind") != "TARGET-TOOLCHAIN":
+            errors.append(f"{rid}: HARDWARE-BUILD requires TARGET-TOOLCHAIN environment")
         if r.get("result") == "PASS" and not r.get("limitations"):
             errors.append(f"{rid}: PASS evidence must state its scope/limitations")
     return errors
