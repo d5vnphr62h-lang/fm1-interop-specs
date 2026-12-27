@@ -19,6 +19,7 @@ class CentralPreflightTests(unittest.TestCase):
                 {"id": "PRO-001", "equipment": "NONE", "status": "EXISTING-CI"},
                 {"id": "HOST-001", "equipment": "HOST", "status": "PROPOSED"},
                 {"id": "HW-USB-001", "equipment": "FM1+HOST", "status": "NOT-RUN"},
+                {"id": "TARGET-001", "equipment": "TARGET_TOOLCHAIN", "status": "EXISTING-CI"},
                 {"id": "MAP-001", "equipment": "NONE", "status": "PROPOSED"},
             ],
         }
@@ -27,10 +28,11 @@ class CentralPreflightTests(unittest.TestCase):
             report["central_no_device_ci_ready"],
             report["host_required"],
             report["fm1_hardware_required"],
+            report["target_toolchain_required"],
             report["project_mapping_or_catalogue_follow_up"],
         ]
         flattened = [item for group in groups for item in group]
-        self.assertCountEqual(flattened, ["PRO-001", "HOST-001", "HW-USB-001", "MAP-001"])
+        self.assertCountEqual(flattened, ["PRO-001", "HOST-001", "HW-USB-001", "TARGET-001", "MAP-001"])
         self.assertEqual(len(flattened), len(set(flattened)))
 
     def test_existing_ci_without_device_is_ready(self):
