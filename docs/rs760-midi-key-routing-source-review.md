@@ -1,7 +1,7 @@
 # Roland S-760 × FM-1 MIDI and key-routing source review
 
 **Evidence class:** PROJECT-SOURCE with project-local host tests  
-**Reviewed repository:** `d5vnphr62h-lang/rs760-for-fm1`, default branch `main` at source-review time.  
+**Reviewed repository:** `d5vnphr62h-lang/rs760-for-fm1`, default branch `main`. **Exact source snapshot:** `04d502291ac5858332b512bccf198064a9c63f97`.  
 **Physical hardware status:** NOT VERIFIED.
 
 ## Sources reviewed
