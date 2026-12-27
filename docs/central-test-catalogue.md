@@ -180,3 +180,17 @@ The central preflight classifier has separate groups for:
 - project mapping/catalogue follow-up.
 
 This prevents a PI32v2 compile check from being confused with a physical FM-1 test, and prevents host-only tests from being reported as hardware passes.
+
+
+## 9. Firmware control and display parity methods
+
+Two additional machine-readable entries are now present as **PROPOSED** methods (not executed tests or evidence):
+
+| ID | Proposed test method | Scope | Equipment | Boundary |
+|---|---|---|---|---|
+| CONTROL-001 | Project-specific encoder/external MIDI CC → named parameter → DSP/state/UI feedback | Project-specific | NONE | Each project retains its own channel, CC, relative/absolute and value-scaling contract. No universal CC map is implied. |
+| UI-002 | FM-1 full-screen layout and firmware feature discoverability parity | Project-specific | HOST | Host geometry and screen-model tests do not prove physical TFT rendering or control behavior. |
+
+The Moog source audit demonstrates why these need separate assertions: an engine module may compile and pass DSP tests while its control route is gated, its MIDI CC map differs from the WebPlayer's Learn behavior, or its firmware screen exposes only a subset of the WebPlayer feature model.
+
+FM Tune Draft PR #24 already defines a feature-access rule: every WebPlayer-visible feature needs a named firmware route or explicit unavailable status. Roland Draft PR #29 already contains a fixed 1200×675 chassis and rotate/scale layout work. The central IDs index test methods only; those product-specific implementations and tests remain locally owned.
