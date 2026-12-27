@@ -21,14 +21,33 @@ def validate(mapping_data: dict, evidence_data: dict, catalogue: dict) -> list[s
             errors.append(f"{pid}: mapping IDs must be unique within a profile")
         if p.get("firmware_scope", {}).get("identity_status") == "UNKNOWN" and p.get("status") == "HARDWARE-VERIFIED":
             errors.append(f"{pid}: unknown firmware identity cannot be hardware-verified")
-    known_tests = {t.get("id") for t in catalogue.get("tests", [])}
+        if p.get("status") == "HARDWARE-VERIFIED":
+            fw = p.get("firmware_scope", {})
+            expected_identity = f"{fw.get('family', '')} {fw.get('version', '')}".strip()
+            linked = [
+                r for r in evidence_data.get("records", [])
+                if r.get("profile_id") == pid
+                and r.get("evidence_class") == "PHYSICAL-TESTED"
+                and r.get("result") == "PASS"
+                and r.get("firmware_identity") == expected_identity
+            ]
+            if not linked:
+                errors.append(f"{pid}: HARDWARE-VERIFIED requires matching PASS PHYSICAL-TESTED evidence with exact firmware identity")
+    tests_by_id = {t.get("id"): t for t in catalogue.get("tests", [])}
+    profiles_by_id = {p.get("profile_id"): p for p in profiles}
     record_ids = [r.get("record_id") for r in evidence_data.get("records", [])]
     if len(record_ids) != len(set(record_ids)):
         errors.append("evidence record IDs must be unique")
     for r in evidence_data.get("records", []):
         rid = r.get("record_id", "<missing-record-id>")
-        if r.get("test_id") not in known_tests:
+        test = tests_by_id.get(r.get("test_id"))
+        if test is None:
             errors.append(f"{rid}: references unknown central test ID {r.get('test_id')}")
+        elif r.get("project") not in test.get("projects", []):
+            errors.append(f"{rid}: project {r.get('project')} is not listed for test {r.get('test_id')}")
+        profile_id = r.get("profile_id")
+        if profile_id is not None and profile_id not in profiles_by_id:
+            errors.append(f"{rid}: references unknown mapping profile {profile_id}")
         env = r.get("environment", {})
         if r.get("evidence_class") == "PHYSICAL-TESTED" and env.get("kind") != "PHYSICAL-HARDWARE":
             errors.append(f"{rid}: PHYSICAL-TESTED requires PHYSICAL-HARDWARE environment")
