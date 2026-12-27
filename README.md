@@ -76,6 +76,11 @@ Any future adoption must be proposed and validated separately in the relevant pr
 
 See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/project-status-and-integrations.md](docs/project-status-and-integrations.md).
 
+## Firmware build, physical acceptance and flash gates (proposal)
+
+- [Cross-project FM-1 firmware build, control-surface, display and installation gates](docs/fm1-firmware-acceptance-and-flash-gates.md)
+- Four proposed catalogue entries: `FWBUILD-001`, `FWFLASH-001`, `HWCONTROL-001` and `HWDISPLAY-001`. These define validation work only; they are not results or flash authorization.
+
 ## Central validation hub (proposal)
 
 - [Cross-project test inventory](docs/central-test-inventory.md)
