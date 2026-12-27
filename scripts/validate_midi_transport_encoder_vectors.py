@@ -31,7 +31,7 @@ def validate_document(document):
         raise ValueError("encoder fixture IDs must be globally unique")
 
     for item in document["usb_midi"]:
-        actual = transport.encode_usb_event_packet(item["cable"], octets(item["message_hex"]))
+        actual = [transport.encode_usb_event_packet(item["cable"], octets(item["message_hex"]))]
         expected = [octets(packet) for packet in item["packets_hex"]]
         if actual != expected:
             raise ValueError(f'{item["id"]}: USB encoder bytes differ: {actual!r}')
