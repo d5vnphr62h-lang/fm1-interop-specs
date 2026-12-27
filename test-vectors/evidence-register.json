@@ -67,6 +67,28 @@
         "The fixtures are synthetic contract examples and do not represent captured FM-1 MIDI messages.",
         "No production adapter, firmware behavior, physical transport or downstream project suite was tested."
       ]
+    },
+    {
+      "record_id": "interspecs.synthetic-mapping-echo-guard.52108507057",
+      "test_id": "MAP-002",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "93f98ae7f1143aabbea43c6cfdb16a934a56a4e9",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52108507057",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted ubuntu-latest; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Seven synthetic fixture vectors passed; the replay suite includes source matching and identity, scale, offset and lookup transforms.",
+        "Batch replay tests cover duplicate event-ID suppression and return-echo suppression against a declared synthetic destination side.",
+        "No captured FM-1 MIDI messages, production project adapter, firmware behavior, physical transport or downstream project suite was tested."
+      ]
     }
   ]
 }
