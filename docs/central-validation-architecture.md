@@ -121,19 +121,25 @@ Campaign B must never be marked complete from Campaign A evidence.
 
 ## 8. Required test record
 
-Each run record must contain:
+The register uses two evidence tiers so that historical CI records are not backfilled with invented metadata.
 
-- run ID, test ID and catalogue revision;
+### 8.1 Minimum machine-validated CI record
+
+A CI record must include run ID, test ID, project, result, evidence class, exact source commit SHA, workflow name and run URL, execution environment, and explicit limitations. The catalogue version is recorded at register level. A null timestamp means the source record did not preserve a trustworthy observation timestamp; it must not be reconstructed from an approximate time.
+
+### 8.2 Extended integration and physical campaign record
+
+Before recording HOST-INTEGRATION, PHYSICAL-TESTED or HARDWARE-BUILD evidence as accepted project evidence, the campaign record must additionally capture:
+- catalogue revision and exact test-vector/procedure revision;
 - date/time/timezone and operator;
-- result and evidence class;
-- project(s) and requirement(s) supported;
-- exact commit SHA/build ID and CI run URL where applicable;
+- requirement(s) supported, expected result and observed result;
 - device model/hardware revision/firmware build, or explicit N/A;
 - host model, OS/build, app/DAW/browser version;
 - transport, cable/adapter, port IDs, MIDI direction and channel;
-- test input/vector, expected result and observed result;
-- raw logs/trace/artifact references;
-- limitations, deviations and reviewer/owner disposition.
+- raw logs, traces and artifact references;
+- deviations, limitations and reviewer/owner disposition.
+
+For mapping claims, the evidence record must link the exact mapping profile and firmware identity. A profile may be marked HARDWARE-VERIFIED only when a matching PASS PHYSICAL-TESTED record exists for that profile and exact firmware identity. Existing records that lack those fields remain limited to their recorded evidence class and must not be promoted by inference.
 
 ## 9. Governance and safety
 
