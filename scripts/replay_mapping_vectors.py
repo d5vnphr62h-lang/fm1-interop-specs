@@ -37,6 +37,29 @@ def replay(case: dict) -> dict | None:
         raise ValueError(f"unsupported transform: {kind}")
     return {"action": mapping["action"], "target": mapping["target"], "value": out}
 
+
+def replay_batch(events: list[dict], mapping: dict) -> list[dict]:
+    """Replay a stream with deterministic duplicate-ID and return-echo suppression.
+
+    destination_origin identifies the side that would receive the mapped action.
+    Events already originating from that side are suppressed to prevent a
+    returned event from being mapped back into its source.
+    """
+    seen: set[str] = set()
+    outputs: list[dict] = []
+    for event in events:
+        event_id = event["event_id"]
+        if event_id in seen:
+            continue
+        seen.add(event_id)
+        if event["origin"] == mapping["destination_origin"]:
+            continue
+        case = {"input": event, "mapping": mapping}
+        result = replay(case)
+        if result is not None:
+            outputs.append(result)
+    return outputs
+
 def validate(data: dict) -> list[str]:
     errors: list[str] = []
     ids = [case["case_id"] for case in data["cases"]]
