@@ -4,6 +4,13 @@
 **Inventory date:** 2026-12-27.
 **Repositories inspected:** `fm1-interop-specs`, `fm1une`, `moog55`, `rs760-for-fm1`.
 
+Exact source snapshots used for the three product source reviews:
+- FM1UNE `main`: `796fe6083d746f2aca02d141c886bba8e4957194`
+- Moog Modeler 55 `main`: `1d26a9df839d86fc3f7d576098d504b62ca99c76`
+- Roland S-760 × FM-1 `main`: `04d502291ac5858332b512bccf198064a9c63f97`
+
+The machine-readable catalogue's `runner_project` identifies where each existing command is actually executed; `projects` lists the consumers/scope and must not be interpreted as proof that every listed project ran the central command.
+
 ## 1. Executive summary
 
 The projects already contain substantial tests, but they test different layers and have different evidence quality. The main overlap is at MIDI transport/routing and host compatibility. DSP, sampler storage and product mapping remain project-specific.
