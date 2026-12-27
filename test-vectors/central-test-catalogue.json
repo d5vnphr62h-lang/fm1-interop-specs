@@ -28,7 +28,8 @@
       "execution": "python scripts/validate_v03_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Schema and all declared v0.3 scenarios validate.",
-      "limitations": "Fixture validation only; not production parser or firmware conformance."
+      "limitations": "Fixture validation only; not production parser or firmware conformance.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "PRO-002",
@@ -48,7 +49,8 @@
       "execution": "python scripts/validate_stream_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Valid streams replay and invalid/incomplete streams reject according to the fixture profile.",
-      "limitations": "Historical v0.2 stream fixtures; do not treat as v0.3 compatibility."
+      "limitations": "Historical v0.2 stream fixtures; do not treat as v0.3 compatibility.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "MIDI-001",
@@ -71,7 +73,8 @@
       "execution": "python scripts/validate_midi_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Declared MIDI event and stream vectors produce expected logical events.",
-      "limitations": "Does not test any project's live MIDI adapter."
+      "limitations": "Does not test any project's live MIDI adapter.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "USB-001",
@@ -96,7 +99,8 @@
       "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Supported packet bytes and fixture decodes match the declared profile.",
-      "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test."
+      "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "BLE-001",
@@ -121,7 +125,8 @@
       "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Packet timestamps, event order, SysEx framing and ATT payload boundaries match fixtures.",
-      "limitations": "No live GATT discovery, MTU negotiation or OS BLE-MIDI behavior is exercised."
+      "limitations": "No live GATT discovery, MTU negotiation or OS BLE-MIDI behavior is exercised.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "MAP-001",
@@ -146,7 +151,8 @@
       "execution": "check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json",
       "status": "EXISTING-CI",
       "expected": "Each mapping has explicit firmware scope, event source, destination, transform and implementation status.",
-      "limitations": "Structural validation only; empty example mappings and proposed profile records do not establish physical firmware messages or project runtime behavior."
+      "limitations": "Structural validation only; empty example mappings and proposed profile records do not establish physical firmware messages or project runtime behavior.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "MAP-002",
@@ -172,7 +178,8 @@
       "execution": "check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json && python scripts/replay_mapping_vectors.py",
       "status": "EXISTING-CI",
       "expected": "Input event produces the exact declared project action without unintended echo.",
-      "limitations": "Synthetic mapping engine contract only; replay vectors do not represent captured FM-1 messages or prove any project's production adapter behavior."
+      "limitations": "Synthetic mapping engine contract only; replay vectors do not represent captured FM-1 messages or prove any project's production adapter behavior.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "ROUTE-001",
@@ -385,7 +392,8 @@
       "execution": "make clean test wasm",
       "status": "EXISTING-CI",
       "expected": "Native C tests and WebAssembly build/test steps pass in the FM1UNE CI workflow.",
-      "limitations": "Project DSP and WASM evidence only; not FM-1 target firmware or physical audio evidence."
+      "limitations": "Project DSP and WASM evidence only; not FM-1 target firmware or physical audio evidence.",
+      "runner_project": "fm1une"
     },
     {
       "id": "FM1UNE-WEB-001",
@@ -407,7 +415,8 @@
       "execution": "node --test web-player/tests/f0-detector.test.mjs web-player/tests/feature-parity.test.mjs web-player/tests/diag-console.test.mjs",
       "status": "EXISTING-CI",
       "expected": "WebPlayer detector, monitor/record-bus safety, feature parity and diagnostics tests pass.",
-      "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility."
+      "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility.",
+      "runner_project": "fm1une"
     },
     {
       "id": "M55-ENG-001",
@@ -433,7 +442,8 @@
       "execution": "sh tests/run_all.sh",
       "status": "EXISTING-CI",
       "expected": "Complete Moog Modeler 55 host regression suite exits successfully.",
-      "limitations": "Host regression evidence only; no physical FM-1 MIDI or target firmware conformance."
+      "limitations": "Host regression evidence only; no physical FM-1 MIDI or target firmware conformance.",
+      "runner_project": "moog55"
     },
     {
       "id": "M55-FM1-001",
@@ -458,7 +468,8 @@
       "execution": "sh tests/run_all.sh",
       "status": "EXISTING-CI",
       "expected": "Host adapter tests cover stock-versus-RemoteFM1 decoder separation, optional RemoteFM1 decode behavior, MIDI learn, safe output targeting, Note On/Off route pairing, explicit input selection, no silent failover, disconnect/reconnect lifecycle and runtime Web MIDI capability reporting.",
-      "limitations": "Host-side tests use simulated Web MIDI ports. RemoteFM1-derived message conventions are explicitly unverified on hardware; no stock FM-1 V16 mapping, physical USB/BLE data path, GATT behavior or hardware port enumeration is proven."
+      "limitations": "Host-side tests use simulated Web MIDI ports. RemoteFM1-derived message conventions are explicitly unverified on hardware; no stock FM-1 V16 mapping, physical USB/BLE data path, GATT behavior or hardware port enumeration is proven.",
+      "runner_project": "moog55"
     },
     {
       "id": "S760-PCM-001",
@@ -483,7 +494,8 @@
       "execution": "sh tests/run_s760_pcm_tests.sh",
       "status": "EXISTING-CI",
       "expected": "Strict C99 PCM, key-state, app-key, audio-command and sample-page tests pass.",
-      "limitations": "Host tests only; not target timing, hardware audio or physical MIDI evidence."
+      "limitations": "Host tests only; not target timing, hardware audio or physical MIDI evidence.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "S760-FMT-001",
@@ -504,7 +516,8 @@
       "execution": "python3 tests/test_s760_sample_pack.py (also invoked by sh tests/run_s760_pcm_tests.sh)",
       "status": "EXISTING-CI",
       "expected": "Sample pack Python validation and C format tests pass.",
-      "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility."
+      "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "S760-PERF-001",
@@ -525,7 +538,8 @@
       "execution": "sh tests/run_pcm_benchmark.sh",
       "status": "EXISTING-CI",
       "expected": "Deterministic host benchmark completes and reports its measurements.",
-      "limitations": "Host benchmark does not establish PI32v2/FM-1 target performance."
+      "limitations": "Host benchmark does not establish PI32v2/FM-1 target performance.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "S760-TARGET-001",
@@ -547,7 +561,8 @@
       "execution": "GitHub Actions workflow: s760-pi32v2-compile-smoke.yml",
       "status": "EXISTING-CI",
       "expected": "Pinned PI32v2 toolchain compile/link smoke passes with unresolved-symbol and forbidden-helper checks.",
-      "limitations": "Toolchain and object/link evidence only; not physical FM-1 hardware execution or firmware flash validation."
+      "limitations": "Toolchain and object/link evidence only; not physical FM-1 hardware execution or firmware flash validation.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "FM1UNE-MIDI-001",
@@ -597,7 +612,8 @@
       "execution": "sh tests/run_s760_pcm_tests.sh; PI32v2 queue idiom compile probe runs in .github/workflows/s760-pi32v2-compile-smoke.yml",
       "status": "EXISTING-PROJECT-TESTS",
       "expected": "Host tests validate 27-key note generation, captured Note On/Off channel and note ownership, forced release, retrigger/short-tap pairing, inbound note consumption without thru echo, mocked queue draining and queue-pressure behavior.",
-      "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established."
+      "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "ADAPTER-001",
@@ -622,7 +638,8 @@
       "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
       "status": "EXISTING-CI",
       "expected": "Synthetic cases enforce sole-candidate selection, ambiguity and explicit-none handling, Note Off ownership capture, same-ID reconnect and no silent failover.",
-      "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping."
+      "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping.",
+      "runner_project": "fm1-interop-specs"
     }
   ]
 }
