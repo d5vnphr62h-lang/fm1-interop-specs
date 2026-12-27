@@ -87,5 +87,6 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Mapping profile catalogue](test-vectors/mapping-profiles.json) and [mapping schema](schemas/mapping-profiles.schema.json)
 - [Evidence register](test-vectors/evidence-register.json) and [evidence schema](schemas/evidence-register.schema.json)
 - [Synthetic mapping replay vectors](test-vectors/mapping-replay-vectors.json) and [replay schema](schemas/mapping-replay-vectors.schema.json)
+- [Moog FM1LINK source-reviewed adapter contract](docs/moog-fm1link-adapter-contract.md)
 
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
