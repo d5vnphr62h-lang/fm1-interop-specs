@@ -1,0 +1,12 @@
+{
+  "catalogue_version":"0.1.0-draft",
+  "scope":"SYNTHETIC-ONLY",
+  "cases":[
+    {"id":"ADAPTER-SELECT-001","operation":"select","input":{"candidates":["port-A"]},"expected":{"selected":"port-A","reason":"sole_candidate"}},
+    {"id":"ADAPTER-SELECT-002","operation":"select","input":{"candidates":["port-A","port-B"]},"expected":{"selected":null,"reason":"ambiguous"}},
+    {"id":"ADAPTER-SELECT-003","operation":"select","input":{"candidates":["port-A"],"explicit_selection":null},"expected":{"selected":null,"reason":"explicit_none"}},
+    {"id":"ADAPTER-NOTE-001","operation":"note_pair","input":{"note_on":{"port":"out-A","channel":1,"note":60},"current_route":{"port":"out-B","channel":2}},"expected":{"note_off":{"port":"out-A","channel":1,"note":60}}},
+    {"id":"ADAPTER-LIFECYCLE-001","operation":"disconnect_reconnect","input":{"selected":"port-A","disconnect":"port-A","reconnect":"port-A"},"expected":{"selected":"port-A","state":"rebound_same_id"}},
+    {"id":"ADAPTER-LIFECYCLE-002","operation":"disconnect_no_failover","input":{"selected":"port-A","disconnect":"port-A","other_connected":["port-B"]},"expected":{"selected":null,"state":"detached_no_failover"}}
+  ]
+}
