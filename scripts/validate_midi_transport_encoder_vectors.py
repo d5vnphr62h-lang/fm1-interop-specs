@@ -57,7 +57,6 @@ def validate_document(document):
         expected = [octets(packet) for packet in item["packets_hex"]]
         if actual != expected:
             raise ValueError(f'{item["id"]}: BLE SysEx encoder bytes differ: {actual!r}')
-        transport.validate_ble_gatt_packet_size  # caller/adapter enforces negotiated size
         if any(len(packet) > min(512, item["att_mtu"] - 3) for packet in actual):
             raise ValueError(f'{item["id"]}: GATT value exceeds ATT MTU payload limit')
     return len(all_ids)
