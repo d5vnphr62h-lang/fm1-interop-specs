@@ -48,7 +48,7 @@ The semantic validator rejects duplicate profile/evidence IDs, unknown central t
 
 `test-vectors/mapping-replay-vectors.json` contains synthetic-only examples for exact source matching and identity, scale, offset and lookup transforms. The replay engine is deliberately independent of the three project profiles: no fixture claims that a given CC number or event is emitted by FM-1 firmware or consumed by a production project adapter.
 
-Unmatched event type, channel or controller number produces no action. A lookup miss also produces no action. Scale uses deterministic integer arithmetic and rejects a non-positive denominator. The test vectors are intended to validate the shape and deterministic behavior of mapping contracts before project-specific adapters are connected.
+Unmatched event type, channel or controller number produces no action. A lookup miss also produces no action. Scale uses deterministic integer arithmetic and rejects a non-positive denominator. Batch replay additionally suppresses repeated event IDs and events returning from the declared destination side, providing a narrow synthetic duplicate/echo guard. The test vectors are intended to validate the shape and deterministic behavior of mapping contracts before project-specific adapters are connected.
 
 Run:
 
