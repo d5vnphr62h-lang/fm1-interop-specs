@@ -1,6 +1,13 @@
+import importlib.util
 import unittest
+from pathlib import Path
 
-from validate_central_test_catalogue import validate_catalogue
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "validate_central_test_catalogue", ROOT / "scripts" / "validate_central_test_catalogue.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
 
 
 class CentralCatalogueTests(unittest.TestCase):
@@ -17,25 +24,25 @@ class CentralCatalogueTests(unittest.TestCase):
         }
 
     def test_valid_catalogue(self):
-        self.assertEqual(validate_catalogue(self.valid), [])
+        self.assertEqual(MODULE.validate_catalogue(self.valid), [])
 
     def test_duplicate_ids_rejected(self):
         self.valid["tests"].append(dict(self.valid["tests"][0]))
-        self.assertIn("test IDs must be unique", validate_catalogue(self.valid))
+        self.assertIn("test IDs must be unique", MODULE.validate_catalogue(self.valid))
 
     def test_unknown_project_rejected(self):
         self.valid["tests"][0]["projects"] = ["unknown"]
-        self.assertTrue(any("references a project absent" in e for e in validate_catalogue(self.valid)))
+        self.assertTrue(any("references a project absent" in e for e in MODULE.validate_catalogue(self.valid)))
 
     def test_hardware_layer_requires_equipment(self):
         self.valid["tests"][0]["layer"] = "L4"
-        self.assertTrue(any("cannot declare equipment NONE" in e for e in validate_catalogue(self.valid)))
+        self.assertTrue(any("cannot declare equipment NONE" in e for e in MODULE.validate_catalogue(self.valid)))
 
     def test_firmware_specific_scope_requires_boundary(self):
         self.valid["tests"][0]["scope"] = "firmware-specific"
         self.valid["tests"][0]["limitations"] = "No generic claim."
         self.valid["tests"][0]["expected"] = "Expected mapping result."
-        self.assertTrue(any("firmware-specific entry" in e for e in validate_catalogue(self.valid)))
+        self.assertTrue(any("firmware-specific entry" in e for e in MODULE.validate_catalogue(self.valid)))
 
 
 if __name__ == "__main__":
