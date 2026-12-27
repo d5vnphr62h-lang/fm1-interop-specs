@@ -161,12 +161,16 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-catalogue.md"
+        "schemas/mapping-replay-vectors.schema.json",
+        "test-vectors/mapping-replay-vectors.json",
+        "scripts/replay_mapping_vectors.py",
+        "tests/test_replay_mapping_vectors.py",
+        ".github/workflows/schema-validation.yml"
       ],
-      "execution": "PROPOSED: replay synthetic events against each project's mapping adapter",
-      "status": "PROPOSED",
+      "execution": "check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json && python scripts/replay_mapping_vectors.py",
+      "status": "EXISTING-CI",
       "expected": "Input event produces the exact declared project action without unintended echo.",
-      "limitations": "Simulation does not prove what physical FM-1 firmware emits."
+      "limitations": "Synthetic mapping engine contract only; replay vectors do not represent captured FM-1 messages or prove any project's production adapter behavior."
     },
     {
       "id": "ROUTE-001",
