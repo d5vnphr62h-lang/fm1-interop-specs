@@ -311,12 +311,17 @@ def encode_usb_event_packet(cable, message):
     return [(cable << 4) | cin, *payload]
 
 
-def encode_ble_midi_packet(messages):
-    """Encode timestamped logical messages into one BLE-MIDI packet.
+def encode_ble_midi_packet(messages, att_mtu=23):
+    """Encode timestamped logical messages into one BLE-MIDI GATT value.
 
-    timestampHigh is taken from the first event. A single timestampLow wrap
-    within the packet is represented by the BLE-MIDI rollover rule.
+    Only SysEx may be fragmented across BLE-MIDI packets. This helper therefore
+    rejects an oversized event packet instead of splitting channel/System
+    messages. The caller must batch complete messages into separate packets.
+    timestampHigh is taken from the first event; one timestampLow wrap within
+    the packet is represented by the BLE-MIDI rollover rule.
     """
+    if not isinstance(att_mtu, int) or not 23 <= att_mtu <= 517:
+        raise ValueError("negotiated ATT MTU must be in range 23..517")
     if not messages:
         raise ValueError("at least one timestamped MIDI message is required")
     normalized = []
@@ -356,6 +361,7 @@ def encode_ble_midi_packet(messages):
     for timestamp, message in normalized:
         output.append(0x80 | (timestamp & 0x7F))
         output.extend(message)
+    validate_ble_gatt_packet_size(output, att_mtu)
     return output
 
 
