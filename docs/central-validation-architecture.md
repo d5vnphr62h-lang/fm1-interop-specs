@@ -129,7 +129,7 @@ A CI record must include run ID, test ID, project, result, evidence class, exact
 
 ### 8.2 Extended integration and physical campaign record
 
-Before recording HOST-INTEGRATION, PHYSICAL-TESTED or HARDWARE-BUILD evidence as accepted project evidence, the campaign record must additionally capture:
+Before recording HOST-INTEGRATION, PHYSICAL-TESTED or HARDWARE-BUILD evidence as accepted project evidence, the schema's `campaign_details` object and semantic validator require catalogue/procedure revisions, operator, requirements, expected/observed results, artifact references and reviewer disposition. Extended evidence also requires an exact `observed_at` timestamp. The campaign record must additionally capture:
 - catalogue revision and exact test-vector/procedure revision;
 - date/time/timezone and operator;
 - requirement(s) supported, expected result and observed result;
@@ -139,7 +139,7 @@ Before recording HOST-INTEGRATION, PHYSICAL-TESTED or HARDWARE-BUILD evidence as
 - raw logs, traces and artifact references;
 - deviations, limitations and reviewer/owner disposition.
 
-For mapping claims, the evidence record must link the exact mapping profile and firmware identity. A profile may be marked HARDWARE-VERIFIED only when a matching PASS PHYSICAL-TESTED record exists for that profile and exact firmware identity. Existing records that lack those fields remain limited to their recorded evidence class and must not be promoted by inference.
+For PHYSICAL-TESTED records, the validator additionally requires exact firmware identity, device/hardware identity, host/OS identity, cable/adapter, port IDs, direction and channel. HOST-INTEGRATION requires host/OS/app identity; HARDWARE-BUILD requires a TARGET-TOOLCHAIN environment. For mapping claims, the evidence record must link the exact mapping profile and firmware identity. A profile may be marked HARDWARE-VERIFIED only when a matching PASS PHYSICAL-TESTED record exists for that profile and exact firmware identity. Existing records that lack those fields remain limited to their recorded evidence class and must not be promoted by inference.
 
 ## 9. Governance and safety
 
