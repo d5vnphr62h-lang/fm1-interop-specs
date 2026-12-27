@@ -12,6 +12,9 @@ The important mechanism is not “all engine memory is shared” but **overlappi
 
 The firmware entry point also points the user-data receiver at the final `UserData::SIZE` bytes of the same array (`UserData::SIZE` is 0x800 = 2 KiB). The `BufferAllocator` is constructed over the full 16 KiB, rather than visibly being capped to the preceding 14 KiB in `plaits.cc`. Therefore the source establishes the shared-engine reset pattern, but it does **not** by itself prove a statically disjoint 14 KiB/2 KiB partition. The maximum allocator high-water mark and possible temporal/physical overlap with the receiver buffer must be checked in the actual engine allocation sizes and transfer lifecycle before treating the whole pattern as a safe template. This is a useful audit point, not a claim that Plaits has a confirmed overlap bug.
 
+
+Plaits also keeps its two per-block signal work arrays (`out_buffer_` and `aux_buffer_`) as separate `Voice` members, and its output frame contains separate `out` and `aux` samples. Thus the engine scratch arena must not be confused with the simultaneously live main/aux signal buffers. This is directly relevant to stereo accounting: Plaits demonstrates shared engine scratch **alongside** distinct live channel buffers, not stereo-buffer aliasing.
+
 ## 2. Memory classes to distinguish
 
 1. **Persistent state** — voice phases, envelopes, filter history, active sample state, pitch history, overlap-add history, MIDI ownership, preset/sample metadata. It remains live across render blocks and cannot be casually overlaid.
