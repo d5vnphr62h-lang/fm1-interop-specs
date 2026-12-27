@@ -1,0 +1,37 @@
+{
+  "profiles": [
+    {
+      "profile_id": "fm1une.cc-map.proposed",
+      "project": "fm1une",
+      "profile_version": "0.1.0-draft",
+      "status": "PROPOSED",
+      "firmware_scope": {"family": "FM-1 firmware", "version": null, "identity_status": "UNKNOWN"},
+      "transport_scope": ["SYNTHETIC", "USB-MIDI", "BLE-MIDI"],
+      "provenance": {"kind": "DOCUMENTED-PROPOSAL", "references": ["FM1UNE project mapping proposal; not stock firmware behavior"]},
+      "mappings": [],
+      "limitations": ["No physical capture establishes the source messages.", "The proposed CC map must not be attributed to stock FM-1 firmware."]
+    },
+    {
+      "profile_id": "moog55.fm1link.adapter",
+      "project": "moog55",
+      "profile_version": "0.1.0-draft",
+      "status": "SOURCE-REVIEWED",
+      "firmware_scope": {"family": "FM1LINK adapter contract", "version": null, "identity_status": "NOT-APPLICABLE"},
+      "transport_scope": ["SYNTHETIC", "VIRTUAL-MIDI"],
+      "provenance": {"kind": "PROJECT-SOURCE", "references": ["tests/fm1link.test.js", "tests/fm1link.integration.test.js", "tests/fm1link.autoselect.test.js"]},
+      "mappings": [],
+      "limitations": ["Host-side adapter/profile tests do not establish physical FM-1 message mappings.", "Mapping rows remain empty until exact source-to-action contracts are extracted."]
+    },
+    {
+      "profile_id": "rs760.fm1.project-proposal",
+      "project": "rs760-for-fm1",
+      "profile_version": "0.1.0-draft",
+      "status": "PROPOSED",
+      "firmware_scope": {"family": "FM-1 firmware", "version": null, "identity_status": "UNKNOWN"},
+      "transport_scope": ["SYNTHETIC", "USB-MIDI", "BLE-MIDI"],
+      "provenance": {"kind": "DOCUMENTED-PROPOSAL", "references": ["Roland S-760 × FM-1 project; mapping contract pending"]},
+      "mappings": [],
+      "limitations": ["No Roland project-specific control mapping is asserted by this placeholder.", "Physical capture and owner-approved mapping specification are prerequisites."]
+    }
+  ]
+}
