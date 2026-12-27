@@ -29,7 +29,7 @@ Profile status is not a confidence adjective. `HARDWARE-VERIFIED` requires a phy
 
 A PASS record is scoped to the listed test and environment. It must not be propagated to a downstream project, firmware or physical transport unless the evidence directly covers that exact target. Null firmware and transport fields in a CI record mean those dimensions were not tested.
 
-The register includes central Interspecs CI records with exact run URLs and commit SHAs. The synthetic replay record is tied to run `52108383696` and exact commit `0de1641c87060629a58f5399166c3fe9d8aa2c33`. Each record states the narrow validation scope; none should be read as evidence that FM1UNE, Moog or Roland project suites were freshly executed.
+The register includes central Interspecs CI records with exact run URLs and commit SHAs. The expanded synthetic replay (including duplicate-ID and return-echo suppression) passed run `52108507057` on exact commit `93f98ae7f1143aabbea43c6cfdb16a934a56a4e9`. Each record states the narrow validation scope; none should be read as evidence that FM1UNE, Moog or Roland project suites were freshly executed.
 
 ## Validation
 
