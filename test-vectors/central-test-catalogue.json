@@ -181,10 +181,10 @@
       "source_paths": [
         "docs/central-test-inventory.md"
       ],
-      "execution": "Project-local test command; exact command to be linked per repository revision",
-      "status": "EXISTING-PROJECT-TESTS",
+      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
+      "status": "PROPOSED",
       "expected": "Note Off is routed to the owner captured at Note On; no stuck notes after state changes.",
-      "limitations": "Must be verified in each project's implementation."
+      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
     },
     {
       "id": "ROUTE-002",
@@ -202,10 +202,10 @@
       "source_paths": [
         "docs/central-test-inventory.md"
       ],
-      "execution": "Project-local test command; exact command to be linked per repository revision",
-      "status": "EXISTING-PROJECT-TESTS",
+      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
+      "status": "PROPOSED",
       "expected": "No unintended feedback loop or duplicate event generation.",
-      "limitations": "Shared procedure does not establish project implementation correctness."
+      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
     },
     {
       "id": "HOST-001",
