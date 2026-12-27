@@ -66,6 +66,10 @@ on:
       - "test-vectors/evidence-register.json"
       - "scripts/validate_mapping_evidence.py"
       - "tests/test_validate_mapping_evidence.py"
+      - "schemas/mapping-replay-vectors.schema.json"
+      - "test-vectors/mapping-replay-vectors.json"
+      - "scripts/replay_mapping_vectors.py"
+      - "tests/test_replay_mapping_vectors.py"
   workflow_dispatch:
 
 permissions:
@@ -128,6 +132,10 @@ jobs:
       - name: Validate mapping profile catalogue
         run: |
           check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json
+      - name: Validate synthetic mapping replay vectors
+        run: |
+          check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json
+          python scripts/replay_mapping_vectors.py
       - name: Validate central evidence register
         run: check-jsonschema --schemafile schemas/evidence-register.schema.json test-vectors/evidence-register.json
       - name: Validate mapping and evidence semantics
