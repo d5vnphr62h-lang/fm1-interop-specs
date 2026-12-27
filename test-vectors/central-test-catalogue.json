@@ -10,56 +10,13 @@
   ],
   "tests": [
     {
-      "id": "PRO-001",
-      "title": "SysEx v0.3 schema and scenario validation",
-      "class": "PROTOCOL",
-      "layer": "L0-L1",
+      "id": "ADAPTER-001",
+      "title": "Synthetic MIDI adapter selection, note ownership and port lifecycle",
+      "class": "ROUTING",
+      "layer": "L1-L2",
       "equipment": "NONE",
       "scope": "shared",
-      "direction": "N/A",
-      "projects": [
-        "fm1-interop-specs"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:schemas/v0.3-vectors.schema.json",
-        "fm1-interop-specs:test-vectors/v0.3-vectors.json",
-        "fm1-interop-specs:scripts/validate_v03_vectors.py"
-      ],
-      "execution": "python scripts/validate_v03_vectors.py",
-      "status": "EXISTING-CI",
-      "expected": "Schema and all declared v0.3 scenarios validate.",
-      "limitations": "Fixture validation only; not production parser or firmware conformance.",
-      "runner_project": "fm1-interop-specs"
-    },
-    {
-      "id": "PRO-002",
-      "title": "SysEx stream and malformed sequence validation",
-      "class": "PROTOCOL",
-      "layer": "L1",
-      "equipment": "NONE",
-      "scope": "shared",
-      "direction": "N/A",
-      "projects": [
-        "fm1-interop-specs"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:test-vectors/v0.2-stream-vectors.json",
-        "fm1-interop-specs:scripts/validate_stream_vectors.py"
-      ],
-      "execution": "python scripts/validate_stream_vectors.py",
-      "status": "EXISTING-CI",
-      "expected": "Valid streams replay and invalid/incomplete streams reject according to the fixture profile.",
-      "limitations": "Historical v0.2 stream fixtures; do not treat as v0.3 compatibility.",
-      "runner_project": "fm1-interop-specs"
-    },
-    {
-      "id": "MIDI-001",
-      "title": "Logical MIDI 1.0 event semantics",
-      "class": "PROTOCOL",
-      "layer": "L1",
-      "equipment": "NONE",
-      "scope": "shared",
-      "direction": "N/A",
+      "direction": "bidirectional",
       "projects": [
         "fm1-interop-specs",
         "fm1une",
@@ -67,39 +24,15 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:test-vectors/midi-1.0-event-vectors.json",
-        "fm1-interop-specs:scripts/validate_midi_vectors.py"
+        "fm1-interop-specs:schemas/adapter-lifecycle-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/adapter-lifecycle-vectors.json",
+        "fm1-interop-specs:scripts/adapter_lifecycle_contract.py",
+        "fm1-interop-specs:tests/test_adapter_lifecycle_contract.py"
       ],
-      "execution": "python scripts/validate_midi_vectors.py",
+      "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
       "status": "EXISTING-CI",
-      "expected": "Declared MIDI event and stream vectors produce expected logical events.",
-      "limitations": "Does not test any project's live MIDI adapter.",
-      "runner_project": "fm1-interop-specs"
-    },
-    {
-      "id": "USB-001",
-      "title": "USB-MIDI Event Packet encoder/decoder fixtures",
-      "class": "TRANSPORT",
-      "layer": "L1",
-      "equipment": "NONE",
-      "scope": "shared",
-      "direction": "N/A",
-      "projects": [
-        "fm1-interop-specs",
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:test-vectors/midi-transport-vectors.json",
-        "fm1-interop-specs:test-vectors/midi-transport-encoder-vectors.json",
-        "fm1-interop-specs:scripts/validate_midi_transport_vectors.py",
-        "fm1-interop-specs:scripts/validate_midi_transport_encoder_vectors.py"
-      ],
-      "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
-      "status": "EXISTING-CI",
-      "expected": "Supported packet bytes and fixture decodes match the declared profile.",
-      "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test.",
+      "expected": "Synthetic cases enforce sole-candidate selection, ambiguity and explicit-none handling, Note Off ownership capture, same-ID reconnect and no silent failover.",
+      "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping.",
       "runner_project": "fm1-interop-specs"
     },
     {
@@ -129,65 +62,152 @@
       "runner_project": "fm1-interop-specs"
     },
     {
-      "id": "MAP-001",
-      "title": "Project mapping profile structural validation",
+      "id": "CONTROL-001",
+      "title": "Project-specific encoder and MIDI CC to parameter/DSP feedback path",
+      "class": "MAPPING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-inventory.md",
+        "fm1-interop-specs:docs/moog55-webplayer-firmware-parity-review-2026-12-27.md"
+      ],
+      "execution": "PROPOSED: for each project/profile, inject mapped encoder and MIDI CC events; assert exact channel/CC/value scaling, canonical parameter update, DSP handoff, visible state feedback and no unintended echo",
+      "status": "PROPOSED",
+      "expected": "A documented project/profile input changes only its named parameter and produces the expected DSP/state/UI response; unknown or unmapped controls are ignored safely.",
+      "limitations": "No common CC map is defined. Moog channel-16 CC40–54 is M55-specific; FM Tune and Roland retain independent mappings. Synthetic tests do not establish physical encoder or MIDI controller behavior."
+    },
+    {
+      "id": "E2E-001",
+      "title": "FM-1 to selected project webplayer/DAW end-to-end",
+      "class": "INTEGRATION",
+      "layer": "L5",
+      "equipment": "FM1+HOST",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-catalogue.md"
+      ],
+      "execution": "PROPOSED: project-specific end-to-end campaign",
+      "status": "NOT-RUN",
+      "expected": "Named application, version, transport, direction and project feature path pass.",
+      "limitations": "A result is valid only for the named project and environment."
+    },
+    {
+      "id": "FM1UNE-DSP-001",
+      "title": "FM1UNE native C DSP and WebAssembly test suite",
+      "class": "DSP",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:dsp-core/tests/test_fm1_dynamics.c",
+        "fm1une:dsp-core/tests/test_fm1_eq.c",
+        "fm1une:dsp-core/tests/test_fm1_pitch.c",
+        "fm1une:dsp-core/tests/test_fm1_pitch_shifter.c",
+        "fm1une:dsp-core/tests/test_fm1_sequence.c",
+        "fm1une:dsp-core/tests/test_fm1_wasm.c",
+        "fm1une:.github/workflows/ci.yml",
+        "fm1une:Makefile",
+        "fm1une:firmware/portable/fm1_firmware_runtime.c",
+        "fm1une:firmware/tests/test_fm1_firmware_runtime.c"
+      ],
+      "execution": "make clean test wasm",
+      "status": "EXISTING-CI",
+      "expected": "Native C tests and WebAssembly build/test steps pass in the FM1UNE CI workflow.",
+      "limitations": "Project DSP and WASM evidence only; not FM-1 target firmware or physical audio evidence.",
+      "runner_project": "fm1une"
+    },
+    {
+      "id": "FM1UNE-MIDI-001",
+      "title": "FM1UNE WebPlayer MIDI adapter source contract",
       "class": "MAPPING",
       "layer": "L0-L1",
       "equipment": "NONE",
       "scope": "project-specific",
-      "direction": "N/A",
+      "direction": "bidirectional",
       "projects": [
-        "fm1-interop-specs",
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
+        "fm1une"
       ],
       "source_paths": [
-        "fm1-interop-specs:schemas/mapping-profiles.schema.json",
-        "fm1-interop-specs:schemas/mapping-profile.schema.json",
-        "fm1-interop-specs:test-vectors/mapping-profiles.json",
-        "fm1-interop-specs:scripts/validate_mapping_evidence.py"
+        "fm1une:docs/MIDI_PROTOCOL.md",
+        "fm1une:web-player/app.js",
+        "fm1une:.github/workflows/ci.yml",
+        "fm1une:.github/workflows/fm1u-ci.yml",
+        "fm1-interop-specs:docs/fm1une-midi-adapter-source-review.md"
       ],
-      "execution": "check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json",
-      "status": "EXISTING-CI",
-      "expected": "Each mapping has explicit firmware scope, event source, destination, transform and implementation status.",
-      "limitations": "Structural validation only; empty example mappings and proposed profile records do not establish physical firmware messages or project runtime behavior.",
-      "runner_project": "fm1-interop-specs"
+      "execution": "DOCUMENTED-ONLY: source review; no dedicated Web MIDI adapter test file or browser integration test exists in the inspected tree",
+      "status": "DOCUMENTED-ONLY",
+      "expected": "Documented channel-1 note/CC behavior, first-output/all-input selection, input CC UI updates, on-screen note output and explicit unimplemented/proposal-only controls are traceable to source.",
+      "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
     },
     {
-      "id": "MAP-002",
-      "title": "Synthetic mapping event replay",
-      "class": "MAPPING",
+      "id": "FM1UNE-WEB-001",
+      "title": "FM1UNE WebPlayer F0, monitor and record-bus behavior",
+      "class": "UI",
       "layer": "L1-L2",
       "equipment": "NONE",
       "scope": "project-specific",
       "direction": "N/A",
       "projects": [
-        "fm1-interop-specs",
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:web-player/tests/f0-detector.test.mjs",
+        "fm1une:web-player/tests/feature-parity.test.mjs",
+        "fm1une:web-player/tests/diag-console.test.mjs",
+        "fm1une:.github/workflows/ci.yml"
+      ],
+      "execution": "node --test web-player/tests/f0-detector.test.mjs web-player/tests/feature-parity.test.mjs web-player/tests/diag-console.test.mjs",
+      "status": "EXISTING-CI",
+      "expected": "WebPlayer detector, monitor/record-bus safety, feature parity and diagnostics tests pass.",
+      "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility.",
+      "runner_project": "fm1une"
+    },
+    {
+      "id": "FWBUILD-001",
+      "title": "Exact-SHA FM-1 target build and package provenance",
+      "class": "PLATFORM",
+      "layer": "L2",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "shared-procedure",
+      "direction": "N/A",
+      "projects": [
         "fm1une",
         "moog55",
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:schemas/mapping-replay-vectors.schema.json",
-        "fm1-interop-specs:test-vectors/mapping-replay-vectors.json",
-        "fm1-interop-specs:scripts/replay_mapping_vectors.py",
-        "fm1-interop-specs:tests/test_replay_mapping_vectors.py",
-        "fm1-interop-specs:.github/workflows/schema-validation.yml"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
+        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
       ],
-      "execution": "check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json && python scripts/replay_mapping_vectors.py",
-      "status": "EXISTING-CI",
-      "expected": "Input event produces the exact declared project action without unintended echo.",
-      "limitations": "Synthetic mapping engine contract only; replay vectors do not represent captured FM-1 messages or prove any project's production adapter behavior.",
-      "runner_project": "fm1-interop-specs"
+      "execution": "Project-specific clean target build; record exact source/toolchain/platform identities, linker map, package manifest, size and SHA-256.",
+      "status": "PROPOSED",
+      "expected": "The target artifact is reproducibly attributable to the reviewed source and platform identity, with target-specific memory/link checks recorded.",
+      "limitations": "Procedure definition only; no target build or package is validated by this catalogue entry."
     },
     {
-      "id": "ROUTE-001",
-      "title": "MIDI note ownership and Note Off pairing",
-      "class": "ROUTING",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
+      "id": "FWFLASH-001",
+      "title": "Firmware install preflight and recovery readiness",
+      "class": "HARDWARE",
+      "layer": "L4",
+      "equipment": "FM1+HOST",
+      "scope": "shared-procedure",
       "direction": "bidirectional",
       "projects": [
         "fm1une",
@@ -195,33 +215,13 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/central-test-inventory.md"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
+        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
       ],
-      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
+      "execution": "Manual project-specific preflight: verify device identity, package SHA-256, supported update path, backup/recovery route, stable power/cable, and explicit owner approval before any flash.",
       "status": "PROPOSED",
-      "expected": "Note Off is routed to the owner captured at Note On; no stuck notes after state changes.",
-      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
-    },
-    {
-      "id": "ROUTE-002",
-      "title": "MIDI echo and duplicate prevention",
-      "class": "ROUTING",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "bidirectional",
-      "projects": [
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:docs/central-test-inventory.md"
-      ],
-      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
-      "status": "PROPOSED",
-      "expected": "No unintended feedback loop or duplicate event generation.",
-      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
+      "expected": "Every installation candidate has a verified device/package match and documented recovery path before an owner-authorized flash.",
+      "limitations": "No flash operation is requested or authorized by this entry; no physical installation or recovery has been tested."
     },
     {
       "id": "HOST-001",
@@ -286,27 +286,6 @@
       "limitations": "Host-only result; no physical FM-1 evidence."
     },
     {
-      "id": "HW-USB-001",
-      "title": "Physical FM-1 USB-MIDI bidirectional campaign",
-      "class": "HARDWARE",
-      "layer": "L4",
-      "equipment": "FM1+HOST",
-      "scope": "shared-procedure",
-      "direction": "bidirectional",
-      "projects": [
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:docs/host-validation-run-sheet.md"
-      ],
-      "execution": "Manual run sheet; record device, firmware, host and raw traces",
-      "status": "NOT-RUN",
-      "expected": "Device→host and host→device pass independently with no loss, duplicate or stuck notes.",
-      "limitations": "Evidence applies only to the exact hardware, firmware, host and app tuple."
-    },
-    {
       "id": "HW-BLE-001",
       "title": "Physical FM-1 BLE-MIDI GATT and bidirectional campaign",
       "class": "HARDWARE",
@@ -349,12 +328,12 @@
       "limitations": "No universal stock/custom firmware mapping may be inferred."
     },
     {
-      "id": "E2E-001",
-      "title": "FM-1 to selected project webplayer/DAW end-to-end",
-      "class": "INTEGRATION",
-      "layer": "L5",
+      "id": "HW-USB-001",
+      "title": "Physical FM-1 USB-MIDI bidirectional campaign",
+      "class": "HARDWARE",
+      "layer": "L4",
       "equipment": "FM1+HOST",
-      "scope": "project-specific",
+      "scope": "shared-procedure",
       "direction": "bidirectional",
       "projects": [
         "fm1une",
@@ -362,64 +341,56 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/central-test-catalogue.md"
+        "fm1-interop-specs:docs/host-validation-run-sheet.md"
       ],
-      "execution": "PROPOSED: project-specific end-to-end campaign",
+      "execution": "Manual run sheet; record device, firmware, host and raw traces",
       "status": "NOT-RUN",
-      "expected": "Named application, version, transport, direction and project feature path pass.",
-      "limitations": "A result is valid only for the named project and environment."
+      "expected": "Device→host and host→device pass independently with no loss, duplicate or stuck notes.",
+      "limitations": "Evidence applies only to the exact hardware, firmware, host and app tuple."
     },
     {
-      "id": "FM1UNE-DSP-001",
-      "title": "FM1UNE native C DSP and WebAssembly test suite",
-      "class": "DSP",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "N/A",
+      "id": "HWCONTROL-001",
+      "title": "Physical encoder to parameter, DSP and audible-output path",
+      "class": "HARDWARE",
+      "layer": "L4-L5",
+      "equipment": "FM1+HOST",
+      "scope": "shared-procedure",
+      "direction": "bidirectional",
       "projects": [
-        "fm1une"
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1une:dsp-core/tests/test_fm1_dynamics.c",
-        "fm1une:dsp-core/tests/test_fm1_eq.c",
-        "fm1une:dsp-core/tests/test_fm1_pitch.c",
-        "fm1une:dsp-core/tests/test_fm1_pitch_shifter.c",
-        "fm1une:dsp-core/tests/test_fm1_sequence.c",
-        "fm1une:dsp-core/tests/test_fm1_wasm.c",
-        "fm1une:.github/workflows/ci.yml",
-        "fm1une:Makefile",
-        "fm1une:firmware/portable/fm1_firmware_runtime.c",
-        "fm1une:firmware/tests/test_fm1_firmware_runtime.c"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
+        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
       ],
-      "execution": "make clean test wasm",
-      "status": "EXISTING-CI",
-      "expected": "Native C tests and WebAssembly build/test steps pass in the FM1UNE CI workflow.",
-      "limitations": "Project DSP and WASM evidence only; not FM-1 target firmware or physical audio evidence.",
-      "runner_project": "fm1une"
+      "execution": "On the exact flashed candidate, record raw physical encoder events, page/parameter binding, patch commit, active DSP value and expected audible response for each supported control.",
+      "status": "PROPOSED",
+      "expected": "Each supported physical control changes only its intended project-specific parameter and produces the documented observable or audible effect.",
+      "limitations": "Control assignments and expected sound remain project-specific; no M55 or universal K1-K4 mapping is asserted."
     },
     {
-      "id": "FM1UNE-WEB-001",
-      "title": "FM1UNE WebPlayer F0, monitor and record-bus behavior",
-      "class": "UI",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
+      "id": "HWDISPLAY-001",
+      "title": "Physical display bounds and live control feedback",
+      "class": "HARDWARE",
+      "layer": "L4",
+      "equipment": "FM1+HOST",
+      "scope": "shared-procedure",
       "direction": "N/A",
       "projects": [
-        "fm1une"
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1une:web-player/tests/f0-detector.test.mjs",
-        "fm1une:web-player/tests/feature-parity.test.mjs",
-        "fm1une:web-player/tests/diag-console.test.mjs",
-        "fm1une:.github/workflows/ci.yml"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
+        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
       ],
-      "execution": "node --test web-player/tests/f0-detector.test.mjs web-player/tests/feature-parity.test.mjs web-player/tests/diag-console.test.mjs",
-      "status": "EXISTING-CI",
-      "expected": "WebPlayer detector, monitor/record-bus safety, feature parity and diagnostics tests pass.",
-      "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility.",
-      "runner_project": "fm1une"
+      "execution": "Capture the physical panel while navigating and editing; verify visible pixel bounds, clipping, orientation, labels, values, page state and live feedback.",
+      "status": "PROPOSED",
+      "expected": "All essential UI content remains inside the physical display and current control assignments/values are readable during operation.",
+      "limitations": "Host screenshots or nominal framebuffer dimensions alone do not prove physical panel visibility."
     },
     {
       "id": "M55-ENG-001",
@@ -475,6 +446,218 @@
       "runner_project": "moog55"
     },
     {
+      "id": "MAP-001",
+      "title": "Project mapping profile structural validation",
+      "class": "MAPPING",
+      "layer": "L0-L1",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:schemas/mapping-profiles.schema.json",
+        "fm1-interop-specs:schemas/mapping-profile.schema.json",
+        "fm1-interop-specs:test-vectors/mapping-profiles.json",
+        "fm1-interop-specs:scripts/validate_mapping_evidence.py"
+      ],
+      "execution": "check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json",
+      "status": "EXISTING-CI",
+      "expected": "Each mapping has explicit firmware scope, event source, destination, transform and implementation status.",
+      "limitations": "Structural validation only; empty example mappings and proposed profile records do not establish physical firmware messages or project runtime behavior.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "MAP-002",
+      "title": "Synthetic mapping event replay",
+      "class": "MAPPING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:schemas/mapping-replay-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/mapping-replay-vectors.json",
+        "fm1-interop-specs:scripts/replay_mapping_vectors.py",
+        "fm1-interop-specs:tests/test_replay_mapping_vectors.py",
+        "fm1-interop-specs:.github/workflows/schema-validation.yml"
+      ],
+      "execution": "check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json && python scripts/replay_mapping_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Input event produces the exact declared project action without unintended echo.",
+      "limitations": "Synthetic mapping engine contract only; replay vectors do not represent captured FM-1 messages or prove any project's production adapter behavior.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "MIDI-001",
+      "title": "Logical MIDI 1.0 event semantics",
+      "class": "PROTOCOL",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:test-vectors/midi-1.0-event-vectors.json",
+        "fm1-interop-specs:scripts/validate_midi_vectors.py"
+      ],
+      "execution": "python scripts/validate_midi_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Declared MIDI event and stream vectors produce expected logical events.",
+      "limitations": "Does not test any project's live MIDI adapter.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "PRO-001",
+      "title": "SysEx v0.3 schema and scenario validation",
+      "class": "PROTOCOL",
+      "layer": "L0-L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:schemas/v0.3-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/v0.3-vectors.json",
+        "fm1-interop-specs:scripts/validate_v03_vectors.py"
+      ],
+      "execution": "python scripts/validate_v03_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Schema and all declared v0.3 scenarios validate.",
+      "limitations": "Fixture validation only; not production parser or firmware conformance.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "PRO-002",
+      "title": "SysEx stream and malformed sequence validation",
+      "class": "PROTOCOL",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:test-vectors/v0.2-stream-vectors.json",
+        "fm1-interop-specs:scripts/validate_stream_vectors.py"
+      ],
+      "execution": "python scripts/validate_stream_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Valid streams replay and invalid/incomplete streams reject according to the fixture profile.",
+      "limitations": "Historical v0.2 stream fixtures; do not treat as v0.3 compatibility.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "ROUTE-001",
+      "title": "MIDI note ownership and Note Off pairing",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-inventory.md"
+      ],
+      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
+      "status": "PROPOSED",
+      "expected": "Note Off is routed to the owner captured at Note On; no stuck notes after state changes.",
+      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
+    },
+    {
+      "id": "ROUTE-002",
+      "title": "MIDI echo and duplicate prevention",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-inventory.md"
+      ],
+      "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
+      "status": "PROPOSED",
+      "expected": "No unintended feedback loop or duplicate event generation.",
+      "limitations": "The shared method is defined; exact implementation test files and current project CI execution must be mapped per repository before claiming existing coverage."
+    },
+    {
+      "id": "RS760-MIDI-001",
+      "title": "Roland FM-1 key MIDI ownership and receive-queue host tests",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/fm1/s760_fm1_app.c",
+        "rs760-for-fm1:firmware/common/s760_key_state.h",
+        "rs760-for-fm1:tests/s760_app_key_test.c",
+        "rs760-for-fm1:tests/s760_key_state_test.c",
+        "rs760-for-fm1:tests/s760_midi_queue_target_probe.c",
+        "rs760-for-fm1:tests/run_s760_pcm_tests.sh",
+        "rs760-for-fm1:.github/workflows/s760-pcm-host-tests.yml",
+        "rs760-for-fm1:.github/workflows/s760-pi32v2-compile-smoke.yml",
+        "fm1-interop-specs:docs/rs760-midi-key-routing-source-review.md"
+      ],
+      "execution": "sh tests/run_s760_pcm_tests.sh; PI32v2 queue idiom compile probe runs in .github/workflows/s760-pi32v2-compile-smoke.yml",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "Host tests validate 27-key note generation, captured Note On/Off channel and note ownership, forced release, retrigger/short-tap pairing, inbound note consumption without thru echo, mocked queue draining and queue-pressure behavior.",
+      "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established.",
+      "runner_project": "rs760-for-fm1"
+    },
+    {
+      "id": "S760-FMT-001",
+      "title": "Roland S-760 sample pack and format validation",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:tests/test_s760_sample_pack.py",
+        "rs760-for-fm1:tests/s760_format_test.c",
+        "rs760-for-fm1:tests/run_s760_pcm_tests.sh"
+      ],
+      "execution": "python3 tests/test_s760_sample_pack.py (also invoked by sh tests/run_s760_pcm_tests.sh)",
+      "status": "EXISTING-CI",
+      "expected": "Sample pack Python validation and C format tests pass.",
+      "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility.",
+      "runner_project": "rs760-for-fm1"
+    },
+    {
       "id": "S760-PCM-001",
       "title": "Roland S-760 PCM, key-state and audio-command host tests",
       "class": "DSP",
@@ -498,28 +681,6 @@
       "status": "EXISTING-CI",
       "expected": "Strict C99 PCM, key-state, app-key, audio-command and sample-page tests pass.",
       "limitations": "Host tests only; not target timing, hardware audio or physical MIDI evidence.",
-      "runner_project": "rs760-for-fm1"
-    },
-    {
-      "id": "S760-FMT-001",
-      "title": "Roland S-760 sample pack and format validation",
-      "class": "STORAGE",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "N/A",
-      "projects": [
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "rs760-for-fm1:tests/test_s760_sample_pack.py",
-        "rs760-for-fm1:tests/s760_format_test.c",
-        "rs760-for-fm1:tests/run_s760_pcm_tests.sh"
-      ],
-      "execution": "python3 tests/test_s760_sample_pack.py (also invoked by sh tests/run_s760_pcm_tests.sh)",
-      "status": "EXISTING-CI",
-      "expected": "Sample pack Python validation and C format tests pass.",
-      "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility.",
       "runner_project": "rs760-for-fm1"
     },
     {
@@ -568,105 +729,6 @@
       "runner_project": "rs760-for-fm1"
     },
     {
-      "id": "FM1UNE-MIDI-001",
-      "title": "FM1UNE WebPlayer MIDI adapter source contract",
-      "class": "MAPPING",
-      "layer": "L0-L1",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "bidirectional",
-      "projects": [
-        "fm1une"
-      ],
-      "source_paths": [
-        "fm1une:docs/MIDI_PROTOCOL.md",
-        "fm1une:web-player/app.js",
-        "fm1une:.github/workflows/ci.yml",
-        "fm1une:.github/workflows/fm1u-ci.yml",
-        "fm1-interop-specs:docs/fm1une-midi-adapter-source-review.md"
-      ],
-      "execution": "DOCUMENTED-ONLY: source review; no dedicated Web MIDI adapter test file or browser integration test exists in the inspected tree",
-      "status": "DOCUMENTED-ONLY",
-      "expected": "Documented channel-1 note/CC behavior, first-output/all-input selection, input CC UI updates, on-screen note output and explicit unimplemented/proposal-only controls are traceable to source.",
-      "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
-    },
-    {
-      "id": "RS760-MIDI-001",
-      "title": "Roland FM-1 key MIDI ownership and receive-queue host tests",
-      "class": "ROUTING",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "bidirectional",
-      "projects": [
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "rs760-for-fm1:firmware/fm1/s760_fm1_app.c",
-        "rs760-for-fm1:firmware/common/s760_key_state.h",
-        "rs760-for-fm1:tests/s760_app_key_test.c",
-        "rs760-for-fm1:tests/s760_key_state_test.c",
-        "rs760-for-fm1:tests/s760_midi_queue_target_probe.c",
-        "rs760-for-fm1:tests/run_s760_pcm_tests.sh",
-        "rs760-for-fm1:.github/workflows/s760-pcm-host-tests.yml",
-        "rs760-for-fm1:.github/workflows/s760-pi32v2-compile-smoke.yml",
-        "fm1-interop-specs:docs/rs760-midi-key-routing-source-review.md"
-      ],
-      "execution": "sh tests/run_s760_pcm_tests.sh; PI32v2 queue idiom compile probe runs in .github/workflows/s760-pi32v2-compile-smoke.yml",
-      "status": "EXISTING-PROJECT-TESTS",
-      "expected": "Host tests validate 27-key note generation, captured Note On/Off channel and note ownership, forced release, retrigger/short-tap pairing, inbound note consumption without thru echo, mocked queue draining and queue-pressure behavior.",
-      "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established.",
-      "runner_project": "rs760-for-fm1"
-    },
-    {
-      "id": "ADAPTER-001",
-      "title": "Synthetic MIDI adapter selection, note ownership and port lifecycle",
-      "class": "ROUTING",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "shared",
-      "direction": "bidirectional",
-      "projects": [
-        "fm1-interop-specs",
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:schemas/adapter-lifecycle-vectors.schema.json",
-        "fm1-interop-specs:test-vectors/adapter-lifecycle-vectors.json",
-        "fm1-interop-specs:scripts/adapter_lifecycle_contract.py",
-        "fm1-interop-specs:tests/test_adapter_lifecycle_contract.py"
-      ],
-      "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
-      "status": "EXISTING-CI",
-      "expected": "Synthetic cases enforce sole-candidate selection, ambiguity and explicit-none handling, Note Off ownership capture, same-ID reconnect and no silent failover.",
-      "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping.",
-      "runner_project": "fm1-interop-specs"
-    },
-    {
-      "id": "CONTROL-001",
-      "title": "Project-specific encoder and MIDI CC to parameter/DSP feedback path",
-      "class": "MAPPING",
-      "layer": "L1-L2",
-      "equipment": "NONE",
-      "scope": "project-specific",
-      "direction": "bidirectional",
-      "projects": [
-        "fm1une",
-        "moog55",
-        "rs760-for-fm1"
-      ],
-      "source_paths": [
-        "fm1-interop-specs:docs/central-test-inventory.md",
-        "fm1-interop-specs:docs/moog55-webplayer-firmware-parity-review-2026-12-27.md"
-      ],
-      "execution": "PROPOSED: for each project/profile, inject mapped encoder and MIDI CC events; assert exact channel/CC/value scaling, canonical parameter update, DSP handoff, visible state feedback and no unintended echo",
-      "status": "PROPOSED",
-      "expected": "A documented project/profile input changes only its named parameter and produces the expected DSP/state/UI response; unknown or unmapped controls are ignored safely.",
-      "limitations": "No common CC map is defined. Moog channel-16 CC40–54 is M55-specific; FM Tune and Roland retain independent mappings. Synthetic tests do not establish physical encoder or MIDI controller behavior."
-    },
-    {
       "id": "UI-002",
       "title": "FM-1 full-screen layout and firmware feature discoverability parity",
       "class": "UI",
@@ -687,6 +749,32 @@
       "status": "PROPOSED",
       "expected": "The complete FM-1 chassis fits the supported viewport; each WebPlayer-visible feature has a discoverable firmware route or explicit unavailable status; the current page's four parameter assignments and values are visible.",
       "limitations": "Central method only; UI code and pixel rendering remain project-specific. Headless browser geometry does not prove physical TFT rendering, touch/encoder behavior or screen scaling on a real FM-1."
+    },
+    {
+      "id": "USB-001",
+      "title": "USB-MIDI Event Packet encoder/decoder fixtures",
+      "class": "TRANSPORT",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:test-vectors/midi-transport-vectors.json",
+        "fm1-interop-specs:test-vectors/midi-transport-encoder-vectors.json",
+        "fm1-interop-specs:scripts/validate_midi_transport_vectors.py",
+        "fm1-interop-specs:scripts/validate_midi_transport_encoder_vectors.py"
+      ],
+      "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Supported packet bytes and fixture decodes match the declared profile.",
+      "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test.",
+      "runner_project": "fm1-interop-specs"
     }
   ]
 }
