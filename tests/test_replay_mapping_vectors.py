@@ -40,5 +40,21 @@ class MappingReplayTests(unittest.TestCase):
     def test_duplicate_case_ids_rejected(self):
         self.assertTrue(any("unique" in e for e in MODULE.validate({"cases":[self.case,dict(self.case)]})))
 
+
+    def test_duplicate_event_id_emits_only_once(self):
+        mapping = {"source":{"event":"CC","channel":1,"number":10},"action":"SET","target":"synthetic.x","transform":{"kind":"IDENTITY","parameters":{}},"destination_origin":"HOST"}
+        event = {"event":"CC","channel":1,"number":10,"value":64,"event_id":"evt-1","origin":"DEVICE"}
+        self.assertEqual(len(MODULE.replay_batch([event,dict(event)], mapping)), 1)
+
+    def test_return_echo_from_destination_is_suppressed(self):
+        mapping = {"source":{"event":"CC","channel":1,"number":10},"action":"SET","target":"synthetic.x","transform":{"kind":"IDENTITY","parameters":{}},"destination_origin":"HOST"}
+        event = {"event":"CC","channel":1,"number":10,"value":64,"event_id":"evt-2","origin":"HOST"}
+        self.assertEqual(MODULE.replay_batch([event], mapping), [])
+
+    def test_device_origin_event_is_forwarded_once(self):
+        mapping = {"source":{"event":"CC","channel":1,"number":10},"action":"SET","target":"synthetic.x","transform":{"kind":"IDENTITY","parameters":{}},"destination_origin":"HOST"}
+        event = {"event":"CC","channel":1,"number":10,"value":64,"event_id":"evt-3","origin":"DEVICE"}
+        self.assertEqual(MODULE.replay_batch([event], mapping), [{"action":"SET","target":"synthetic.x","value":64}])
+
 if __name__ == "__main__":
     unittest.main()
