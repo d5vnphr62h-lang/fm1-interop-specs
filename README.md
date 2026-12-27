@@ -75,3 +75,11 @@ Any future adoption must be proposed and validated separately in the relevant pr
 2. Extend fixtures alongside parser and hardware validation.
 
 See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/project-status-and-integrations.md](docs/project-status-and-integrations.md).
+
+## Central validation hub (proposal)
+
+- [Cross-project test inventory](docs/central-test-inventory.md)
+- [Central validation architecture](docs/central-validation-architecture.md)
+- [Proposed central test catalogue](docs/central-test-catalogue.md)
+
+These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
