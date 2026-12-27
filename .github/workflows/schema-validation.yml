@@ -20,6 +20,9 @@ on:
       - "test-vectors/midi-transport-vectors.json"
       - "scripts/validate_midi_transport_vectors.py"
       - "tests/test_validate_midi_transport_vectors.py"
+      - "schemas/midi-transport-encoder-vectors.schema.json"
+      - "test-vectors/midi-transport-encoder-vectors.json"
+      - "scripts/validate_midi_transport_encoder_vectors.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
@@ -83,5 +86,12 @@ jobs:
         run: python scripts/validate_midi_vectors.py
       - name: Validate USB-MIDI and BLE-MIDI transport fixtures
         run: python scripts/validate_midi_transport_vectors.py
+      - name: Validate MIDI transport encoder fixture structure
+        run: |
+          check-jsonschema \\
+            --schemafile schemas/midi-transport-encoder-vectors.schema.json \\
+            test-vectors/midi-transport-encoder-vectors.json
+      - name: Validate MIDI transport encoder golden vectors
+        run: python scripts/validate_midi_transport_encoder_vectors.py
       - name: Test MIDI validators
         run: python -m unittest discover -s tests -p "test_*.py" -v
