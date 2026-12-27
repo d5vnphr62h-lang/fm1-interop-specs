@@ -187,3 +187,13 @@ Two workflows overlap: `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci
 - Moog's FM1LINK tests are implementation-specific host tests and do not prove physical MIDI port enumeration or transport behavior.
 - Roland's PI32v2 compile/link smoke is distinct from host C99 tests and from hardware execution.
 - Project CI status must always be queried for the exact commit being evaluated; this source inventory is not a live green-status report.
+
+### Exact source-snapshot workflow evidence (read-only check)
+
+| Project source snapshot | Workflow evidence on that exact SHA | Interpretation |
+|---|---|---|
+| FM1UNE `796fe6083d746f2aca02d141c886bba8e4957194` | FM1U WebPlayer CI [#50419686480](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/50419686480) PASS; CodeQL [#50795002396](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/50795002396) PASS | Project CI and CodeQL were green on this source snapshot. |
+| Moog `1d26a9df839d86fc3f7d576098d504b62ca99c76` | M55 host validation [#50945146604](https://github.com/d5vnphr62h-lang/moog55/actions/runs/50945146604) PASS | Project host CI was green on this source snapshot. |
+| Roland S-760 `04d502291ac5858332b512bccf198064a9c63f97` | Deployment workflow [#52134384147](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52134384147) PASS; no host-test or PI32v2 workflow run was returned for this exact `main` SHA | Deployment success is not host-test or target-compile evidence. Those test classes remain unverified on this exact main snapshot. |
+
+These are historical exact-SHA workflow observations, not live status claims and not physical hardware evidence.
