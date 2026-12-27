@@ -89,6 +89,28 @@
         "Batch replay tests cover duplicate event-ID suppression and return-echo suppression against a declared synthetic destination side.",
         "No captured FM-1 MIDI messages, production project adapter, firmware behavior, physical transport or downstream project suite was tested."
       ]
+    },
+    {
+      "record_id": "interspecs.synthetic-adapter-lifecycle.52127296806",
+      "test_id": "ADAPTER-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "fc3dae0a6b56a1c4ad3912583e4b5c6f358ee239",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52127296806",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted ubuntu-latest; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Six synthetic adapter lifecycle vectors passed, including ambiguous port selection, explicit-none selection, Note On/Off ownership, same-ID reconnect and no silent failover.",
+        "This is a central reference-model and fixture result only; it does not execute any downstream production adapter.",
+        "No physical FM-1, USB/BLE transport, OS port enumeration or hardware mapping evidence is established."
+      ]
     }
   ]
 }
