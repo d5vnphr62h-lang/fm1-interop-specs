@@ -146,6 +146,7 @@
             "id",
             "name",
             "timestamped_messages",
+            "att_mtu",
             "packet_hex"
           ],
           "properties": {
@@ -176,6 +177,11 @@
                   }
                 }
               }
+            },
+            "att_mtu": {
+              "type": "integer",
+              "minimum": 23,
+              "maximum": 517
             },
             "packet_hex": {
               "$ref": "#/$defs/hex"
