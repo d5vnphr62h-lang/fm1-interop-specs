@@ -16,7 +16,7 @@ class CentralCatalogueTests(unittest.TestCase):
             "projects": ["fm1-interop-specs"],
             "tests": [{
                 "id": "PRO-001", "projects": ["fm1-interop-specs"],
-                "equipment": "NONE", "layer": "L1", "status": "EXISTING-CI",
+                "equipment": "NONE", "layer": "L1", "status": "EXISTING-CI", "runner_project": "fm1-interop-specs",
                 "execution": "python scripts/check.py", "scope": "shared",
                 "limitations": "Fixture only; no firmware conformance.",
                 "expected": "Fixture validates."
@@ -33,6 +33,14 @@ class CentralCatalogueTests(unittest.TestCase):
     def test_unknown_project_rejected(self):
         self.valid["tests"][0]["projects"] = ["unknown"]
         self.assertTrue(any("references a project absent" in e for e in MODULE.validate_catalogue(self.valid)))
+
+    def test_executed_test_requires_runner_project(self):
+        self.valid["tests"][0].pop("runner_project")
+        self.assertTrue(any("requires a valid runner_project" in e for e in MODULE.validate_catalogue(self.valid)))
+
+    def test_runner_project_must_be_in_project_scope(self):
+        self.valid["tests"][0]["runner_project"] = "moog55"
+        self.assertTrue(any("runner_project must be included" in e for e in MODULE.validate_catalogue(self.valid)))
 
     def test_hardware_layer_requires_equipment(self):
         self.valid["tests"][0]["layer"] = "L4"
