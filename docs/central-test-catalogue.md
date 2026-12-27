@@ -17,6 +17,7 @@ Every test entry should eventually be machine-readable with these fields:
 | `layer` | L0–L5 validation layer |
 | `equipment` | NONE / HOST / FM1 / FM1+HOST / TARGET_TOOLCHAIN |
 | `scope` | Generic or project-specific |
+| `runner_project` | Repository that actually owns/runs the command; distinct from the projects that may consume the result |
 | `direction` | Device→host / host→device / bidirectional / N/A |
 | `prerequisites` | Required software, device, firmware, ports and permissions |
 | `procedure` | Reproducible actions or automated command |
