@@ -193,8 +193,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
-        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md"
       ],
       "execution": "Project-specific clean target build; record exact source/toolchain/platform identities, linker map, package manifest, size and SHA-256.",
       "status": "PROPOSED",
@@ -215,8 +214,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
-        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md"
       ],
       "execution": "Manual project-specific preflight: verify device identity, package SHA-256, supported update path, backup/recovery route, stable power/cable, and explicit owner approval before any flash.",
       "status": "PROPOSED",
@@ -362,8 +360,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
-        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md"
       ],
       "execution": "On the exact flashed candidate, record raw physical encoder events, page/parameter binding, patch commit, active DSP value and expected audible response for each supported control.",
       "status": "PROPOSED",
@@ -384,8 +381,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md",
-        "moog55:docs/M55_POCKET_FM1_HARDWARE_UX_OBSERVATION_2026-12-27.md"
+        "fm1-interop-specs:docs/fm1-firmware-acceptance-and-flash-gates.md"
       ],
       "execution": "Capture the physical panel while navigating and editing; verify visible pixel bounds, clipping, orientation, labels, values, page state and live feedback.",
       "status": "PROPOSED",
