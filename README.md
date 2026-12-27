@@ -81,5 +81,7 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Cross-project test inventory](docs/central-test-inventory.md)
 - [Central validation architecture](docs/central-validation-architecture.md)
 - [Proposed central test catalogue](docs/central-test-catalogue.md)
+- [Machine-readable catalogue](test-vectors/central-test-catalogue.json) and [JSON Schema](schemas/central-test-catalogue.schema.json)
+- No-device preflight classification: `python scripts/central_preflight.py`
 
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
