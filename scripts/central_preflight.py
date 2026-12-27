@@ -13,7 +13,9 @@ def build_preflight(data: dict) -> dict:
     tests = data["tests"]
     ready = [
         item for item in tests
-        if item["equipment"] == "NONE" and item["status"] == "EXISTING-CI"
+        if item["equipment"] == "NONE"
+        and item["status"] == "EXISTING-CI"
+        and item.get("projects") == ["fm1-interop-specs"]
     ]
     host = [item for item in tests if item["equipment"] == "HOST"]
     hardware = [item for item in tests if item["equipment"] in {"FM1", "FM1+HOST"}]
