@@ -4,6 +4,7 @@ All entries describe this specification repository, not product firmware release
 
 ## Unreleased
 
+- Added cross-project FM-1 firmware engineering research covering audio deadlines, block-size differences, SRAM hot paths, concurrency, stereo FX memory strategies, and project-specific applicability for Moog Modeler 55, FM Tune/FM1UNE, and Roland S-760 × FM-1. Research only; no product code, protocol contract, schema, or test vector changed.
 - Established the standalone interoperability proposal baseline.
 - Documented provisional v0.2 framing, transport separation, buffer ownership, and reassembly rules.
 - Added reviewed core fixture catalogue and catalogue-level validation plan.

@@ -28,6 +28,17 @@ Potential scope: controlled parameter, patch, and matrix transfer, subject to it
 
 **Status: Proposal — Not Implemented / Not Hardware-Validated**
 
+## Cross-project firmware engineering research — 2026-12-27
+
+The reusable FM-1 platform, real-time audio, SRAM, concurrency, stereo-FX and M55 candidate findings are recorded in [fm1-firmware-engineering-research-2026-12-27.md](fm1-firmware-engineering-research-2026-12-27.md).
+
+This is a shared engineering reference only:
+- **Moog Modeler 55:** direct relevance to its current stereo renderer, voice-limit decision, PI32v2 timing gap, hot-path profiling and compact stereo-FX feasibility.
+- **FM Tune / FM1UNE:** relevant platform practices for callback deadlines, block-size verification, DSP profiling, SPSC ownership and keeping control/transport work outside the audio callback. Pitch-tracking and audio-ingress acceptance remain FM Tune-specific.
+- **Roland S-760 × FM-1:** relevant platform practices for bounded audio work, SRAM and memory budgeting, single-core baseline and target profiling. Sample streaming, sample conversion, sampler voices and S7 transfer remain Roland-specific.
+
+These findings are review prompts, not approved product requirements. Do not copy another firmware's voice limit, effect algorithm, compiler assumptions, timing numbers or CPU2 design without project-specific analysis and target evidence.
+
 ## Reverse cross-reference audit — 2026-12-25
 
 The central README and this document link to all three product repositories. The reverse-link check reviewed the downstream default-branch READMEs and relevant MIDI/protocol documentation, plus the selected open documentation/protocol PRs listed below. No direct link back to `fm1-interop-specs` was found in the reviewed downstream material. This is a bounded audit, not a claim that every historical branch and every file in every open PR was exhaustively searched.

@@ -1,0 +1,227 @@
+# FM-1 firmware engineering research for cross-project use
+
+**Research date:** 2026-12-27  
+**Repository role:** cross-project engineering notes; not a firmware specification  
+**Status:** Research findings and recommendations — not implementation approval, not hardware certification
+
+This note consolidates reusable findings from public FM-1 firmware projects, the FM-1 developer documentation, and the M55 firmware candidate audit. It exists so the three product projects can reuse relevant engineering evidence without treating each other's implementation details as shared requirements.
+
+## 1. Executive findings
+
+1. Four-voice polyphony and stereo processing are demonstrated design goals in the FM-1 community. Prysm documents four voices, two parts sharing those voices, panning, stereo chorus/delay/reverb and USB audio. L/RRY documents a stereo signal path and a load-management strategy. These are architectural precedents, **not proof that another firmware's limits or implementation can be copied into M55, FM Tune or Roland**.
+2. Real-time acceptance must be based on the worst audio block and DMA lateness, not host throughput or average CPU load. Block duration depends on the selected platform base: fm1-base commonly uses 256 frames (~5.8 ms at 44.1 kHz); Felucca 1.0 and FM1 Open use 128 frames (~2.9 ms). Confirm the exact pinned runtime and callback contract for each project.
+3. SRAM placement can improve worst-case audio timing, but only measured hot functions and their call graph should be moved. Inspect linker maps/disassembly and ensure all callees/data are safe in the relevant execution context.
+4. A single-core design is the safer baseline. CPU2 can increase headroom, but it introduces shared-memory, synchronization, job ownership, worker-failure and fallback obligations. A single-core fallback must remain valid.
+5. Stereo FX do not require blindly duplicating every large mono delay/reverb buffer. Community projects demonstrate lower-rate effect processing, compact stereo returns, shared coefficients with per-channel histories, lazy allocation and bounded effect-memory strategies.
+6. Cross-project transfer should be selective: reusable measurement and memory/concurrency principles belong here; project-specific MIDI semantics, DSP contracts, storage formats, UI mappings and product tests remain in their own repositories.
+
+## 2. FM-1 timing and execution constraints
+
+### Audio deadlines
+
+The FM-1 audio renderer runs against a DMA half-buffer deadline. The relevant budget is the duration of one half, not the total audio buffer or an average over many callbacks.
+
+| Platform family / example | Typical half-buffer | Approximate deadline at 44.1 kHz |
+|---|---:|---:|
+| Felucca 1.0 family | 128 frames | 2.90 ms |
+| M-VAVE FM1 Open | 128 frames | 2.90 ms |
+| fm1-base / Dinghy | 256 frames | 5.80 ms |
+
+These are documented family defaults, not a universal hardware constant. Verify the pinned platform headers, actual sample rate, callback quantum and DMA behavior for the target candidate.
+
+Required telemetry for a credible real-time claim:
+- maximum render duration per block and a rolling peak window;
+- elapsed-deadline violations, DMA half-buffer lateness and underrun/dropout counters as separate metrics;
+- average load for trend visibility, never as a substitute for peak timing;
+- voice count including release tails, retrigger overlap and voice stealing;
+- active FX, modulation, MIDI/control traffic and UI activity during the same run;
+- target clock and sample rate.
+
+Host benchmarks are useful for deterministic regression and relative comparisons. They do not establish PI32v2 timing or hardware deadline compliance.
+
+### Hot-path rules
+
+The FM-1 developer guidance and community projects support these review rules:
+- use single-precision float only where the selected toolchain/runtime supports the hardware FPU; avoid accidental double promotion and inspect linked helper routines;
+- inspect the exact compiler flags and map/disassembly rather than assuming every AC791N firmware uses the same FPU model;
+- precompute coefficients and expensive control-rate values when their inputs change;
+- avoid divisions and transcendental functions in inner sample loops where an equivalent bounded/cacheable approach is valid;
+- keep flash operations and blocking work out of audio interrupt/callback paths;
+- spread large preset/control updates across blocks when musically acceptable;
+- flush or bound tiny feedback states if target measurements show subnormal handling is costly;
+- measure with the busiest UI and input activity, not only a silent screen.
+
+Do not apply integer-only or fixed-point advice from one firmware as a blanket rule to an FPU-enabled build. The correct contract is the actual pinned toolchain and linked runtime.
+
+### SRAM placement
+
+The FM-1 wiki reports material peak-time improvements in some workloads after moving hot code from flash/XIP to SRAM. This is a technique to measure, not a guaranteed speedup.
+
+For any product candidate:
+1. identify the hottest DSP routines from target profiling;
+2. inspect the linker map and disassembly to confirm their actual section placement;
+3. account for called functions, lookup tables and constants needed during flash-busy periods;
+4. verify RAM-code capacity, stack and data/pool headroom;
+5. compare maximum block time before and after on the same hardware, patch, clock, sample rate and workload.
+
+Do not move whole modules into scarce SRAM without a profile and memory budget.
+
+## 3. Community firmware precedents
+
+### Prysm — four voices, parts and stereo FX
+
+Repository: https://github.com/NicholasPratt/Prysm
+
+The project documentation describes:
+- four polyphonic voices shared between one or two parts (SINGLE, DUAL, SPLIT, LAYER);
+- two oscillators per voice, separate part pan and per-part effect sends in DUAL mode;
+- stereo chorus, delay and plate reverb, with routing and USB audio;
+- integer/fixed-point synthesis and effect state on the FM-1.
+
+Its source documents an audio-ISR renderer reading precomputed/RAM-resident state, while the main loop prepares patches and tables. This is a useful reference for voice sharing, separation of control preparation from audio rendering, and stereo routing. Its fixed-point arithmetic and four-voice contract are not directly comparable to a floating-point M55 engine.
+
+### L/RRY — stereo and overload handling
+
+Repository: https://github.com/oscillr/LRRY
+
+The reviewed source shows:
+- stereo interleaved DMA output and per-half timing;
+- maximum audio time, late-half and deadline accounting;
+- explicit overload detection and a staged voice-shedding response;
+- SRAM-specific linker sections for selected hot/audio code.
+
+This is evidence that overload handling can be made explicit and observable. Emergency shedding is a musical behavior change and should never be silently introduced as a default. Any adoption requires documented priorities, counters, release-tail behavior and a user-visible policy. Its multi-core assumptions are not a drop-in concurrency model for other projects.
+
+### Melodee — measurement, workload admission and compact stereo effects
+
+Repository: https://github.com/keremimo/melodee
+
+The project provides a particularly useful measurement pattern:
+- per-stage and complete interrupt timing;
+- peak and deadline accounting;
+- explicit separation of normal capacity stealing from emergency CPU shedding;
+- workload/admission budgets based on simultaneous active voices and tracks, not merely held keys;
+- dynamic/lazy FX memory allocation and effect-rate options.
+
+Its documentation records one specific device run sustaining five Prophet voices with bidirectional USB audio and shared chorus, with a reported 2,141 µs complete-interrupt upper bound against a documented ~2,901 µs half-buffer deadline. This is a **single workload result for that firmware build and device**, not a universal FM-1 capacity figure or a guarantee for other engines.
+
+The reviewed stereo reverb implementation has a mono input and stereo return and statically asserts a tank structure below 20 KiB. This is a useful memory-efficiency precedent, not a claim that its sound or algorithm is equivalent to another project's reverb.
+
+### FM-1 platform guidance and other projects
+
+- FM-1 Developers' Wiki — Programming Guide: https://fm1-dev.github.io/wiki/Programming-Guide.html
+- Performance: https://fm1-dev.github.io/wiki/Performance.html
+- Audio Output: https://fm1-dev.github.io/wiki/Audio-Output.html
+- Second Core: https://fm1-dev.github.io/wiki/Second-Core.html
+- Known Projects: https://fm1-dev.github.io/wiki/Known-Projects.html
+- JIANT: https://github.com/juanjiant-bit/JIANT
+- Ravel FM-1: https://github.com/De-Pattern/Ravel_FM1
+- fm1-base: https://github.com/charlesvestal/fm1-base
+
+The wiki documents that base families differ in audio block size and execution structure. Treat each firmware's platform adapter as authoritative for that product. JIANT and Ravel are useful comparative references; no M55-specific performance claim is inferred from them in this note.
+
+## 4. M55 candidate audit — exact evidence boundary
+
+### Source identity
+
+- Product repository: https://github.com/d5vnphr62h-lang/moog55
+- Source baseline audited: `373528928e3bdb6e2ca0eb0918e711fe61a0dc7f`
+- Documentation-only candidate branch at time of note: `claude/m55-fw-candidate-2026-12-27`
+- Candidate PR: https://github.com/d5vnphr62h-lang/moog55/pull/150
+- Documentation HEAD at time of note: `c8ba607818dc3a684097283626dd0fc5761bc087`
+
+No source changes were made as part of this research.
+
+### Existing M55 implementation observations
+
+- The FM-1 app calls `m55_engine_render_stereo_f32()` and writes separate left/right output samples.
+- The DSP renderer has a stereo dry path. In poly mode, pan is derived from active note pitch; mono mode is centred.
+- The stereo side is bounded against the centred mono/FX output to preserve headroom and the intended mono fold-down.
+- The firmware preset loader deliberately forces `poly_mode = false` pending PI32v2 worst-case timing evidence. The engine can represent up to eight voices, but that is not the active firmware preset contract.
+- The existing delay and reverb returns are mono-centred. The current drive stage also operates on the shared mono signal.
+- Existing native C regression tests cover stereo pitch spread, nonzero side information, mono fold-down tolerance and centred mono mode. Edge coverage can still be expanded (clipping extremes, release/voice-steal transitions, long maximum-load runs).
+- The current eight-voice host FX benchmark calls the mono render API. It is not a stereo-render benchmark and is not target timing evidence.
+
+### Static target memory evidence
+
+Target package run #212:
+https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026448833
+
+Exact source commit: `373528928e3bdb6e2ca0eb0918e711fe61a0dc7f`.
+
+Reported static figures:
+- RAM code: 3,752 B / 32,768 B;
+- `.data + .bss`: 40,204 B / 98,304 B;
+- pool: 227,672 B / 344,064 B;
+- free pool: 116,392 B.
+
+The target build job succeeded and produced a development package. The separate static package/recovery audit job was cancelled; therefore the overall workflow was not a full successful audit. Static linker figures do not establish runtime stack high-water or audio performance.
+
+The current maximum delay ring is 57,601 16-bit samples (115,202 B). A second equally sized delay ring would consume nearly all reported free pool before overhead. The current reverb delay-line storage is approximately 7,489 float samples (~29,956 B); simply duplicating the full reverb state as well would exceed the free pool. This is a static capacity calculation, not a runtime allocator measurement.
+
+### M55 recommendations — not yet implemented
+
+1. Preserve the current stereo dry renderer and mono fold-down regression contract.
+2. Add an explicit configurable voice limit (at least 1/2/4/8) for controlled target profiling; do not infer a four-voice mode from the current mono/eight-voice boolean.
+3. Add a dedicated stereo target/host benchmark using `m55_engine_render_stereo_f32()`, with the same workload matrix as mono.
+4. Instrument maximum per-block render duration, DMA lateness, deadline misses and underruns on the actual PI32v2 target.
+5. Profile the current hot path. Candidates include per-sample pitch conversion/transcendentals and per-block reverb coefficient recomputation; optimize only after target measurements and numerical regression tests.
+6. Avoid unconditional duplicate full-length stereo delay/reverb buffers. Evaluate compact stereo reverb, lower-rate stereo delay, ping-pong or cross-coupled designs, and shared coefficient/per-channel state approaches with explicit RAM and CPU budgets.
+7. Keep CPU2 disabled until a separately reviewed job/ownership/synchronization model exists and the single-core fallback is proven.
+8. Treat four-voice stereo as a development target, two voices as a possible fallback profile, and neither as hardware-certified until the target acceptance matrix passes.
+
+## 5. Cross-project applicability matrix
+
+| Project | Reusable findings | Keep project-specific |
+|---|---|---|
+| Moog Modeler 55 | DMA peak timing, SRAM hot-path profiling, stereo benchmark design, compact FX memory strategies, explicit voice admission, single-core-first concurrency | M55 oscillator/filter DSP, patch format, Moog panel mapping, StateSync/RemoteFM1 semantics, M55-specific voice/FX acceptance |
+| FM Tune / FM1UNE | Real-time peak timing, block-size verification, hot-path profiling, SPSC ownership discipline, single-core-first policy, transport/UI work kept out of audio callback | Pitch tracker, input/monitor/output buses, calibration and latency contracts, DAW/MIDI mapping, audio ingress and FM Tune acceptance |
+| Roland S-760 × FM-1 | DMA timing and memory-budget discipline, SRAM placement method, bounded audio work, single-core baseline, explicit ownership and target profiling | Sampler voice model, sample streaming/cache policy, sample-rate conversion, ZIP/WAV validation, Roland hierarchy and S7 transfer semantics |
+
+Applicability means “review this as a relevant engineering prompt”, not “copy the implementation” or “the target has been validated”.
+
+## 6. Reusable target acceptance template
+
+Each product should record its own target-specific values and fixtures. Suggested common fields:
+
+- exact repository, branch and source commit;
+- exact platform/base commit, toolchain and compiler flags;
+- FM-1 hardware/chip variant and clock;
+- sample rate, block/half-buffer frames and resulting deadline;
+- workload: voices including release tails, active effects, modulation, MIDI/control traffic, UI activity;
+- maximum block time, average time, deadline misses, late DMA halves and underruns;
+- SRAM code/data/pool usage and runtime stack high-water if measurable;
+- output checks: finite samples, clipping/headroom, mono fold-down where stereo applies;
+- test repetitions, duration, raw logs and any emergency voice shedding;
+- explicit evidence label: host-only, target-build-only, target-measured, or physically validated.
+
+Do not copy timing numbers between projects, hardware units, clocks, platform bases or block sizes.
+
+## 7. Evidence and status labels
+
+Use these labels consistently:
+- **Source-observed:** directly visible in a pinned source revision or documentation.
+- **Host-tested:** test/benchmark ran on a host; not device timing.
+- **Target-build:** compiled/linked/package generated for the target; not runtime validation.
+- **Target-measured:** instrumented on a physical target with reproducible workload and logs.
+- **Hardware-validated:** full acceptance procedure completed on the relevant physical FM-1, including behavior and recovery where applicable.
+- **Proposal:** recommendation only; not implemented or owner-approved.
+
+At the date of this note, the M55 stereo architecture is source-observed and target-build tested, but not PI32v2 timing-measured or physically stereo-validated. Prysm/L/RRY/Melodee features are source/documentation observations; their claims must be checked against the exact upstream revisions before using them as requirements.
+
+## 8. Sources
+
+- FM-1 Developers' Wiki Programming Guide: https://fm1-dev.github.io/wiki/Programming-Guide.html
+- FM-1 Developers' Wiki Performance: https://fm1-dev.github.io/wiki/Performance.html
+- FM-1 Developers' Wiki Audio Output: https://fm1-dev.github.io/wiki/Audio-Output.html
+- FM-1 Developers' Wiki Second Core: https://fm1-dev.github.io/wiki/Second-Core.html
+- Prysm repository: https://github.com/NicholasPratt/Prysm
+- L/RRY repository: https://github.com/oscillr/LRRY
+- Melodee repository: https://github.com/keremimo/melodee
+- JIANT repository: https://github.com/juanjiant-bit/JIANT
+- Ravel FM-1 repository: https://github.com/De-Pattern/Ravel_FM1
+- fm1-base repository: https://github.com/charlesvestal/fm1-base
+- M55 source baseline: https://github.com/d5vnphr62h-lang/moog55/tree/373528928e3bdb6e2ca0eb0918e711fe61a0dc7f
+- M55 target package run #212: https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026448833
+
+This document intentionally does not alter `SPEC.md`, the v0.3 wire protocol, any schema or test vector. It is engineering research, not a new protocol requirement.
