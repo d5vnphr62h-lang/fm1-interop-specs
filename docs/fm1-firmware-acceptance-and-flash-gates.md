@@ -37,11 +37,12 @@ Minimum test cases:
 
 1. Record each physical control independently: SELECT push, SELECT rotation, K1, K2, K3 and K4. Do not infer push and rotary behavior from one another.
 2. On every supported edit page, record the active page, parameter ID, encoder delta, direction, acceleration, value before/after, range and step.
-3. Verify that a control changes only its intended parameter and that page/mode transitions cannot leave stale encoder bindings.
-4. Verify patch/state commit and DSP queue delivery. Compare requested/edit value with the sanitized value actually consumed by the render path.
-5. For parameters expected to affect sound, run a repeatable audible-output test. A UI value changing without DSP effect is not a successful control path.
-6. Test boundary values, rapid turns, direction reversal, page changes during movement, preset changes and mode transitions.
-7. Record whether each result is host-simulated, target-build-only or physically observed.
+3. Record all mode/edit-enable preconditions before testing a control. If a control is intentionally gated (for example by an EDIT mode), verify the gate is enabled and visibly indicated; separately test that the locked state safely ignores input and does not apply stale encoder deltas after unlocking.
+4. Verify that a control changes only its intended parameter and that page/mode transitions cannot leave stale encoder bindings.
+5. Verify patch/state commit and DSP queue delivery. Compare requested/edit value with the sanitized value actually consumed by the render path.
+6. For parameters expected to affect sound, run a repeatable audible-output test. A UI value changing without DSP effect is not a successful control path.
+7. Test boundary values, rapid turns, direction reversal, page changes during movement, preset changes and mode transitions.
+8. Record whether each result is host-simulated, target-build-only or physically observed.
 
 The physical FM-1 mapping is project/firmware-specific. This procedure does not define universal K1–K4 assignments or MIDI CC numbers.
 
