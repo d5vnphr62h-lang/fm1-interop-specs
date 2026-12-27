@@ -137,12 +137,15 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-catalogue.md"
+        "schemas/mapping-profiles.schema.json",
+        "schemas/mapping-profile.schema.json",
+        "test-vectors/mapping-profiles.json",
+        "scripts/validate_mapping_evidence.py"
       ],
-      "execution": "PROPOSED: add mapping profile schema and validator",
-      "status": "PROPOSED",
+      "execution": "check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json",
+      "status": "EXISTING-CI",
       "expected": "Each mapping has explicit firmware scope, event source, destination, transform and implementation status.",
-      "limitations": "Profiles must remain separate by project and exact firmware family."
+      "limitations": "Structural validation only; empty example mappings and proposed profile records do not establish physical firmware messages or project runtime behavior."
     },
     {
       "id": "MAP-002",
