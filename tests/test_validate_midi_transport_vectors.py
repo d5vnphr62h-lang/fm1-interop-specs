@@ -199,6 +199,16 @@ class BleMidiEncoderTests(unittest.TestCase):
                 four_messages + [(5, [0x90, 64, 100])], att_mtu=23
             )
 
+        # Exact 512-byte characteristic-value boundary at ATT MTU 517:
+        # 127 three-byte channel messages plus one two-byte Program Change.
+        max_payload_messages = (
+            [(i, [0x90, 60, 100]) for i in range(127)]
+            + [(127, [0xC0, 1])]
+        )
+        max_packet = MODULE.encode_ble_midi_packet(max_payload_messages, att_mtu=517)
+        self.assertEqual(len(max_packet), 512)
+        self.assertTrue(MODULE.validate_ble_gatt_packet_size(max_packet, 517))
+
         # Channel/System events must not be fragmented across GATT packets.
         with self.assertRaisesRegex(ValueError, "payload limit"):
             MODULE.encode_ble_midi_packet(
