@@ -49,7 +49,7 @@ class CentralPreflightTests(unittest.TestCase):
         data = {"catalogue_version": "0.1.0-draft", "tests": [
             {"id": "USB-001", "equipment": "NONE", "status": "EXISTING-CI", "runner_project": "fm1-interop-specs",
              "projects": ["fm1-interop-specs", "fm1une", "moog55", "rs760-for-fm1"]},
-            {"id": "ADAPTER-001", "equipment": "NONE", "status": "EXISTING-CI",
+            {"id": "ADAPTER-001", "equipment": "NONE", "status": "EXISTING-CI", "runner_project": "fm1-interop-specs",
              "projects": ["fm1-interop-specs", "fm1une", "moog55", "rs760-for-fm1"]}
         ]}
         report = MODULE.build_preflight(data)
