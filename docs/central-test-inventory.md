@@ -103,7 +103,8 @@ The projects already contain substantial tests, but they test different layers a
 - `tests/README.md` specifies parser/extraction tests for image headers, malformed bounds, directory/allocation integrity, object hierarchy, sample references, payload bounds/checksums, encoding, sample rate, bit depth, channels, key/velocity zones, loop points, stereo pairing and deterministic extraction.
 - These sampler-format and hierarchy tests are not generic MIDI tests.
 - The central hub can index them and link to project CI, but must not claim they are implemented unless a corresponding test file and workflow prove it.
-- MIDI queue tests are project-local. Shared MIDI transport evidence does not establish queue correctness or sampler voice behavior.
+- MIDI queue and key-routing tests are project-local. Source review confirms captured Note On/Off ownership, forced release, inbound note consumption without thru echo, and mocked queue-pressure cases. See `docs/rs760-midi-key-routing-source-review.md`; none of this is physical USB/BLE evidence.
+- The PI32v2 queue probe is a compile/lowering probe, not a hardware atomicity proof.
 
 ## 6. Cross-project overlap
 
