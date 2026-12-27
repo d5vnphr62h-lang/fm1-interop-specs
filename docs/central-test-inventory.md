@@ -9,7 +9,7 @@ Exact source snapshots used for the three product source reviews:
 - Moog Modeler 55 `main`: `1d26a9df839d86fc3f7d576098d504b62ca99c76`
 - Roland S-760 × FM-1 `main`: `04d502291ac5858332b512bccf198064a9c63f97`
 
-The machine-readable catalogue's `runner_project` identifies where each existing command is actually executed; `projects` lists the consumers/scope and must not be interpreted as proof that every listed project ran the central command.
+The machine-readable catalogue's `runner_project` identifies where each existing command is actually executed; `projects` lists the consumers/scope and must not be interpreted as proof that every listed project ran the central command. Every `source_paths` entry is repository-qualified as `repository:path`, including central review documents referenced by project-local catalogue entries.
 
 ## 1. Executive summary
 
