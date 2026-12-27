@@ -13,7 +13,7 @@ SPEC.loader.exec_module(MODULE)
 class CentralCatalogueTests(unittest.TestCase):
     def setUp(self):
         self.valid = {
-            "projects": ["fm1-interop-specs"],
+            "projects": ["fm1-interop-specs", "fm1une", "moog55", "rs760-for-fm1"],
             "tests": [{
                 "id": "PRO-001", "projects": ["fm1-interop-specs"],
                 "equipment": "NONE", "layer": "L1", "status": "EXISTING-CI", "runner_project": "fm1-interop-specs",
