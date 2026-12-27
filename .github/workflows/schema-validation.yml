@@ -23,6 +23,10 @@ on:
       - "schemas/midi-transport-encoder-vectors.schema.json"
       - "test-vectors/midi-transport-encoder-vectors.json"
       - "scripts/validate_midi_transport_encoder_vectors.py"
+      - "schemas/central-test-catalogue.schema.json"
+      - "test-vectors/central-test-catalogue.json"
+      - "scripts/validate_central_test_catalogue.py"
+      - "tests/test_validate_central_test_catalogue.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
@@ -96,5 +100,12 @@ jobs:
             test-vectors/midi-transport-encoder-vectors.json
       - name: Validate MIDI transport encoder golden vectors
         run: python scripts/validate_midi_transport_encoder_vectors.py
+      - name: Validate central test catalogue structure
+        run: |
+          check-jsonschema \
+            --schemafile schemas/central-test-catalogue.schema.json \
+            test-vectors/central-test-catalogue.json
+      - name: Validate central test catalogue semantics
+        run: python scripts/validate_central_test_catalogue.py
       - name: Test MIDI validators
         run: python -m unittest discover -s tests -p "test_*.py" -v
