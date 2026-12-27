@@ -18,13 +18,18 @@
       "provenance": {
         "kind": "DOCUMENTED-PROPOSAL",
         "references": [
-          "FM1UNE project mapping proposal; not stock firmware behavior"
+          "docs/MIDI_PROTOCOL.md",
+          "web-player/app.js",
+          "Interspecs: docs/fm1une-midi-adapter-source-review.md"
         ]
       },
       "mappings": [],
       "limitations": [
-        "No physical capture establishes the source messages.",
-        "The proposed CC map must not be attributed to stock FM-1 firmware."
+        "The project protocol labels the CC map proposal v0; it is not stock FM-1 firmware behavior.",
+        "The WebPlayer implements a subset of the documented controls, while app source declares additional CC values 30–37 not fully reconciled with the protocol table.",
+        "CC 26 and CC 30 are marked proposal-only in docs/MIDI_PROTOCOL.md; CC 27 and CC 28 are documented as metadata-only and CC 29 as outbound-only.",
+        "No dedicated Web MIDI adapter automated test or browser integration test was found in the inspected project tree.",
+        "No physical FM-1 message capture or USB/BLE hardware validation is available."
       ]
     },
     {
