@@ -29,7 +29,9 @@ Profile status is not a confidence adjective. `HARDWARE-VERIFIED` requires a phy
 
 A PASS record is scoped to the listed test and environment. It must not be propagated to a downstream project, firmware or physical transport unless the evidence directly covers that exact target. Null firmware and transport fields in a CI record mean those dimensions were not tested.
 
-The register includes central Interspecs CI records with exact run URLs and commit SHAs. The expanded synthetic replay (including duplicate-ID and return-echo suppression) passed run `52108507057` on exact commit `93f98ae7f1143aabbea43c6cfdb16a934a56a4e9`. Each record states the narrow validation scope; none should be read as evidence that FM1UNE, Moog or Roland project suites were freshly executed.
+The register includes central Interspecs CI records with exact run URLs and commit SHAs. Eight central test results from run `52141046957` are recorded against its exact PR merge commit, with narrow HOST-CI limitations. Each record states the narrow validation scope; none should be read as evidence that FM1UNE, Moog or Roland project suites were freshly executed.
+
+Extended `HOST-INTEGRATION`, `PHYSICAL-TESTED` and `HARDWARE-BUILD` records must include the structured `campaign_details` object and exact `observed_at` timestamp. The semantic validator enforces campaign metadata completeness, environment class, and physical device/firmware/host/transport identity. A hardware mapping profile also requires a matching PASS physical evidence record for its exact profile and firmware identity. The current register contains no such physical records.
 
 ## Validation
 
