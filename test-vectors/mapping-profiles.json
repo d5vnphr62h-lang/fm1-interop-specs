@@ -44,15 +44,21 @@
       "provenance": {
         "kind": "PROJECT-SOURCE",
         "references": [
+          "web/fm1link.js",
           "tests/fm1link.test.js",
           "tests/fm1link.integration.test.js",
-          "tests/fm1link.autoselect.test.js"
+          "tests/fm1link.autoselect.test.js",
+          "tests/run_all.sh",
+          ".github/workflows/ci.yml",
+          "Interspecs: docs/moog-fm1link-adapter-contract.md"
         ]
       },
       "mappings": [],
       "limitations": [
-        "Host-side adapter/profile tests do not establish physical FM-1 message mappings.",
-        "Mapping rows remain empty until exact source-to-action contracts are extracted."
+        "Host-side adapter/profile tests use simulated Web MIDI ports; they do not establish physical FM-1 port enumeration or USB/BLE data-path behavior.",
+        "RemoteFM1-derived key/button/encoder conventions are explicitly unverified on hardware; no stock FM-1 firmware mapping is asserted.",
+        "Stock FM-1 V16 panel messages require observed MIDI and/or user MIDI learn; this profile does not define a universal stock mapping.",
+        "No physical capture or firmware identity is associated with this source-reviewed adapter profile."
       ]
     },
     {
