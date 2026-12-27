@@ -11,9 +11,40 @@
       "commit_sha": "7fd24c33a01bc8e22028812f977a9964d407d3ab",
       "workflow": "Validate Specification Vectors",
       "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52106865084",
-      "environment": {"kind": "CI", "host": "GitHub-hosted ubuntu-latest; Python 3.12", "firmware": null, "transport": null},
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted ubuntu-latest; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
       "observed_at": null,
-      "limitations": ["This run validates the Interspecs fixture and catalogue workflow only.", "It is not a fresh execution of any downstream project suite.", "It provides no physical FM-1, USB or BLE hardware evidence."]
+      "limitations": [
+        "This run validates the Interspecs fixture and catalogue workflow only.",
+        "It is not a fresh execution of any downstream project suite.",
+        "It provides no physical FM-1, USB or BLE hardware evidence."
+      ]
+    },
+    {
+      "record_id": "interspecs.mapping-profile-ci.52107420603",
+      "test_id": "MAP-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "2067b9a2ae378cf1a913dc2033f01af56f50feda",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52107420603",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted ubuntu-latest; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Mapping profile JSON Schema and semantic checks passed; this validates document structure, not the correctness of any physical MIDI mapping.",
+        "Profile example mapping arrays are empty and firmware mapping claims remain unverified.",
+        "No downstream project suite or physical FM-1 transport was tested by this record."
+      ]
     }
   ]
 }
