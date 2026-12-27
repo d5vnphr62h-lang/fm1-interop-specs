@@ -129,3 +129,51 @@ This is an initial source-tree inventory, not an exhaustive audit of every test 
 4. map each test to a requirement and central/proprietary boundary;
 5. separate automated, manual, documented-only, and missing tests;
 6. identify test suites that can be invoked locally without FM-1 and those requiring a real host/device.
+
+
+## 8. Exact test-file and workflow mapping (source-tree pass)
+
+This pass inspected the current `main` tree and the workflow commands for each product repository. These are source mappings, not claims that the current main branch CI was re-run in this inventory pass.
+
+### FM1UNE — `d5vnphr62h-lang/fm1une`
+
+| Test area | Exact source files | Workflow / command | Evidence boundary |
+|---|---|---|---|
+| DSP C tests | `dsp-core/tests/test_fm1_dynamics.c`, `test_fm1_eq.c`, `test_fm1_pitch.c`, `test_fm1_pitch_shifter.c`, `test_fm1_sequence.c`, `test_fm1_wasm.c` | `.github/workflows/ci.yml`: `make clean test wasm` | Native C and WASM build/test; no FM-1 physical DSP evidence |
+| WASM parity | `web-player/tests/wasm-parity.test.mjs` | `node --test web-player/tests/wasm-parity.test.mjs` | C/WASM fixture parity |
+| F0/monitor/record-bus safety | `web-player/tests/f0-detector.test.mjs` | `node --test web-player/tests/f0-detector.test.mjs` | WebPlayer behavior only |
+| Diagnostics | `web-player/tests/diag-console.test.mjs` | `node --test web-player/tests/diag-console.test.mjs` | Diagnostic validator/UI behavior |
+| Feature parity | `web-player/tests/feature-parity.test.mjs` | `node --test web-player/tests/feature-parity.test.mjs` | Declared WebPlayer feature parity contract |
+| Firmware runtime adapter | `firmware/tests/test_fm1_firmware_runtime.c` | Present in source tree; exact CI invocation not established from the inspected workflow file | Do not label CI-covered until command is verified |
+
+Two workflows overlap: `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci.yml`. The latter repeats syntax, native/WASM and selected WebPlayer tests but omits preset schema, sanitizer and diagnostics checks. Consolidation is not proposed here; it needs separate owner review.
+
+### Moog Modeler 55 — `d5vnphr62h-lang/moog55`
+
+| Test area | Exact source files | Workflow / command | Evidence boundary |
+|---|---|---|---|
+| Full host suite | `tests/run_all.sh` | `.github/workflows/ci.yml`: `sh tests/run_all.sh` | Full project host suite; not physical FM-1 validation |
+| Engine / parity | `tests/engine.test.js`, `tests/parity.js`, `tests/parity_v2.js`, `tests/parity_v3.js`, `tests/fidelity.js` | Invoked by `tests/run_all.sh` | M55 C/JS engine behavior and parity |
+| Filter / voice / performance | `tests/c_filter_stability.c`, `tests/c_voice_steal.c`, `tests/c_perf.c` | Invoked by `tests/run_all.sh` | Engine stability and host benchmark |
+| Patch / transport | `tests/patches.test.js`, `tests/transport.test.js` | Invoked by `tests/run_all.sh` | M55 patch and transport semantics |
+| FM1LINK profile / routing | `tests/fm1link.test.js`, `tests/fm1link.integration.test.js`, `tests/fm1link.autoselect.test.js` | Invoked by `tests/run_all.sh` | Host-side adapter/profile tests; not physical USB/BLE proof |
+| UI smoke | `tests/ui_smoke.py` | Optional/headless path within suite; exact CI environment dependency to be checked | Browser UI smoke only |
+
+### Roland S-760 × FM-1 — `d5vnphr62h-lang/rs760-for-fm1`
+
+| Test area | Exact source files | Workflow / command | Evidence boundary |
+|---|---|---|---|
+| PCM, key-state, app-key, format, audio command and sample page | `tests/s760_pcm_test.c`, `s760_key_state_test.c`, `s760_app_key_test.c`, `s760_format_test.c`, `s760_audio_cmd_test.c`, `s760_sample_page_test.c` | `.github/workflows/s760-pcm-host-tests.yml`: `sh tests/run_s760_pcm_tests.sh` | Strict C99 host tests |
+| Sample pack validation | `tests/test_s760_sample_pack.py` | Invoked by `tests/run_s760_pcm_tests.sh` | Python archive/manifest/slot-image validation |
+| Deterministic PCM benchmark | `tests/s760_pcm_bench.c`, `tests/run_pcm_benchmark.sh` | `.github/workflows/s760-pcm-host-tests.yml`: `sh tests/run_pcm_benchmark.sh` | Host benchmark only; not target timing |
+| Sanitizers | PCM, key-state and app-key C tests | Same host workflow, ASan/UBSan commands | Host memory/undefined-behavior checks |
+| PI32v2 target compile/link smoke | `tests/s760_midi_queue_target_probe.c`, `tests/s760_pcm_link_probe.c`, `tests/s760_audio_cmd_link_probe.c`, target workflow source | `.github/workflows/s760-pi32v2-compile-smoke.yml` | Toolchain/compile/link evidence; not physical device execution |
+| Browser layout | `tests/browser/s760_responsive_layout.py` | Separate browser smoke path; exact CI workflow invocation not confirmed in inspected workflow files | Layout only |
+
+### Inventory corrections and confidence
+
+- The FM1UNE firmware runtime test exists, but its inclusion in the inspected CI commands was not proven. It is marked source-present, CI-invocation-unverified.
+- FM1UNE has two overlapping WebPlayer CI workflows. They are inventoried separately, not silently merged.
+- Moog's FM1LINK tests are implementation-specific host tests and do not prove physical MIDI port enumeration or transport behavior.
+- Roland's PI32v2 compile/link smoke is distinct from host C99 tests and from hardware execution.
+- Project CI status must always be queried for the exact commit being evaluated; this source inventory is not a live green-status report.
