@@ -546,6 +546,29 @@
       "status": "EXISTING-CI",
       "expected": "Pinned PI32v2 toolchain compile/link smoke passes with unresolved-symbol and forbidden-helper checks.",
       "limitations": "Toolchain and object/link evidence only; not physical FM-1 hardware execution or firmware flash validation."
+    },
+    {
+      "id": "FM1UNE-MIDI-001",
+      "title": "FM1UNE WebPlayer MIDI adapter source contract",
+      "class": "MAPPING",
+      "layer": "L0-L1",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "docs/MIDI_PROTOCOL.md",
+        "web-player/app.js",
+        ".github/workflows/ci.yml",
+        ".github/workflows/fm1u-ci.yml",
+        "docs/fm1une-midi-adapter-source-review.md"
+      ],
+      "execution": "DOCUMENTED-ONLY: source review; no dedicated Web MIDI adapter test file or browser integration test exists in the inspected tree",
+      "status": "DOCUMENTED-ONLY",
+      "expected": "Documented channel-1 note/CC behavior, first-output/all-input selection, input CC UI updates, on-screen note output and explicit unimplemented/proposal-only controls are traceable to source.",
+      "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
     }
   ]
 }
