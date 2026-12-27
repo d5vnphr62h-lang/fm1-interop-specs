@@ -18,7 +18,8 @@
     "transport_scope": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["USB-MIDI", "BLE-MIDI", "VIRTUAL-MIDI", "SYNTHETIC"]}},
     "provenance": {"type": "object", "additionalProperties": false, "required": ["kind", "references"], "properties": {
       "kind": {"enum": ["PROJECT-SOURCE", "DOCUMENTED-PROPOSAL", "SYNTHETIC-FIXTURE", "PHYSICAL-CAPTURE", "UNKNOWN"]},
-      "references": {"type": "array", "items": {"type": "string"}}
+      "references": {"type": "array", "items": {"type": "string"}},
+      "source_commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
     }},
     "mappings": {"type": "array", "items": {"$ref": "#/$defs/mapping"}},
     "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 8}}
