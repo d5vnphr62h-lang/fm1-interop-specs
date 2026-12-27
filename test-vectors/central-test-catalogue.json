@@ -21,9 +21,9 @@
         "fm1-interop-specs"
       ],
       "source_paths": [
-        "schemas/v0.3-vectors.schema.json",
-        "test-vectors/v0.3-vectors.json",
-        "scripts/validate_v03_vectors.py"
+        "fm1-interop-specs:schemas/v0.3-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/v0.3-vectors.json",
+        "fm1-interop-specs:scripts/validate_v03_vectors.py"
       ],
       "execution": "python scripts/validate_v03_vectors.py",
       "status": "EXISTING-CI",
@@ -43,8 +43,8 @@
         "fm1-interop-specs"
       ],
       "source_paths": [
-        "test-vectors/v0.2-stream-vectors.json",
-        "scripts/validate_stream_vectors.py"
+        "fm1-interop-specs:test-vectors/v0.2-stream-vectors.json",
+        "fm1-interop-specs:scripts/validate_stream_vectors.py"
       ],
       "execution": "python scripts/validate_stream_vectors.py",
       "status": "EXISTING-CI",
@@ -67,8 +67,8 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "test-vectors/midi-1.0-event-vectors.json",
-        "scripts/validate_midi_vectors.py"
+        "fm1-interop-specs:test-vectors/midi-1.0-event-vectors.json",
+        "fm1-interop-specs:scripts/validate_midi_vectors.py"
       ],
       "execution": "python scripts/validate_midi_vectors.py",
       "status": "EXISTING-CI",
@@ -91,10 +91,10 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "test-vectors/midi-transport-vectors.json",
-        "test-vectors/midi-transport-encoder-vectors.json",
-        "scripts/validate_midi_transport_vectors.py",
-        "scripts/validate_midi_transport_encoder_vectors.py"
+        "fm1-interop-specs:test-vectors/midi-transport-vectors.json",
+        "fm1-interop-specs:test-vectors/midi-transport-encoder-vectors.json",
+        "fm1-interop-specs:scripts/validate_midi_transport_vectors.py",
+        "fm1-interop-specs:scripts/validate_midi_transport_encoder_vectors.py"
       ],
       "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
       "status": "EXISTING-CI",
@@ -117,10 +117,10 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "test-vectors/midi-transport-vectors.json",
-        "test-vectors/midi-transport-encoder-vectors.json",
-        "scripts/validate_midi_transport_vectors.py",
-        "scripts/validate_midi_transport_encoder_vectors.py"
+        "fm1-interop-specs:test-vectors/midi-transport-vectors.json",
+        "fm1-interop-specs:test-vectors/midi-transport-encoder-vectors.json",
+        "fm1-interop-specs:scripts/validate_midi_transport_vectors.py",
+        "fm1-interop-specs:scripts/validate_midi_transport_encoder_vectors.py"
       ],
       "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
       "status": "EXISTING-CI",
@@ -143,10 +143,10 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "schemas/mapping-profiles.schema.json",
-        "schemas/mapping-profile.schema.json",
-        "test-vectors/mapping-profiles.json",
-        "scripts/validate_mapping_evidence.py"
+        "fm1-interop-specs:schemas/mapping-profiles.schema.json",
+        "fm1-interop-specs:schemas/mapping-profile.schema.json",
+        "fm1-interop-specs:test-vectors/mapping-profiles.json",
+        "fm1-interop-specs:scripts/validate_mapping_evidence.py"
       ],
       "execution": "check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json",
       "status": "EXISTING-CI",
@@ -169,11 +169,11 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "schemas/mapping-replay-vectors.schema.json",
-        "test-vectors/mapping-replay-vectors.json",
-        "scripts/replay_mapping_vectors.py",
-        "tests/test_replay_mapping_vectors.py",
-        ".github/workflows/schema-validation.yml"
+        "fm1-interop-specs:schemas/mapping-replay-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/mapping-replay-vectors.json",
+        "fm1-interop-specs:scripts/replay_mapping_vectors.py",
+        "fm1-interop-specs:tests/test_replay_mapping_vectors.py",
+        "fm1-interop-specs:.github/workflows/schema-validation.yml"
       ],
       "execution": "check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json && python scripts/replay_mapping_vectors.py",
       "status": "EXISTING-CI",
@@ -195,7 +195,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-inventory.md"
+        "fm1-interop-specs:docs/central-test-inventory.md"
       ],
       "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
       "status": "PROPOSED",
@@ -216,7 +216,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-inventory.md"
+        "fm1-interop-specs:docs/central-test-inventory.md"
       ],
       "execution": "PROPOSED: map each project-local routing test to this central ID after exact source/command review",
       "status": "PROPOSED",
@@ -236,7 +236,7 @@
         "moog55"
       ],
       "source_paths": [
-        "docs/standard-midi-host-compatibility.md"
+        "fm1-interop-specs:docs/standard-midi-host-compatibility.md"
       ],
       "execution": "PROPOSED: host-side capability probe",
       "status": "PROPOSED",
@@ -257,7 +257,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/standard-midi-host-compatibility.md"
+        "fm1-interop-specs:docs/standard-midi-host-compatibility.md"
       ],
       "execution": "PROPOSED: versioned host capability campaign",
       "status": "DOCUMENTED-ONLY",
@@ -278,7 +278,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-catalogue.md"
+        "fm1-interop-specs:docs/central-test-catalogue.md"
       ],
       "execution": "PROPOSED: host virtual-port loopback harness",
       "status": "PROPOSED",
@@ -299,7 +299,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/host-validation-run-sheet.md"
+        "fm1-interop-specs:docs/host-validation-run-sheet.md"
       ],
       "execution": "Manual run sheet; record device, firmware, host and raw traces",
       "status": "NOT-RUN",
@@ -320,7 +320,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/host-validation-run-sheet.md"
+        "fm1-interop-specs:docs/host-validation-run-sheet.md"
       ],
       "execution": "Manual run sheet; capture GATT UUIDs, properties, negotiated ATT MTU and traces",
       "status": "NOT-RUN",
@@ -341,7 +341,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/host-validation-run-sheet.md"
+        "fm1-interop-specs:docs/host-validation-run-sheet.md"
       ],
       "execution": "Manual capture of keys, buttons, encoders and master control",
       "status": "NOT-RUN",
@@ -362,7 +362,7 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "docs/central-test-catalogue.md"
+        "fm1-interop-specs:docs/central-test-catalogue.md"
       ],
       "execution": "PROPOSED: project-specific end-to-end campaign",
       "status": "NOT-RUN",
@@ -381,13 +381,16 @@
         "fm1une"
       ],
       "source_paths": [
-        "dsp-core/tests/test_fm1_dynamics.c",
-        "dsp-core/tests/test_fm1_eq.c",
-        "dsp-core/tests/test_fm1_pitch.c",
-        "dsp-core/tests/test_fm1_pitch_shifter.c",
-        "dsp-core/tests/test_fm1_sequence.c",
-        "dsp-core/tests/test_fm1_wasm.c",
-        ".github/workflows/ci.yml"
+        "fm1une:dsp-core/tests/test_fm1_dynamics.c",
+        "fm1une:dsp-core/tests/test_fm1_eq.c",
+        "fm1une:dsp-core/tests/test_fm1_pitch.c",
+        "fm1une:dsp-core/tests/test_fm1_pitch_shifter.c",
+        "fm1une:dsp-core/tests/test_fm1_sequence.c",
+        "fm1une:dsp-core/tests/test_fm1_wasm.c",
+        "fm1une:.github/workflows/ci.yml",
+        "fm1une:Makefile",
+        "fm1une:firmware/portable/fm1_firmware_runtime.c",
+        "fm1une:firmware/tests/test_fm1_firmware_runtime.c"
       ],
       "execution": "make clean test wasm",
       "status": "EXISTING-CI",
@@ -407,10 +410,10 @@
         "fm1une"
       ],
       "source_paths": [
-        "web-player/tests/f0-detector.test.mjs",
-        "web-player/tests/feature-parity.test.mjs",
-        "web-player/tests/diag-console.test.mjs",
-        ".github/workflows/ci.yml"
+        "fm1une:web-player/tests/f0-detector.test.mjs",
+        "fm1une:web-player/tests/feature-parity.test.mjs",
+        "fm1une:web-player/tests/diag-console.test.mjs",
+        "fm1une:.github/workflows/ci.yml"
       ],
       "execution": "node --test web-player/tests/f0-detector.test.mjs web-player/tests/feature-parity.test.mjs web-player/tests/diag-console.test.mjs",
       "status": "EXISTING-CI",
@@ -430,14 +433,14 @@
         "moog55"
       ],
       "source_paths": [
-        "tests/run_all.sh",
-        "tests/engine.test.js",
-        "tests/parity.js",
-        "tests/parity_v2.js",
-        "tests/parity_v3.js",
-        "tests/c_filter_stability.c",
-        "tests/c_voice_steal.c",
-        ".github/workflows/ci.yml"
+        "moog55:tests/run_all.sh",
+        "moog55:tests/engine.test.js",
+        "moog55:tests/parity.js",
+        "moog55:tests/parity_v2.js",
+        "moog55:tests/parity_v3.js",
+        "moog55:tests/c_filter_stability.c",
+        "moog55:tests/c_voice_steal.c",
+        "moog55:.github/workflows/ci.yml"
       ],
       "execution": "sh tests/run_all.sh",
       "status": "EXISTING-CI",
@@ -457,13 +460,13 @@
         "moog55"
       ],
       "source_paths": [
-        "web/fm1link.js",
-        "tests/fm1link.test.js",
-        "tests/fm1link.integration.test.js",
-        "tests/fm1link.autoselect.test.js",
-        "tests/run_all.sh",
-        ".github/workflows/ci.yml",
-        "docs/moog-fm1link-adapter-contract.md"
+        "moog55:web/fm1link.js",
+        "moog55:tests/fm1link.test.js",
+        "moog55:tests/fm1link.integration.test.js",
+        "moog55:tests/fm1link.autoselect.test.js",
+        "moog55:tests/run_all.sh",
+        "moog55:.github/workflows/ci.yml",
+        "fm1-interop-specs:docs/moog-fm1link-adapter-contract.md"
       ],
       "execution": "sh tests/run_all.sh",
       "status": "EXISTING-CI",
@@ -483,13 +486,13 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "tests/s760_pcm_test.c",
-        "tests/s760_key_state_test.c",
-        "tests/s760_app_key_test.c",
-        "tests/s760_audio_cmd_test.c",
-        "tests/s760_sample_page_test.c",
-        "tests/run_s760_pcm_tests.sh",
-        ".github/workflows/s760-pcm-host-tests.yml"
+        "rs760-for-fm1:tests/s760_pcm_test.c",
+        "rs760-for-fm1:tests/s760_key_state_test.c",
+        "rs760-for-fm1:tests/s760_app_key_test.c",
+        "rs760-for-fm1:tests/s760_audio_cmd_test.c",
+        "rs760-for-fm1:tests/s760_sample_page_test.c",
+        "rs760-for-fm1:tests/run_s760_pcm_tests.sh",
+        "rs760-for-fm1:.github/workflows/s760-pcm-host-tests.yml"
       ],
       "execution": "sh tests/run_s760_pcm_tests.sh",
       "status": "EXISTING-CI",
@@ -509,9 +512,9 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "tests/test_s760_sample_pack.py",
-        "tests/s760_format_test.c",
-        "tests/run_s760_pcm_tests.sh"
+        "rs760-for-fm1:tests/test_s760_sample_pack.py",
+        "rs760-for-fm1:tests/s760_format_test.c",
+        "rs760-for-fm1:tests/run_s760_pcm_tests.sh"
       ],
       "execution": "python3 tests/test_s760_sample_pack.py (also invoked by sh tests/run_s760_pcm_tests.sh)",
       "status": "EXISTING-CI",
@@ -531,9 +534,9 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "tests/s760_pcm_bench.c",
-        "tests/run_pcm_benchmark.sh",
-        ".github/workflows/s760-pcm-host-tests.yml"
+        "rs760-for-fm1:tests/s760_pcm_bench.c",
+        "rs760-for-fm1:tests/run_pcm_benchmark.sh",
+        "rs760-for-fm1:.github/workflows/s760-pcm-host-tests.yml"
       ],
       "execution": "sh tests/run_pcm_benchmark.sh",
       "status": "EXISTING-CI",
@@ -553,10 +556,10 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        ".github/workflows/s760-pi32v2-compile-smoke.yml",
-        "tests/s760_midi_queue_target_probe.c",
-        "tests/s760_pcm_link_probe.c",
-        "tests/s760_audio_cmd_link_probe.c"
+        "rs760-for-fm1:.github/workflows/s760-pi32v2-compile-smoke.yml",
+        "rs760-for-fm1:tests/s760_midi_queue_target_probe.c",
+        "rs760-for-fm1:tests/s760_pcm_link_probe.c",
+        "rs760-for-fm1:tests/s760_audio_cmd_link_probe.c"
       ],
       "execution": "GitHub Actions workflow: s760-pi32v2-compile-smoke.yml",
       "status": "EXISTING-CI",
@@ -576,11 +579,11 @@
         "fm1une"
       ],
       "source_paths": [
-        "docs/MIDI_PROTOCOL.md",
-        "web-player/app.js",
-        ".github/workflows/ci.yml",
-        ".github/workflows/fm1u-ci.yml",
-        "docs/fm1une-midi-adapter-source-review.md"
+        "fm1une:docs/MIDI_PROTOCOL.md",
+        "fm1une:web-player/app.js",
+        "fm1une:.github/workflows/ci.yml",
+        "fm1une:.github/workflows/fm1u-ci.yml",
+        "fm1-interop-specs:docs/fm1une-midi-adapter-source-review.md"
       ],
       "execution": "DOCUMENTED-ONLY: source review; no dedicated Web MIDI adapter test file or browser integration test exists in the inspected tree",
       "status": "DOCUMENTED-ONLY",
@@ -599,15 +602,15 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "firmware/fm1/s760_fm1_app.c",
-        "firmware/common/s760_key_state.h",
-        "tests/s760_app_key_test.c",
-        "tests/s760_key_state_test.c",
-        "tests/s760_midi_queue_target_probe.c",
-        "tests/run_s760_pcm_tests.sh",
-        ".github/workflows/s760-pcm-host-tests.yml",
-        ".github/workflows/s760-pi32v2-compile-smoke.yml",
-        "docs/rs760-midi-key-routing-source-review.md"
+        "rs760-for-fm1:firmware/fm1/s760_fm1_app.c",
+        "rs760-for-fm1:firmware/common/s760_key_state.h",
+        "rs760-for-fm1:tests/s760_app_key_test.c",
+        "rs760-for-fm1:tests/s760_key_state_test.c",
+        "rs760-for-fm1:tests/s760_midi_queue_target_probe.c",
+        "rs760-for-fm1:tests/run_s760_pcm_tests.sh",
+        "rs760-for-fm1:.github/workflows/s760-pcm-host-tests.yml",
+        "rs760-for-fm1:.github/workflows/s760-pi32v2-compile-smoke.yml",
+        "fm1-interop-specs:docs/rs760-midi-key-routing-source-review.md"
       ],
       "execution": "sh tests/run_s760_pcm_tests.sh; PI32v2 queue idiom compile probe runs in .github/workflows/s760-pi32v2-compile-smoke.yml",
       "status": "EXISTING-PROJECT-TESTS",
@@ -630,10 +633,10 @@
         "rs760-for-fm1"
       ],
       "source_paths": [
-        "schemas/adapter-lifecycle-vectors.schema.json",
-        "test-vectors/adapter-lifecycle-vectors.json",
-        "scripts/adapter_lifecycle_contract.py",
-        "tests/test_adapter_lifecycle_contract.py"
+        "fm1-interop-specs:schemas/adapter-lifecycle-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/adapter-lifecycle-vectors.json",
+        "fm1-interop-specs:scripts/adapter_lifecycle_contract.py",
+        "fm1-interop-specs:tests/test_adapter_lifecycle_contract.py"
       ],
       "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
       "status": "EXISTING-CI",
