@@ -94,4 +94,6 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [FM1UNE MIDI adapter source review](docs/fm1une-midi-adapter-source-review.md)
 - [Roland FM-1 MIDI key-routing source review](docs/rs760-midi-key-routing-source-review.md)
 
+- [Moog WebPlayer/firmware parity post-mortem and cross-project lessons](docs/moog55-webplayer-firmware-parity-review-2026-12-27.md)
+
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
