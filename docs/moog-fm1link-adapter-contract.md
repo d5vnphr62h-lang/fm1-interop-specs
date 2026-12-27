@@ -1,6 +1,7 @@
 # Moog FM1LINK adapter contract — source review
 
 **Evidence class:** PROJECT-SOURCE / SOURCE-REVIEWED  
+**Reviewed repository:** `d5vnphr62h-lang/moog55`, default branch `main`. **Exact source snapshot:** `1d26a9df839d86fc3f7d576098d504b62ca99c76`.
 **Review scope:** Moog Modeler 55 host-side FM1LINK adapter source and its three focused Node.js test files.  
 **Physical hardware status:** NOT VERIFIED.
 
