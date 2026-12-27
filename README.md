@@ -88,5 +88,6 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Evidence register](test-vectors/evidence-register.json) and [evidence schema](schemas/evidence-register.schema.json)
 - [Synthetic mapping replay vectors](test-vectors/mapping-replay-vectors.json) and [replay schema](schemas/mapping-replay-vectors.schema.json)
 - [Moog FM1LINK source-reviewed adapter contract](docs/moog-fm1link-adapter-contract.md)
+- [FM1UNE MIDI adapter source review](docs/fm1une-midi-adapter-source-review.md)
 
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
