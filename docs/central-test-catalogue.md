@@ -149,3 +149,30 @@ A mapping simulator can run without FM-1 using synthetic event vectors. A physic
 ## 7. Explicit non-goals
 
 The catalogue does not merge or replace project test suites, create a universal mapping, infer physical behavior from simulation, claim that every DAW supports bidirectional MIDI, or imply firmware is flashable. A central test ID is a traceability handle, not a certification label.
+
+
+## 8. Exact project-suite catalogue entries
+
+The machine-readable catalogue now includes these project-local suites, mapped to exact source paths and CI commands observed on each repository's current `main` branch:
+
+| Central ID | Project | Exact command / workflow | Layer | Equipment |
+|---|---|---|---|---|
+| FM1UNE-DSP-001 | FM1UNE | `make clean test wasm` via `.github/workflows/ci.yml` | L1–L2 | NONE |
+| FM1UNE-WEB-001 | FM1UNE | Node test files for F0/monitor, feature parity and diagnostics | L1–L2 | NONE |
+| M55-ENG-001 | Moog 55 | `sh tests/run_all.sh` via `.github/workflows/ci.yml` | L1–L2 | NONE |
+| M55-FM1-001 | Moog 55 | FM1LINK profile, integration and autoselect tests within `tests/run_all.sh` | L1–L2 | NONE |
+| S760-PCM-001 | Roland S-760 | `sh tests/run_s760_pcm_tests.sh` | L1–L2 | NONE |
+| S760-FMT-001 | Roland S-760 | `python3 tests/test_s760_sample_pack.py`, also called by the PCM runner | L1–L2 | NONE |
+| S760-PERF-001 | Roland S-760 | `sh tests/run_pcm_benchmark.sh` | L2 | NONE |
+| S760-TARGET-001 | Roland S-760 | `s760-pi32v2-compile-smoke.yml` | L2 | TARGET_TOOLCHAIN |
+
+These entries are not new test implementations. They are stable cross-project references to existing project suites. Their result must still be taken from the project's own workflow on the exact commit.
+
+The central preflight classifier has separate groups for:
+- no-device central CI-ready tests;
+- host-required tests;
+- FM-1 hardware-required tests;
+- target-toolchain-required tests;
+- project mapping/catalogue follow-up.
+
+This prevents a PI32v2 compile check from being confused with a physical FM-1 test, and prevents host-only tests from being reported as hardware passes.
