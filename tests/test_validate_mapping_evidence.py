@@ -10,7 +10,7 @@ SPEC.loader.exec_module(MODULE)
 class MappingEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.mapping = {"profiles": [{"profile_id":"p.one","status":"PROPOSED","provenance":{"kind":"DOCUMENTED-PROPOSAL"},"firmware_scope":{"identity_status":"UNKNOWN"},"mappings":[]}]}
-        self.evidence = {"records": [{"record_id":"e.one","test_id":"PRO-001","evidence_class":"HOST-CI","result":"PASS","environment":{"kind":"CI"},"limitations":["scope limited"]}]}
+        self.evidence = {"records": [{"record_id":"e.one","test_id":"PRO-001","project":"fm1-interop-specs","evidence_class":"HOST-CI","result":"PASS","environment":{"kind":"CI"},"limitations":["scope limited"]}]}
         self.catalogue = {"tests":[{"id":"PRO-001","projects":["fm1-interop-specs"]}]}
 
     def test_valid_records_pass(self):
