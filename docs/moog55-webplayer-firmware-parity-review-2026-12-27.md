@@ -59,7 +59,7 @@ That is meaningful source/build/test evidence. It does not prove that every modu
 | Target package [#212](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026448833) | Same candidate SHA | Target job PASS; FM1Kit audit job CANCELLED | A \`m55pocket.fwsc\` package was built. The package SHA-256 is \`a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9\`. |
 | Separate FM1Kit audit [#214](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52032461281) | Runner-fix branch \`bd52f6f64c5604485295b7f980fc5f5052cb32bd\`; same package SHA-256 | PASS | Static package identity, chip/checksum, flash-sector safety and recovery-path audit passed for the byte-identical package. The audit run was not executed from PR #150's source branch. |
 
-The candidate remains Draft/HOLD. The package build and static audit do not test physical screen rendering, encoder behavior, audio output, MIDI round-trip, target CPU timing or actual module sound on an FM-1. The host simulator cannot establish those physical outcomes. The release metadata was also recorded as incomplete in the candidate evidence register.
+The candidate remains Draft/HOLD. The owner has confirmed that package SHA-256 `a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9` is the package installed on the FM-1 for the newly reported observations. The package build and static audit do not test physical screen rendering, encoder behavior, audio output, MIDI round-trip, target CPU timing or actual module sound on an FM-1. The host simulator cannot establish those physical outcomes. The release metadata was also recorded as incomplete in the candidate evidence register.
 
 ## 4. Root-cause candidates for the reported control failure
 
@@ -70,7 +70,7 @@ These are source-supported hypotheses, not a claim that the user's flashed unit 
 3. **MIDI contract mismatch:** generic controller CCs are ignored unless they match channel 16 / CC40–54. The WebPlayer's Learn feature can bind other CCs; the firmware cannot in this candidate.
 4. **Direction confusion:** the panel's outbound CC16–22 map is not the same as the inbound synth parameter map. Seeing outbound encoder messages does not prove that incoming controller knobs can control the synth.
 5. **DSP exposure gap:** a module may be compiled and unit-tested while its controls, patch representation or routing are absent/incomplete in the firmware app.
-6. **Binary identity uncertainty:** without the flashed package SHA/build identity, the source candidate cannot be assumed to be the exact firmware observed by the owner.
+6. **Binary identity:** this uncertainty is now resolved for the newly reported observation: the owner identifies the installed package as SHA-256 `a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9`, the package produced by the PR #150 candidate build. This ties the report to that package identity; it does not upgrade the build/static-audit evidence into physical acceptance.
 
 ## 5. Transfer to FM Tune and Roland S-760
 
@@ -101,3 +101,18 @@ Each project owns its own implementation tests and expected mapping. The central
 ## 7. Governance
 
 Moog PR #150 remains Draft/HOLD. FM Tune PR #23/#24 and Roland PR #29 remain independent Draft workstreams. This review changes only the central Interspecs documentation/catalogue. It does not alter product code, merge any PR, flash firmware, change licences or claim physical validation.
+
+
+## 8. Owner follow-up — physical feature visibility without control (2026-12-27)
+
+The owner reports that the installed firmware exposes and visibly displays multiple function pages, so the functions are not simply absent from the screen. However, the physical rotary encoders do not change the selected parameters as expected from the WebPlayer, and the functions do not produce the expected audible parameter changes. The owner identifies the installed package as SHA-256 `a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9`.
+
+This narrows the next investigation from general feature discovery to the full control chain:
+
+1. page/context selection and the active four-parameter assignment;
+2. EDIT gate and encoder-delta consumption;
+3. parameter target resolution and mutation;
+4. DSP/runtime handoff;
+5. display feedback and audible output.
+
+The report is owner-provided physical observation, not an instrumented MIDI trace or repeatable acceptance run. Keep its result as **reported FAIL / evidence incomplete** until the specific page, EDIT state, encoder, before/after values and output observation are captured in a structured run. Do not infer that every page or module fails identically.
