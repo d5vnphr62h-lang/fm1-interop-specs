@@ -10,7 +10,7 @@ Plaits declares a 16,384-byte `shared_buffer` in its firmware entry point and co
 
 The important mechanism is not “all engine memory is shared” but **overlapping allocation of engine-specific scratch whose lifetimes are mutually exclusive**. Engine objects and their ordinary member state still exist independently. The 16 KiB figure is a Plaits implementation fact, not a recommended or proven FM-1 allocation size.
 
-The firmware entry point also uses a region at the end of `shared_buffer` for the user-data receiver. This is an important reminder: a shared array may contain subregions with different owners/lifetimes. Any adaptation must calculate boundaries and prove non-overlap; it must not assume the entire array is an unrestricted arena.
+The firmware entry point also points the user-data receiver at the final `UserData::SIZE` bytes of the same array (`UserData::SIZE` is 0x800 = 2 KiB). The `BufferAllocator` is constructed over the full 16 KiB, rather than visibly being capped to the preceding 14 KiB in `plaits.cc`. Therefore the source establishes the shared-engine reset pattern, but it does **not** by itself prove a statically disjoint 14 KiB/2 KiB partition. The maximum allocator high-water mark and possible temporal/physical overlap with the receiver buffer must be checked in the actual engine allocation sizes and transfer lifecycle before treating the whole pattern as a safe template. This is a useful audit point, not a claim that Plaits has a confirmed overlap bug.
 
 ## 2. Memory classes to distinguish
 
