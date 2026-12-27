@@ -29,6 +29,13 @@ on:
       - "scripts/central_preflight.py"
       - "tests/test_central_preflight.py"
       - "tests/test_validate_central_test_catalogue.py"
+      - "schemas/mapping-profile.schema.json"
+      - "schemas/mapping-profiles.schema.json"
+      - "test-vectors/mapping-profiles.json"
+      - "schemas/evidence-register.schema.json"
+      - "test-vectors/evidence-register.json"
+      - "scripts/validate_mapping_evidence.py"
+      - "tests/test_validate_mapping_evidence.py"
       - ".github/workflows/schema-validation.yml"
   pull_request:
     paths:
@@ -111,5 +118,13 @@ jobs:
         run: python scripts/validate_central_test_catalogue.py
       - name: Generate central no-device preflight classification
         run: python scripts/central_preflight.py
+      - name: Validate mapping profile catalogue
+        run: |
+          check-jsonschema --schemafile schemas/mapping-profiles.schema.json test-vectors/mapping-profiles.json
+          check-jsonschema --schemafile schemas/mapping-profile.schema.json test-vectors/mapping-profiles.json --check-metaschema
+      - name: Validate central evidence register
+        run: check-jsonschema --schemafile schemas/evidence-register.schema.json test-vectors/evidence-register.json
+      - name: Validate mapping and evidence semantics
+        run: python scripts/validate_mapping_evidence.py
       - name: Test MIDI validators
         run: python -m unittest discover -s tests -p "test_*.py" -v
