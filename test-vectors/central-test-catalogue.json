@@ -1,0 +1,357 @@
+{
+  "catalogue_version": "0.1.0-draft",
+  "status": "proposed",
+  "evidence_policy": "A catalogue entry defines a test; it is not evidence that the test has run.",
+  "projects": [
+    "fm1-interop-specs",
+    "fm1une",
+    "moog55",
+    "rs760-for-fm1"
+  ],
+  "tests": [
+    {
+      "id": "PRO-001",
+      "title": "SysEx v0.3 schema and scenario validation",
+      "class": "PROTOCOL",
+      "layer": "L0-L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs"
+      ],
+      "source_paths": [
+        "schemas/v0.3-vectors.schema.json",
+        "test-vectors/v0.3-vectors.json",
+        "scripts/validate_v03_vectors.py"
+      ],
+      "execution": "python scripts/validate_v03_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Schema and all declared v0.3 scenarios validate.",
+      "limitations": "Fixture validation only; not production parser or firmware conformance."
+    },
+    {
+      "id": "PRO-002",
+      "title": "SysEx stream and malformed sequence validation",
+      "class": "PROTOCOL",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs"
+      ],
+      "source_paths": [
+        "test-vectors/v0.2-stream-vectors.json",
+        "scripts/validate_stream_vectors.py"
+      ],
+      "execution": "python scripts/validate_stream_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Valid streams replay and invalid/incomplete streams reject according to the fixture profile.",
+      "limitations": "Historical v0.2 stream fixtures; do not treat as v0.3 compatibility."
+    },
+    {
+      "id": "MIDI-001",
+      "title": "Logical MIDI 1.0 event semantics",
+      "class": "PROTOCOL",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "test-vectors/midi-1.0-event-vectors.json",
+        "scripts/validate_midi_vectors.py"
+      ],
+      "execution": "python scripts/validate_midi_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Declared MIDI event and stream vectors produce expected logical events.",
+      "limitations": "Does not test any project's live MIDI adapter."
+    },
+    {
+      "id": "USB-001",
+      "title": "USB-MIDI Event Packet encoder/decoder fixtures",
+      "class": "TRANSPORT",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "test-vectors/midi-transport-vectors.json",
+        "test-vectors/midi-transport-encoder-vectors.json",
+        "scripts/validate_midi_transport_vectors.py",
+        "scripts/validate_midi_transport_encoder_vectors.py"
+      ],
+      "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Supported packet bytes and fixture decodes match the declared profile.",
+      "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test."
+    },
+    {
+      "id": "BLE-001",
+      "title": "BLE-MIDI packet, timestamp and ATT payload fixtures",
+      "class": "TRANSPORT",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "test-vectors/midi-transport-vectors.json",
+        "test-vectors/midi-transport-encoder-vectors.json",
+        "scripts/validate_midi_transport_vectors.py",
+        "scripts/validate_midi_transport_encoder_vectors.py"
+      ],
+      "execution": "python scripts/validate_midi_transport_vectors.py && python scripts/validate_midi_transport_encoder_vectors.py",
+      "status": "EXISTING-CI",
+      "expected": "Packet timestamps, event order, SysEx framing and ATT payload boundaries match fixtures.",
+      "limitations": "No live GATT discovery, MTU negotiation or OS BLE-MIDI behavior is exercised."
+    },
+    {
+      "id": "MAP-001",
+      "title": "Project mapping profile structural validation",
+      "class": "MAPPING",
+      "layer": "L0-L1",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-catalogue.md"
+      ],
+      "execution": "PROPOSED: add mapping profile schema and validator",
+      "status": "PROPOSED",
+      "expected": "Each mapping has explicit firmware scope, event source, destination, transform and implementation status.",
+      "limitations": "Profiles must remain separate by project and exact firmware family."
+    },
+    {
+      "id": "MAP-002",
+      "title": "Synthetic mapping event replay",
+      "class": "MAPPING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-catalogue.md"
+      ],
+      "execution": "PROPOSED: replay synthetic events against each project's mapping adapter",
+      "status": "PROPOSED",
+      "expected": "Input event produces the exact declared project action without unintended echo.",
+      "limitations": "Simulation does not prove what physical FM-1 firmware emits."
+    },
+    {
+      "id": "ROUTE-001",
+      "title": "MIDI note ownership and Note Off pairing",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-inventory.md"
+      ],
+      "execution": "Project-local test command; exact command to be linked per repository revision",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "Note Off is routed to the owner captured at Note On; no stuck notes after state changes.",
+      "limitations": "Must be verified in each project's implementation."
+    },
+    {
+      "id": "ROUTE-002",
+      "title": "MIDI echo and duplicate prevention",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-inventory.md"
+      ],
+      "execution": "Project-local test command; exact command to be linked per repository revision",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "No unintended feedback loop or duplicate event generation.",
+      "limitations": "Shared procedure does not establish project implementation correctness."
+    },
+    {
+      "id": "HOST-001",
+      "title": "Browser MIDI API capability and permission probe",
+      "class": "PLATFORM",
+      "layer": "L0-L3",
+      "equipment": "HOST",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1une",
+        "moog55"
+      ],
+      "source_paths": [
+        "docs/standard-midi-host-compatibility.md"
+      ],
+      "execution": "PROPOSED: host-side capability probe",
+      "status": "PROPOSED",
+      "expected": "Reports API presence, permission and usable runtime separately.",
+      "limitations": "Browser support must not be inferred from native OS MIDI support."
+    },
+    {
+      "id": "HOST-002",
+      "title": "Native OS MIDI capability matrix",
+      "class": "PLATFORM",
+      "layer": "L0-L3",
+      "equipment": "HOST",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/standard-midi-host-compatibility.md"
+      ],
+      "execution": "PROPOSED: versioned host capability campaign",
+      "status": "DOCUMENTED-ONLY",
+      "expected": "Each capability claim is tied to exact OS build and native API.",
+      "limitations": "Platform documentation is not an end-to-end FM-1 pairing result."
+    },
+    {
+      "id": "HOST-003",
+      "title": "Virtual MIDI loopback",
+      "class": "PLATFORM",
+      "layer": "L3",
+      "equipment": "HOST",
+      "scope": "shared",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-catalogue.md"
+      ],
+      "execution": "PROPOSED: host virtual-port loopback harness",
+      "status": "PROPOSED",
+      "expected": "Named virtual ports carry the expected sequence in both directions.",
+      "limitations": "Host-only result; no physical FM-1 evidence."
+    },
+    {
+      "id": "HW-USB-001",
+      "title": "Physical FM-1 USB-MIDI bidirectional campaign",
+      "class": "HARDWARE",
+      "layer": "L4",
+      "equipment": "FM1+HOST",
+      "scope": "shared-procedure",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/host-validation-run-sheet.md"
+      ],
+      "execution": "Manual run sheet; record device, firmware, host and raw traces",
+      "status": "NOT-RUN",
+      "expected": "Device→host and host→device pass independently with no loss, duplicate or stuck notes.",
+      "limitations": "Evidence applies only to the exact hardware, firmware, host and app tuple."
+    },
+    {
+      "id": "HW-BLE-001",
+      "title": "Physical FM-1 BLE-MIDI GATT and bidirectional campaign",
+      "class": "HARDWARE",
+      "layer": "L4",
+      "equipment": "FM1+HOST",
+      "scope": "shared-procedure",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/host-validation-run-sheet.md"
+      ],
+      "execution": "Manual run sheet; capture GATT UUIDs, properties, negotiated ATT MTU and traces",
+      "status": "NOT-RUN",
+      "expected": "Service discovery, subscription and both MIDI directions pass on the recorded combination.",
+      "limitations": "BLE pairing alone is not MIDI interoperability evidence."
+    },
+    {
+      "id": "HW-MAP-001",
+      "title": "Physical FM-1 control message capture",
+      "class": "MAPPING",
+      "layer": "L4",
+      "equipment": "FM1+HOST",
+      "scope": "firmware-specific",
+      "direction": "device-to-host",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/host-validation-run-sheet.md"
+      ],
+      "execution": "Manual capture of keys, buttons, encoders and master control",
+      "status": "NOT-RUN",
+      "expected": "Raw event traces are recorded and assigned only to the exact tested firmware profile.",
+      "limitations": "No universal stock/custom firmware mapping may be inferred."
+    },
+    {
+      "id": "E2E-001",
+      "title": "FM-1 to selected project webplayer/DAW end-to-end",
+      "class": "INTEGRATION",
+      "layer": "L5",
+      "equipment": "FM1+HOST",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "docs/central-test-catalogue.md"
+      ],
+      "execution": "PROPOSED: project-specific end-to-end campaign",
+      "status": "NOT-RUN",
+      "expected": "Named application, version, transport, direction and project feature path pass.",
+      "limitations": "A result is valid only for the named project and environment."
+    }
+  ]
+}
