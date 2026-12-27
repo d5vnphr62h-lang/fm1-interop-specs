@@ -83,5 +83,8 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Proposed central test catalogue](docs/central-test-catalogue.md)
 - [Machine-readable catalogue](test-vectors/central-test-catalogue.json) and [JSON Schema](schemas/central-test-catalogue.schema.json)
 - No-device preflight classification: `python scripts/central_preflight.py`
+- [Mapping profile and evidence register contract](docs/mapping-profile-and-evidence-register.md)
+- [Mapping profile catalogue](test-vectors/mapping-profiles.json) and [mapping schema](schemas/mapping-profiles.schema.json)
+- [Evidence register](test-vectors/evidence-register.json) and [evidence schema](schemas/evidence-register.schema.json)
 
 These documents index existing tests and define a shared test/evidence model. They do not move product tests, change downstream repositories, or claim unperformed hardware validation.
