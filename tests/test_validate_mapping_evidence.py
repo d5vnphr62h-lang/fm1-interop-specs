@@ -50,10 +50,38 @@ class MappingEvidenceTests(unittest.TestCase):
             "evidence_class": "PHYSICAL-TESTED",
             "environment": {"kind": "PHYSICAL-HARDWARE"},
             "profile_id": p["profile_id"],
-            "firmware_identity": "FM-1 V16"
+            "firmware_identity": "FM-1 V16",
+            "observed_at": "2026-12-27T16:00:00Z",
+            "campaign_details": {
+                "catalogue_revision": "0.1.0-draft",
+                "procedure_revision": "hw-map-v1",
+                "operator": "test operator",
+                "requirements": ["MIDI mapping capture"],
+                "expected_result": "Captured note mapping is stable.",
+                "observed_result": "Captured note mapping matched expected result.",
+                "artifact_references": ["https://example.org/capture.log"],
+                "reviewer_disposition": "Accepted for this test fixture.",
+                "device_model": "FM-1",
+                "hardware_revision": "rev-test",
+                "host_model": "host-test",
+                "os_build": "os-test",
+                "cable_adapter": "USB-C",
+                "port_ids": ["input-1"],
+                "midi_direction": "device-to-host",
+                "channel": 1,
+                "deviations": []
+            }
         })
         errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
         self.assertEqual(errors, [])
+
+    def test_extended_evidence_requires_campaign_details_and_timestamp(self):
+        r = self.evidence["records"][0]
+        r["evidence_class"] = "PHYSICAL-TESTED"
+        r["environment"] = {"kind": "PHYSICAL-HARDWARE"}
+        errors = MODULE.validate(self.mapping, self.evidence, self.catalogue)
+        self.assertTrue(any("requires campaign_details" in e for e in errors))
+        self.assertTrue(any("requires an exact observed_at timestamp" in e for e in errors))
 
     def test_hardware_verified_profile_rejects_missing_linked_evidence(self):
         p = self.mapping["profiles"][0]
