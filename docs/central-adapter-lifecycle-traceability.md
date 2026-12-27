@@ -1,6 +1,12 @@
 # Central adapter lifecycle traceability
 
-**Status: source review against inspected project source trees.** This document maps the synthetic central contract in `ADAPTER-001` to existing project behavior and tests. It does not claim a fresh downstream CI run.
+**Status: source review against exact inspected project snapshots.** This document maps the synthetic central contract in `ADAPTER-001` to existing project behavior and tests. It does not claim a fresh downstream CI run.
+
+| Project | Reviewed branch | Exact source commit |
+|---|---|---|
+| FM1UNE | `main` | `796fe6083d746f2aca02d141c886bba8e4957194` |
+| Moog Modeler 55 | `main` | `1d26a9df839d86fc3f7d576098d504b62ca99c76` |
+| Roland S-760 × FM-1 | `main` | `04d502291ac5858332b512bccf198064a9c63f97` |
 
 ## Summary matrix
 
