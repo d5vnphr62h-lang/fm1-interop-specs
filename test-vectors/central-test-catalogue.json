@@ -445,16 +445,18 @@
         "moog55"
       ],
       "source_paths": [
+        "web/fm1link.js",
         "tests/fm1link.test.js",
         "tests/fm1link.integration.test.js",
         "tests/fm1link.autoselect.test.js",
         "tests/run_all.sh",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "docs/moog-fm1link-adapter-contract.md"
       ],
       "execution": "sh tests/run_all.sh",
       "status": "EXISTING-CI",
-      "expected": "FM1LINK profile, integration and autoselect host tests pass within the full M55 suite.",
-      "limitations": "Tests M55 adapter/profile logic, not actual FM-1 physical port enumeration, USB/BLE data path or firmware mapping."
+      "expected": "Host adapter tests cover stock-versus-RemoteFM1 decoder separation, optional RemoteFM1 decode behavior, MIDI learn, safe output targeting, Note On/Off route pairing, explicit input selection, no silent failover, disconnect/reconnect lifecycle and runtime Web MIDI capability reporting.",
+      "limitations": "Host-side tests use simulated Web MIDI ports. RemoteFM1-derived message conventions are explicitly unverified on hardware; no stock FM-1 V16 mapping, physical USB/BLE data path, GATT behavior or hardware port enumeration is proven."
     },
     {
       "id": "S760-PCM-001",
