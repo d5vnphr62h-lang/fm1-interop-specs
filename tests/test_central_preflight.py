@@ -57,9 +57,9 @@ class CentralPreflightTests(unittest.TestCase):
 
     def test_project_local_existing_ci_is_not_central_ready(self):
         data = {"catalogue_version": "0.1.0-draft", "tests": [
-            {"id": "FM1UNE-DSP-001", "equipment": "NONE", "status": "EXISTING-CI", "projects": ["fm1une"]},
-            {"id": "M55-ENG-001", "equipment": "NONE", "status": "EXISTING-CI", "projects": ["moog55"]},
-            {"id": "S760-PCM-001", "equipment": "NONE", "status": "EXISTING-CI", "projects": ["rs760-for-fm1"]}
+            {"id": "FM1UNE-DSP-001", "equipment": "NONE", "status": "EXISTING-CI", "runner_project": "fm1une", "projects": ["fm1une"]},
+            {"id": "M55-ENG-001", "equipment": "NONE", "status": "EXISTING-CI", "runner_project": "moog55", "projects": ["moog55"]},
+            {"id": "S760-PCM-001", "equipment": "NONE", "status": "EXISTING-CI", "runner_project": "rs760-for-fm1", "projects": ["rs760-for-fm1"]}
         ]}
         report = MODULE.build_preflight(data)
         self.assertEqual(report["central_no_device_ci_ready"], [])
