@@ -643,6 +643,50 @@
       "expected": "Synthetic cases enforce sole-candidate selection, ambiguity and explicit-none handling, Note Off ownership capture, same-ID reconnect and no silent failover.",
       "limitations": "Reference contract and synthetic fixtures only. Does not execute FM1UNE, Moog or Roland production adapters and does not establish physical port enumeration, USB/BLE behavior or hardware mapping.",
       "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "CONTROL-001",
+      "title": "Project-specific encoder and MIDI CC to parameter/DSP feedback path",
+      "class": "MAPPING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-inventory.md",
+        "fm1-interop-specs:docs/moog55-webplayer-firmware-parity-review-2026-12-27.md"
+      ],
+      "execution": "PROPOSED: for each project/profile, inject mapped encoder and MIDI CC events; assert exact channel/CC/value scaling, canonical parameter update, DSP handoff, visible state feedback and no unintended echo",
+      "status": "PROPOSED",
+      "expected": "A documented project/profile input changes only its named parameter and produces the expected DSP/state/UI response; unknown or unmapped controls are ignored safely.",
+      "limitations": "No common CC map is defined. Moog channel-16 CC40–54 is M55-specific; FM Tune and Roland retain independent mappings. Synthetic tests do not establish physical encoder or MIDI controller behavior."
+    },
+    {
+      "id": "UI-002",
+      "title": "FM-1 full-screen layout and firmware feature discoverability parity",
+      "class": "UI",
+      "layer": "L1-L2",
+      "equipment": "HOST",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/central-test-inventory.md",
+        "fm1-interop-specs:docs/moog55-webplayer-firmware-parity-review-2026-12-27.md"
+      ],
+      "execution": "PROPOSED: run project-owned viewport/layout and screen-model tests; assert 1200x675 chassis fit, 240x240 TFT content, reachable named feature routes, active knob labels/values and explicit unavailable states",
+      "status": "PROPOSED",
+      "expected": "The complete FM-1 chassis fits the supported viewport; each WebPlayer-visible feature has a discoverable firmware route or explicit unavailable status; the current page's four parameter assignments and values are visible.",
+      "limitations": "Central method only; UI code and pixel rendering remain project-specific. Headless browser geometry does not prove physical TFT rendering, touch/encoder behavior or screen scaling on a real FM-1."
     }
   ]
 }
