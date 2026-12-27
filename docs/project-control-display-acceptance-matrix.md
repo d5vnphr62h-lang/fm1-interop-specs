@@ -55,6 +55,34 @@ Known source constraints to preserve in test expectations:
 - The firmware candidate does not provide the WebPlayer's arbitrary-CC MIDI Learn behavior.
 - DSP module compilation and host DSP tests do not establish physical control exposure or audible operation.
 
+
+
+### 2.1.1 M55 channel-16 inbound CC map — source-derived
+
+At the exact PR #150 source HEAD above, `midi_apply_control_cc()` implements the following absolute 7-bit map. The input is normalized as `n = value / 127`; the map is firmware-specific and is not the physical encoder map.
+
+| MIDI channel | CC | Target | Transform |
+|---:|---:|---|---|
+| 16 | 40 | VCF cutoff | `20 + 17980 × n²` Hz |
+| 16 | 41 | VCF resonance | `0.96 × n` |
+| 16 | 42 | VCA base gain | `2 × n` |
+| 16 | 43 | LFO rate | `0.01 + 29.99 × n²` Hz |
+| 16 | 44 | VCO 1 base frequency | `20 + 1980 × n²` Hz |
+| 16 | 45 | VCO 2 base frequency | `20 + 1980 × n²` Hz |
+| 16 | 46 | VCO 3 base frequency | `20 + 1980 × n²` Hz |
+| 16 | 47 | Master gain | `1.5 × n` |
+| 16 | 48 | VCO 1 pulse width | `0.05 + 0.90 × n` |
+| 16 | 49 | VCO 2 pulse width | `0.05 + 0.90 × n` |
+| 16 | 50 | VCO 3 pulse width | `0.05 + 0.90 × n` |
+| 16 | 51 | Noise mix | `2 × n` |
+| 16 | 52 | VCO 1 mix | `2 × n` |
+| 16 | 53 | VCO 2 mix | `2 × n` |
+| 16 | 54 | VCO 3 mix | `2 × n` |
+
+The source ignores unsupported CCs. This inbound map does **not** expose every firmware-page parameter: the shown cases do not include EG attack/decay/sustain/release, dual-911 parameters, LFO waveform/pitch/amp depth, FX/reverb parameters or sequencer/960 settings. Those require separate physical-encoder/page tests or an explicitly added mapping; do not imply that CC40–54 covers the complete WebPlayer parameter surface.
+
+The local encoder path is separate: K1–K4 call `edit_parameter()` only while EDIT is enabled and outside sequencer/arpeggiator mode. The test campaign must therefore verify the two paths independently and record EDIT state for every physical encoder run.
+
 ### 2.2 FM Tune / FM1UNE
 
 Keep the FM Tune channel-1 protocol and project-owned learned CC profiles. Do not import Moog channel-16/CC40–54 or RemoteFM1 panel assignments.
