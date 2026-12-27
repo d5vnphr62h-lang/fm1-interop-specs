@@ -1,7 +1,7 @@
 # FM1UNE WebPlayer MIDI adapter — source review
 
 **Evidence class:** PROJECT-SOURCE / DOCUMENTED-ONLY  
-**Reviewed repository:** `d5vnphr62h-lang/fm1une`, default branch `main` at source-review time.  
+**Reviewed repository:** `d5vnphr62h-lang/fm1une`, default branch `main`. **Exact source snapshot:** `796fe6083d746f2aca02d141c886bba8e4957194`.  
 **Physical hardware status:** NOT VERIFIED.
 
 ## Sources reviewed
