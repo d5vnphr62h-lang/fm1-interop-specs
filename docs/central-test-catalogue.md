@@ -194,3 +194,12 @@ Two additional machine-readable entries are now present as **PROPOSED** methods 
 The Moog source audit demonstrates why these need separate assertions: an engine module may compile and pass DSP tests while its control route is gated, its MIDI CC map differs from the WebPlayer's Learn behavior, or its firmware screen exposes only a subset of the WebPlayer feature model.
 
 FM Tune Draft PR #24 already defines a feature-access rule: every WebPlayer-visible feature needs a named firmware route or explicit unavailable status. Roland Draft PR #29 already contains a fixed 1200×675 chassis and rotate/scale layout work. The central IDs index test methods only; those product-specific implementations and tests remain locally owned.
+
+
+## 10. Project-specific acceptance matrix
+
+The proposed methods are expanded into a project-owned acceptance contract in [project-control-display-acceptance-matrix.md](project-control-display-acceptance-matrix.md). It defines separate discovery, control, state, runtime, feedback and output evidence edges; separate Moog, FM Tune and Roland acceptance rows; and a result-recording template.
+
+The Moog section records the owner's 2026-12-27 report against package SHA-256 `a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9`: feature pages are visible, but physical encoder parameter changes and expected audible changes are not working as in the WebPlayer. This is a reported physical failure to investigate, not a central CI pass. The earlier 20-Dec package hash is a different historical artifact and is not substituted for this identity.
+
+FM Tune retains its own channel-1/learned-profile mapping and existing PR #24 feature-access rule. Roland retains its own S-760 object/control model. No shared CC map or common runtime is introduced.
