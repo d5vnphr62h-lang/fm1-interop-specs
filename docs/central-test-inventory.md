@@ -197,3 +197,6 @@ Two workflows overlap: `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci
 | Roland S-760 `04d502291ac5858332b512bccf198064a9c63f97` | Deployment workflow [#52134384147](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52134384147) PASS; no host-test or PI32v2 workflow run was returned for this exact `main` SHA | Deployment success is not host-test or target-compile evidence. Those test classes remain unverified on this exact main snapshot. |
 
 These are historical exact-SHA workflow observations, not live status claims and not physical hardware evidence.
+
+
+A final path-resolution check verified **97/97 repository-qualified `source_paths`** against the exact four source snapshots recorded above. This establishes that the listed paths exist at those commits; it does not establish that every path is compiled/executed by a workflow or that every downstream suite is currently green.
