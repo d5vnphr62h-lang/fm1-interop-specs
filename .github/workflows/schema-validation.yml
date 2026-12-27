@@ -17,6 +17,8 @@ on:
       - "scripts/validate_midi_vectors.py"
       - "tests/test_validate_midi_vectors.py"
       - "docs/standard-midi-host-compatibility.md"
+      - "docs/central-test-catalogue.md"
+      - "docs/central-test-inventory.md"
       - "test-vectors/midi-transport-vectors.json"
       - "scripts/validate_midi_transport_vectors.py"
       - "tests/test_validate_midi_transport_vectors.py"
