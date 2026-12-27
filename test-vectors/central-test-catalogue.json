@@ -569,6 +569,33 @@
       "status": "DOCUMENTED-ONLY",
       "expected": "Documented channel-1 note/CC behavior, first-output/all-input selection, input CC UI updates, on-screen note output and explicit unimplemented/proposal-only controls are traceable to source.",
       "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
+    },
+    {
+      "id": "RS760-MIDI-001",
+      "title": "Roland FM-1 key MIDI ownership and receive-queue host tests",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "firmware/fm1/s760_fm1_app.c",
+        "firmware/common/s760_key_state.h",
+        "tests/s760_app_key_test.c",
+        "tests/s760_key_state_test.c",
+        "tests/s760_midi_queue_target_probe.c",
+        "tests/run_s760_pcm_tests.sh",
+        ".github/workflows/s760-pcm-host-tests.yml",
+        ".github/workflows/s760-pi32v2-compile-smoke.yml",
+        "docs/rs760-midi-key-routing-source-review.md"
+      ],
+      "execution": "sh tests/run_s760_pcm_tests.sh; PI32v2 queue idiom compile probe runs in .github/workflows/s760-pi32v2-compile-smoke.yml",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "Host tests validate 27-key note generation, captured Note On/Off channel and note ownership, forced release, retrigger/short-tap pairing, inbound note consumption without thru echo, mocked queue draining and queue-pressure behavior.",
+      "limitations": "Host tests use mocked platform MIDI functions and queue state. PI32v2 queue probe is a compile/lowering probe, not hardware atomicity proof. No physical USB/BLE transport, stock firmware mapping or live FM-1 behavior is established."
     }
   ]
 }
