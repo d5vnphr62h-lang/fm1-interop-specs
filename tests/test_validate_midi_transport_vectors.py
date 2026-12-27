@@ -182,6 +182,33 @@ class BleMidiEncoderTests(unittest.TestCase):
         decoded = MODULE.decode_ble_midi_packet(packet)
         self.assertEqual([x["event"]["message"] for x in decoded], ["note_on", "timing_clock"])
 
+    def test_event_packet_enforces_negotiated_att_mtu_without_fragmenting(self):
+        four_messages = [
+            (1, [0x90, 60, 100]),
+            (2, [0x90, 61, 100]),
+            (3, [0x90, 62, 100]),
+            (4, [0x90, 63, 100]),
+        ]
+        packet = MODULE.encode_ble_midi_packet(four_messages, att_mtu=23)
+        self.assertEqual(len(packet), 17)
+        self.assertTrue(MODULE.validate_ble_gatt_packet_size(packet, 23))
+
+        # A fifth complete message would exceed the 20-byte ATT payload.
+        with self.assertRaisesRegex(ValueError, "payload limit"):
+            MODULE.encode_ble_midi_packet(
+                four_messages + [(5, [0x90, 64, 100])], att_mtu=23
+            )
+
+        # Channel/System events must not be fragmented across GATT packets.
+        with self.assertRaisesRegex(ValueError, "payload limit"):
+            MODULE.encode_ble_midi_packet(
+                [(i, [0x90, 60, 100]) for i in range(128)], att_mtu=517
+            )
+
+    def test_event_encoder_rejects_invalid_att_mtu(self):
+        with self.assertRaisesRegex(ValueError, "23..517"):
+            MODULE.encode_ble_midi_packet([(0, [0x90, 60, 100])], att_mtu=22)
+
     def test_timestamp_upper_boundary_round_trip(self):
         packet = MODULE.encode_ble_midi_packet([(0x1FFF, [0x80, 60, 64])])
         self.assertEqual(MODULE.decode_ble_midi_packet(packet)[0]["timestamp_13bit_ms"], 0x1FFF)
