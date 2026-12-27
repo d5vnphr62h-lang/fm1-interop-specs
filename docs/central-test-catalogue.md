@@ -5,6 +5,8 @@
 
 This is the first normalized catalogue derived from the source inventory. IDs are provisional and must remain stable once approved. Existing project tests keep their original names; central IDs link to them rather than renaming or moving product tests.
 
+**Machine-readable boundary:** only entries present in `test-vectors/central-test-catalogue.json` are current normalized catalogue records. Additional sub-IDs and rows in the planning matrices below (for example USB-002, BLE-002, ROUTE-003, M55-ENG-002 and HW-USB-002) are candidate decomposition/work items only; they are not yet machine-readable entries, executed tests or evidence records.
+
 ## 1. Required catalogue fields
 
 Every test entry should eventually be machine-readable with these fields:
