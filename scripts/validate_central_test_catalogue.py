@@ -22,8 +22,14 @@ def validate_catalogue(data: dict) -> list[str]:
             errors.append(f"{test_id}: references a project absent from top-level projects")
         if item.get("equipment") == "NONE" and item.get("layer") in {"L3", "L4", "L5"}:
             errors.append(f"{test_id}: host/platform or hardware integration layer cannot declare equipment NONE")
-        if item.get("status") == "EXISTING-CI" and "execution" not in item:
-            errors.append(f"{test_id}: EXISTING-CI requires a reproducible execution command")
+        if item.get("status") in {"EXISTING-CI", "EXISTING-PROJECT-TESTS"}:
+            if "execution" not in item:
+                errors.append(f"{test_id}: executed test status requires a reproducible execution command")
+            runner = item.get("runner_project")
+            if runner not in known_projects:
+                errors.append(f"{test_id}: executed test status requires a valid runner_project")
+            elif runner not in item.get("projects", []):
+                errors.append(f"{test_id}: runner_project must be included in the test project scope")
         if item.get("scope") == "firmware-specific" and not any(
             token in (item.get("limitations", "") + item.get("expected", "")).lower()
             for token in ("firmware", "profile")
