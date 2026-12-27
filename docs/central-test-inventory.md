@@ -228,3 +228,8 @@ A separate source audit was performed against Moog PR #150 candidate HEAD \`3735
 - \`UI-002\`: project-specific full-screen layout and firmware feature discoverability, including chassis fit, TFT content, visible knob labels/values and explicit unavailable states.
 
 Both are PROPOSED methods only. They do not define common CC assignments or shared UI code. The exact project implementation tests remain in FM1UNE, Moog and Roland repositories.
+
+
+## Control and display acceptance follow-up
+
+The central `CONTROL-001` and `UI-002` methods are expanded in [project-control-display-acceptance-matrix.md](project-control-display-acceptance-matrix.md). Treat the project-local sub-IDs as proposed acceptance criteria until each owning repository adopts and executes them. The matrix explicitly separates feature discovery, control routing, state mutation, DSP/runtime handoff, operator feedback and physical output.
