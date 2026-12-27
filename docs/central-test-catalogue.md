@@ -18,6 +18,7 @@ Every test entry should eventually be machine-readable with these fields:
 | `equipment` | NONE / HOST / FM1 / FM1+HOST / TARGET_TOOLCHAIN |
 | `scope` | Generic or project-specific |
 | `runner_project` | Repository that actually owns/runs the command; distinct from the projects that may consume the result |
+| `source_paths` | Repository-qualified references in `repository:path` form; never assume a path belongs to the runner when the source is a central review document |
 | `direction` | Device→host / host→device / bidirectional / N/A |
 | `prerequisites` | Required software, device, firmware, ports and permissions |
 | `procedure` | Reproducible actions or automated command |
