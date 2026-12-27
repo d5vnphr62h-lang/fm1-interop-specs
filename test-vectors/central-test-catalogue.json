@@ -352,6 +352,191 @@
       "status": "NOT-RUN",
       "expected": "Named application, version, transport, direction and project feature path pass.",
       "limitations": "A result is valid only for the named project and environment."
+    },
+    {
+      "id": "FM1UNE-DSP-001",
+      "title": "FM1UNE native C DSP and WebAssembly test suite",
+      "class": "DSP",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "dsp-core/tests/test_fm1_dynamics.c",
+        "dsp-core/tests/test_fm1_eq.c",
+        "dsp-core/tests/test_fm1_pitch.c",
+        "dsp-core/tests/test_fm1_pitch_shifter.c",
+        "dsp-core/tests/test_fm1_sequence.c",
+        "dsp-core/tests/test_fm1_wasm.c",
+        ".github/workflows/ci.yml"
+      ],
+      "execution": "make clean test wasm",
+      "status": "EXISTING-CI",
+      "expected": "Native C tests and WebAssembly build/test steps pass in the FM1UNE CI workflow.",
+      "limitations": "Project DSP and WASM evidence only; not FM-1 target firmware or physical audio evidence."
+    },
+    {
+      "id": "FM1UNE-WEB-001",
+      "title": "FM1UNE WebPlayer F0, monitor and record-bus behavior",
+      "class": "UI",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "web-player/tests/f0-detector.test.mjs",
+        "web-player/tests/feature-parity.test.mjs",
+        "web-player/tests/diag-console.test.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "execution": "node --test web-player/tests/f0-detector.test.mjs web-player/tests/feature-parity.test.mjs web-player/tests/diag-console.test.mjs",
+      "status": "EXISTING-CI",
+      "expected": "WebPlayer detector, monitor/record-bus safety, feature parity and diagnostics tests pass.",
+      "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility."
+    },
+    {
+      "id": "M55-ENG-001",
+      "title": "Moog Modeler 55 complete host regression suite",
+      "class": "DSP",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "tests/run_all.sh",
+        "tests/engine.test.js",
+        "tests/parity.js",
+        "tests/parity_v2.js",
+        "tests/parity_v3.js",
+        "tests/c_filter_stability.c",
+        "tests/c_voice_steal.c",
+        ".github/workflows/ci.yml"
+      ],
+      "execution": "sh tests/run_all.sh",
+      "status": "EXISTING-CI",
+      "expected": "Complete Moog Modeler 55 host regression suite exits successfully.",
+      "limitations": "Host regression evidence only; no physical FM-1 MIDI or target firmware conformance."
+    },
+    {
+      "id": "M55-FM1-001",
+      "title": "Moog FM1LINK profile and host integration tests",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "tests/fm1link.test.js",
+        "tests/fm1link.integration.test.js",
+        "tests/fm1link.autoselect.test.js",
+        "tests/run_all.sh",
+        ".github/workflows/ci.yml"
+      ],
+      "execution": "sh tests/run_all.sh",
+      "status": "EXISTING-CI",
+      "expected": "FM1LINK profile, integration and autoselect host tests pass within the full M55 suite.",
+      "limitations": "Tests M55 adapter/profile logic, not actual FM-1 physical port enumeration, USB/BLE data path or firmware mapping."
+    },
+    {
+      "id": "S760-PCM-001",
+      "title": "Roland S-760 PCM, key-state and audio-command host tests",
+      "class": "DSP",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "tests/s760_pcm_test.c",
+        "tests/s760_key_state_test.c",
+        "tests/s760_app_key_test.c",
+        "tests/s760_audio_cmd_test.c",
+        "tests/s760_sample_page_test.c",
+        "tests/run_s760_pcm_tests.sh",
+        ".github/workflows/s760-pcm-host-tests.yml"
+      ],
+      "execution": "sh tests/run_s760_pcm_tests.sh",
+      "status": "EXISTING-CI",
+      "expected": "Strict C99 PCM, key-state, app-key, audio-command and sample-page tests pass.",
+      "limitations": "Host tests only; not target timing, hardware audio or physical MIDI evidence."
+    },
+    {
+      "id": "S760-FMT-001",
+      "title": "Roland S-760 sample pack and format validation",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "tests/test_s760_sample_pack.py",
+        "tests/s760_format_test.c",
+        "tests/run_s760_pcm_tests.sh"
+      ],
+      "execution": "python3 tests/test_s760_sample_pack.py (also invoked by sh tests/run_s760_pcm_tests.sh)",
+      "status": "EXISTING-CI",
+      "expected": "Sample pack Python validation and C format tests pass.",
+      "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility."
+    },
+    {
+      "id": "S760-PERF-001",
+      "title": "Roland S-760 deterministic PCM host benchmark",
+      "class": "PERFORMANCE",
+      "layer": "L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "tests/s760_pcm_bench.c",
+        "tests/run_pcm_benchmark.sh",
+        ".github/workflows/s760-pcm-host-tests.yml"
+      ],
+      "execution": "sh tests/run_pcm_benchmark.sh",
+      "status": "EXISTING-CI",
+      "expected": "Deterministic host benchmark completes and reports its measurements.",
+      "limitations": "Host benchmark does not establish PI32v2/FM-1 target performance."
+    },
+    {
+      "id": "S760-TARGET-001",
+      "title": "Roland S-760 PI32v2 target compile and link smoke",
+      "class": "HARDWARE",
+      "layer": "L2",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        ".github/workflows/s760-pi32v2-compile-smoke.yml",
+        "tests/s760_midi_queue_target_probe.c",
+        "tests/s760_pcm_link_probe.c",
+        "tests/s760_audio_cmd_link_probe.c"
+      ],
+      "execution": "GitHub Actions workflow: s760-pi32v2-compile-smoke.yml",
+      "status": "EXISTING-CI",
+      "expected": "Pinned PI32v2 toolchain compile/link smoke passes with unresolved-symbol and forbidden-helper checks.",
+      "limitations": "Toolchain and object/link evidence only; not physical FM-1 hardware execution or firmware flash validation."
     }
   ]
 }
