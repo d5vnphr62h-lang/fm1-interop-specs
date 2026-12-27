@@ -73,6 +73,10 @@ on:
       - "schemas/mapping-replay-vectors.schema.json"
       - "test-vectors/mapping-replay-vectors.json"
       - "scripts/replay_mapping_vectors.py"
+      - "schemas/adapter-lifecycle-vectors.schema.json"
+      - "test-vectors/adapter-lifecycle-vectors.json"
+      - "scripts/adapter_lifecycle_contract.py"
+      - "tests/test_adapter_lifecycle_contract.py"
       - "tests/test_replay_mapping_vectors.py"
   workflow_dispatch:
 
@@ -140,6 +144,10 @@ jobs:
         run: |
           check-jsonschema --schemafile schemas/mapping-replay-vectors.schema.json test-vectors/mapping-replay-vectors.json
           python scripts/replay_mapping_vectors.py
+      - name: Validate synthetic adapter lifecycle contract
+        run: |
+          check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json
+          python scripts/adapter_lifecycle_contract.py
       - name: Validate central evidence register
         run: check-jsonschema --schemafile schemas/evidence-register.schema.json test-vectors/evidence-register.json
       - name: Validate mapping and evidence semantics
