@@ -1,0 +1,143 @@
+{
+  "profile": "MIDI 1.0 USB-MIDI and BLE-MIDI encoder golden vectors",
+  "fixture_version": "1.0.0",
+  "status": "Proposed — fixture expectations; not production or hardware conformance",
+  "scope": {
+    "layer": "transport encoding from logical MIDI messages to USB Event Packets or BLE-MIDI GATT values",
+    "excludes": [
+      "GATT discovery and MTU negotiation",
+      "device-specific mappings",
+      "SysEx v0.3 transaction payload semantics",
+      "physical transport conformance"
+    ]
+  },
+  "usb_midi": [
+    {
+      "id": "USB-ENC-01",
+      "name": "Note On channel 1",
+      "cable": 0,
+      "message_hex": "90 3C 64",
+      "packets_hex": [
+        "09 90 3C 64"
+      ]
+    },
+    {
+      "id": "USB-ENC-02",
+      "name": "Program Change channel 4",
+      "cable": 3,
+      "message_hex": "C3 05",
+      "packets_hex": [
+        "3C C3 05 00"
+      ]
+    },
+    {
+      "id": "USB-ENC-03",
+      "name": "Pitch Bend channel 6",
+      "cable": 5,
+      "message_hex": "E5 00 40",
+      "packets_hex": [
+        "5E E5 00 40"
+      ]
+    },
+    {
+      "id": "USB-ENC-04",
+      "name": "Timing Clock",
+      "cable": 0,
+      "message_hex": "F8",
+      "packets_hex": [
+        "0F F8 00 00"
+      ]
+    }
+  ],
+  "ble_midi": [
+    {
+      "id": "BLE-ENC-01",
+      "name": "Note On at timestamp 0x0123",
+      "timestamped_messages": [
+        {
+          "timestamp": 291,
+          "message_hex": "90 3C 64"
+        }
+      ],
+      "packet_hex": "82 A3 90 3C 64"
+    },
+    {
+      "id": "BLE-ENC-02",
+      "name": "Channel event and real-time event",
+      "timestamped_messages": [
+        {
+          "timestamp": 291,
+          "message_hex": "90 3C 64"
+        },
+        {
+          "timestamp": 292,
+          "message_hex": "F8"
+        }
+      ],
+      "packet_hex": "82 A3 90 3C 64 A4 F8"
+    },
+    {
+      "id": "BLE-ENC-03",
+      "name": "Full 13-bit timestamp wrap",
+      "timestamped_messages": [
+        {
+          "timestamp": 8191,
+          "message_hex": "90 3C 64"
+        },
+        {
+          "timestamp": 0,
+          "message_hex": "80 3C 00"
+        }
+      ],
+      "packet_hex": "BF FF 90 3C 64 80 80 3C 00"
+    }
+  ],
+  "usb_sysex": [
+    {
+      "id": "USB-SYX-ENC-01",
+      "name": "Single-packet SysEx",
+      "cable": 0,
+      "message_hex": "F0 01 F7",
+      "packets_hex": [
+        "07 F0 01 F7"
+      ]
+    },
+    {
+      "id": "USB-SYX-ENC-02",
+      "name": "Three-packet SysEx",
+      "cable": 0,
+      "message_hex": "F0 01 02 03 04 05 06 07 F7",
+      "packets_hex": [
+        "04 F0 01 02",
+        "04 03 04 05",
+        "07 06 07 F7"
+      ]
+    }
+  ],
+  "ble_sysex": [
+    {
+      "id": "BLE-SYX-ENC-01",
+      "name": "Single-packet SysEx",
+      "message_hex": "F0 01 02 F7",
+      "start_timestamp": 291,
+      "end_timestamp": 292,
+      "att_mtu": 23,
+      "packets_hex": [
+        "82 A3 F0 01 02 A4 F7"
+      ]
+    },
+    {
+      "id": "BLE-SYX-ENC-02",
+      "name": "Fragmented SysEx at ATT MTU 23",
+      "message_hex": "F0 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 F7",
+      "start_timestamp": 127,
+      "end_timestamp": 128,
+      "att_mtu": 23,
+      "packets_hex": [
+        "80 FF F0 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11",
+        "80 12 13 14 15 16 17 18 19",
+        "81 80 F7"
+      ]
+    }
+  ]
+}
