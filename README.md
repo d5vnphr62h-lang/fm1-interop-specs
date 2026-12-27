@@ -88,6 +88,7 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Evidence register](test-vectors/evidence-register.json) and [evidence schema](schemas/evidence-register.schema.json)
 - [Synthetic mapping replay vectors](test-vectors/mapping-replay-vectors.json) and [replay schema](schemas/mapping-replay-vectors.schema.json)
 - [Synthetic adapter lifecycle contract](docs/synthetic-midi-adapter-lifecycle-contract.md)
+- [Project adapter lifecycle traceability matrix](docs/central-adapter-lifecycle-traceability.md)
 - [Synthetic adapter lifecycle contract vectors](test-vectors/adapter-lifecycle-vectors.json) and [schema](schemas/adapter-lifecycle-vectors.schema.json)
 - [Moog FM1LINK source-reviewed adapter contract](docs/moog-fm1link-adapter-contract.md)
 - [FM1UNE MIDI adapter source review](docs/fm1une-midi-adapter-source-review.md)
