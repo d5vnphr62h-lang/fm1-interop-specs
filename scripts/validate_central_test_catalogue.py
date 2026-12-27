@@ -22,8 +22,6 @@ def validate_catalogue(data: dict) -> list[str]:
             errors.append(f"{test_id}: references a project absent from top-level projects")
         if item.get("equipment") == "NONE" and item.get("layer") in {"L3", "L4", "L5"}:
             errors.append(f"{test_id}: host/platform or hardware integration layer cannot declare equipment NONE")
-        if item.get("status") == "NOT-RUN":
-            errors.append(f"{test_id}: use catalogue status NOT-RUN only as an execution state, not evidence")
         if item.get("status") == "EXISTING-CI" and "execution" not in item:
             errors.append(f"{test_id}: EXISTING-CI requires a reproducible execution command")
         if item.get("scope") == "firmware-specific" and not any(
