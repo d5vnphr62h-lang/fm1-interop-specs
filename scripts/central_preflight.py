@@ -17,21 +17,24 @@ def build_preflight(data: dict) -> dict:
     ]
     host = [item for item in tests if item["equipment"] == "HOST"]
     hardware = [item for item in tests if item["equipment"] in {"FM1", "FM1+HOST"}]
+    target_toolchain = [item for item in tests if item["equipment"] == "TARGET_TOOLCHAIN"]
     follow_up = [
         item for item in tests
-        if item not in ready and item not in host and item not in hardware
+        if item not in ready and item not in host and item not in hardware and item not in target_toolchain
     ]
     return {
         "catalogue_version": data["catalogue_version"],
         "central_no_device_ci_ready": [item["id"] for item in ready],
         "host_required": [item["id"] for item in host],
         "fm1_hardware_required": [item["id"] for item in hardware],
+        "target_toolchain_required": [item["id"] for item in target_toolchain],
         "project_mapping_or_catalogue_follow_up": [item["id"] for item in follow_up],
         "counts": {
             "total": len(tests),
             "central_no_device_ci_ready": len(ready),
             "host_required": len(host),
             "fm1_hardware_required": len(hardware),
+            "target_toolchain_required": len(target_toolchain),
             "project_mapping_or_catalogue_follow_up": len(follow_up),
         },
         "warning": "Classification only. This report does not execute tests or prove that project-local CI is green."
