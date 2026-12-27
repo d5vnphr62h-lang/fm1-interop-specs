@@ -111,6 +111,182 @@
         "This is a central reference-model and fixture result only; it does not execute any downstream production adapter.",
         "No physical FM-1, USB/BLE transport, OS port enumeration or hardware mapping evidence is established."
       ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.pro-001",
+      "test_id": "PRO-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "v0.3 schema and scenario fixtures passed; no production parser or firmware was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.pro-002",
+      "test_id": "PRO-002",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "v0.2 stream fixture validation only; not v0.3 compatibility or production decoder evidence.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.midi-001",
+      "test_id": "MIDI-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Logical MIDI 1.0 vectors passed; no downstream live MIDI adapter was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.usb-001",
+      "test_id": "USB-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Bounded USB-MIDI packet fixtures passed; no physical USB endpoint was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.ble-001",
+      "test_id": "BLE-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Bounded BLE-MIDI packet and timestamp fixtures passed; no live GATT, MTU negotiation or physical BLE transport was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.map-001",
+      "test_id": "MAP-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Mapping profile schema and semantic validation passed; no physical mapping was verified.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.map-002",
+      "test_id": "MAP-002",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Seven synthetic mapping replay cases passed; no captured FM-1 events or production adapter was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
+    },
+    {
+      "record_id": "interspecs.ci.52141046957.adapter-001",
+      "test_id": "ADAPTER-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "bdc1fddb730d98666ae852ee92cf357ef241e0cf",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52141046957",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu 26.04; Python 3.12",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Six synthetic adapter lifecycle vectors passed; no downstream production adapter or physical hardware was tested.",
+        "Evidence is limited to the central Interspecs workflow on the recorded merge commit.",
+        "It does not establish a fresh downstream project CI result or physical FM-1 USB/BLE conformance."
+      ]
     }
   ]
 }
