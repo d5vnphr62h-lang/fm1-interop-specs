@@ -39,10 +39,12 @@ def validate_document(document):
     for item in document["ble_midi"]:
         messages = [(entry["timestamp"], octets(entry["message_hex"]))
                     for entry in item["timestamped_messages"]]
-        actual = transport.encode_ble_midi_packet(messages)
+        actual = transport.encode_ble_midi_packet(messages, item["att_mtu"])
         expected = octets(item["packet_hex"])
         if actual != expected:
             raise ValueError(f'{item["id"]}: BLE encoder bytes differ: {actual!r}')
+        if len(actual) > min(512, item["att_mtu"] - 3):
+            raise ValueError(f'{item["id"]}: GATT value exceeds ATT MTU payload limit')
 
     for item in document["usb_sysex"]:
         actual = transport.encode_usb_sysex_packets(item["cable"], octets(item["message_hex"]))
