@@ -147,7 +147,7 @@ This pass inspected the current `main` tree and the workflow commands for each p
 | F0/monitor/record-bus safety | `web-player/tests/f0-detector.test.mjs` | `node --test web-player/tests/f0-detector.test.mjs` | WebPlayer behavior only |
 | Diagnostics | `web-player/tests/diag-console.test.mjs` | `node --test web-player/tests/diag-console.test.mjs` | Diagnostic validator/UI behavior |
 | Feature parity | `web-player/tests/feature-parity.test.mjs` | `node --test web-player/tests/feature-parity.test.mjs` | Declared WebPlayer feature parity contract |
-| Firmware runtime adapter | `firmware/tests/test_fm1_firmware_runtime.c` | Present in source tree; exact CI invocation not established from the inspected workflow file | Do not label CI-covered until command is verified |
+| Firmware runtime adapter | `firmware/tests/test_fm1_firmware_runtime.c` | Invoked by the Makefile `test` target; primary CI runs `make clean test wasm` | Host-test evidence through FM1UNE CI; not physical firmware or MIDI transport validation |
 
 Two workflows overlap: `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci.yml`. The latter repeats syntax, native/WASM and selected WebPlayer tests but omits preset schema, sanitizer and diagnostics checks. Consolidation is not proposed here; it needs separate owner review.
 
@@ -175,7 +175,7 @@ Two workflows overlap: `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci
 
 ### Inventory corrections and confidence
 
-- The FM1UNE firmware runtime test exists, but its inclusion in the inspected CI commands was not proven. It is marked source-present, CI-invocation-unverified.
+- The FM1UNE firmware runtime host test is included through the Makefile `test` target, and the primary CI workflow invokes `make clean test wasm`. This establishes project host-CI coverage only; it does not establish physical firmware, USB/BLE transport or hardware conformance.
 - FM1UNE has two overlapping WebPlayer CI workflows. They are inventoried separately, not silently merged.
 - Moog's FM1LINK tests are implementation-specific host tests and do not prove physical MIDI port enumeration or transport behavior.
 - Roland's PI32v2 compile/link smoke is distinct from host C99 tests and from hardware execution.
