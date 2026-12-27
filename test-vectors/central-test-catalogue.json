@@ -132,6 +132,7 @@
       "scope": "project-specific",
       "direction": "N/A",
       "projects": [
+        "fm1-interop-specs",
         "fm1une",
         "moog55",
         "rs760-for-fm1"
@@ -156,6 +157,7 @@
       "scope": "project-specific",
       "direction": "N/A",
       "projects": [
+        "fm1-interop-specs",
         "fm1une",
         "moog55",
         "rs760-for-fm1"
