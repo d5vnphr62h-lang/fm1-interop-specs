@@ -150,7 +150,7 @@ The 512-page benchmark reports 7,958 heapsort comparator calls plus 511 adjacent
 
 ### 10.2 Interspecs PR #19 branch head
 
-PR #19's central validation-hub branch is now at b7eed81d864e17c9294c0d93e268b24d5c73a023 after the documentation-only current-status correction. Workflow #52355553336 passed on the preceding code/test head e16425837dfbc7a150875ecb8de9de39cda2e93a. No new workflow was returned for the documentation-only update. The 31-entry catalogue and central preflight remain validated on the earlier code/test head; the new documentation itself is not a new downstream CI result.
+PR #19's central validation-hub branch is now at 0bff9d32ff6017981a67e01e9c8f09164049c165 after the documentation-only current-status corrections. Workflow #52355553336 passed on the preceding code/test head e16425837dfbc7a150875ecb8de9de39cda2e93a. No new workflow was returned for the documentation-only updates. The 31-entry catalogue and central preflight remain validated on the earlier code/test head; the new documentation itself is not a new downstream CI result.
 
 PR #20's cross-project engineering-research branch includes the status comparison and latest reconciliation plan update; it remains documentation-only and does not claim to execute product suites.
 
