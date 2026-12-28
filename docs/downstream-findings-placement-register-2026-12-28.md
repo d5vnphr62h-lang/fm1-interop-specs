@@ -101,3 +101,8 @@ No dependency pin, code, tests, PR, firmware or hardware was changed.
 
 - The M55 audit recovered the issue's final maintainer comment: Charles Vestal confirms that the bounded `put_dec_n` / `put_c` patch was applied to upstream `main`, covering both the BLE diagnostic line and the second calibration-log line. The contributor's exact patch is [commit 6755d1f](https://github.com/yodalf/erik37/commit/6755d1f302f2cee6455ab0ff8c13c7e82e4afabd); maintainer confirmation is in [issue #131](https://githubhelp.com/charlesvestal/fm1-base/issues/131).
 - M55 remains pinned to the pre-fix SHA `aa9042691c1a51c9c0360a708e9f94196cbd4e8b`. The exact upstream fix commit SHA has not yet been recovered for a candidate dependency update. No downstream adoption is implied.
+
+
+### 5.4 M55 BLE diagnostic path is enabled by configuration
+
+The M55 candidate selects `ble_stack = "own"` and does not set `ble_diag = false`; fm1-base documents its own-stack diagnostics as enabled by default. Thus issue #131 is configuration-relevant to the inspected M55 candidate. No workaround or dependency change was made.
