@@ -233,3 +233,18 @@ Both are PROPOSED methods only. They do not define common CC assignments or shar
 ## Control and display acceptance follow-up
 
 The central `CONTROL-001` and `UI-002` methods are expanded in [project-control-display-acceptance-matrix.md](project-control-display-acceptance-matrix.md). Treat the project-local sub-IDs as proposed acceptance criteria until each owning repository adopts and executes them. The matrix explicitly separates feature discovery, control routing, state mutation, DSP/runtime handoff, operator feedback and physical output.
+
+
+## M55 current native FM-1 candidate — 2026-12-28 update
+
+This dated record supplements, and does not rewrite, the historical main and PR #150 evidence snapshots above.
+
+- Candidate: Moog Modeler 55 PR #163, Draft/HOLD, exact HEAD 2cac52e8f04b13afb2f4336f97abd450e0bdc771.
+- Stack: PR #163 is based on the PR #150 candidate branch. The candidate branch also contains the separate 2026-12-28 Model 952 retrigger research-document update; that documentation change does not alter the PR #163 source package.
+- Exact fm1-base pin for the PR #163 target package: e635cda7a27e30d6d20876a5ae2eefac511e4705.
+- Target package: 616,895 bytes; SHA-256 3639a2703831460f8e986587f7fdb9f142329aca0aebdbfcbc3020df0ef00391.
+- Host validation run [#52343193408](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52343193408): PASS on the exact PR #163 head.
+- Target package run [#52343193467](https://github.com/d5vnphr62h-lang/moog55/actions/runs/52343193467): target job PASS and produced the package above. The FM1Kit static package/recovery audit job 161912925778 is still QUEUED at the time of this update; therefore the complete package-audit gate is NOT YET PROVEN.
+- This is target build and host CI evidence only. It does not prove physical FM-1 runtime, PI32v2 callback WCET, encoder mapping, USB/BLE disconnect behaviour or hardware audio.
+
+Keep the older PR #150 SHA 373528928e3bdb6e2ca0eb0918e711fe61a0dc7f and package SHA a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9 as historical evidence for that earlier candidate; do not silently relabel those runs as PR #163 evidence.
