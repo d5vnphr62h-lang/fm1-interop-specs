@@ -1,0 +1,63 @@
+# Downstream findings placement register — 2026-12-28
+
+**Status:** Documentation index only. No product adoption or implementation approval.
+
+## 1. Placement rule
+
+Use this repository for:
+- generic USB-MIDI 1.0 / BLE-MIDI interoperability;
+- normalized MIDI transport boundaries;
+- generic SysEx framing and reassembly proposals;
+- reusable generic test vectors and conformance procedures;
+- transport measurement methodology;
+- cross-project engineering principles that remain valid independent of a product's DSP, UI or firmware implementation.
+
+Use the owning product repository for:
+- product-specific DSP and audio signal paths;
+- physical key/button/encoder mappings;
+- target app entrypoint and ISR/task integration;
+- platform/BSP queue details and hardware input behavior;
+- runtime/workspace ownership for a particular engine;
+- product memory maps, linker regions, RAM placement and CPU scheduling;
+- product-specific MIDI semantics, patch/sample formats and acceptance tests.
+
+A finding must not be copied here merely because it was discovered while working on a downstream project. Transfer only the general principle, and link to the project-owned source note where useful.
+
+## 2. Current FM1UNE-specific documentation
+
+Repository: [d5vnphr62h-lang/fm1une](https://github.com/d5vnphr62h-lang/fm1une)
+
+Documentation branch: `architecture/interspecs-runtime-ownership-2026-12-27`
+
+The following findings are intentionally retained in FM1UNE, not copied into this generic repository:
+
+- [CPU0 control-event and DSP snapshot handoff proposal](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_CONTROL_EVENT_AND_DSP_SNAPSHOT_HANDOFF_CONTRACT_PROPOSAL_2026-12-28.md)
+  - Project-specific ownership proposal for FM1UNE's `Fm1FirmwareRuntime`, control events and callback-boundary snapshot adoption.
+- [FM-1 input producer and event-queue platform audit](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_INPUT_PRODUCER_AND_EVENT_QUEUE_PLATFORM_AUDIT_2026-12-28.md)
+  - Exact pinned fm1-base/Felucca source findings about physical key events, encoders, USB/TRS MIDI and BLE MIDI queue contexts and capacities.
+- [CPU0 audio adapter ownership and RAM/CPU1 integration constraints](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_AUDIO_ADAPTER_OWNERSHIP_AND_RAM_CPU1_INTEGRATION_CONSTRAINTS_2026-12-28.md)
+  - FM1UNE-specific app_render ownership, callback context, RAM-code/API conflict and CPU1 integration constraints.
+- [Pinned linker-region and memory placement audit](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_ADAPTER_PINNED_LINKER_REGION_AND_MEMORY_PLACEMENT_AUDIT_2026-12-28.md)
+  - Exact FM1UNE candidate memory-region and DMA-span analysis.
+
+These are source-inspected proposals/audits, not target hardware validation. They do not change the generic v0.3 protocol and do not imply FM1UNE has adopted v0.3.
+
+## 3. Moog Modeler 55 and Roland S-760
+
+The following remain in their owning repositories:
+- Moog Modeler 55: System 55-oriented engine, duophonic direction, M55 runtime and panel-control contracts, stereo/DSP and target performance tests.
+- Roland S-760 × FM-1: sampler hierarchy, sample/partial ownership, external sample host, ZIP/WAV validation, S7 SysEx and sample-slot transfer safety.
+
+This register does not assert that any new product-specific proposal has been implemented or that any downstream PR is merged. Where a project-specific finding needs to be transferred, create a clearly labelled draft in that project's own documentation directory and update this register with a link only after verifying the file and commit.
+
+## 4. Adoption boundary
+
+A product may later choose to adopt a generic protocol or test contract, but that requires a separate proposal in the product repository that names:
+- exact spec version and commit;
+- exact scope adopted (transport only, framing only, or application semantics);
+- product-specific adapter and parser tests;
+- product-specific failure/recovery behavior;
+- target and hardware acceptance criteria;
+- explicit owner approval.
+
+This repository does not automatically create dependencies or authorize writes in downstream projects.
