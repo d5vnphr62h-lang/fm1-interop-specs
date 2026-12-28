@@ -137,3 +137,20 @@ Keep Option B as the owner-approved detector baseline. PR #54 remains a separate
 ## 9. Governance
 
 This is a documentation/status comparison only. No product source, tests, PR metadata, firmware, physical storage, hardware, deployment or license was changed by this document. No branch was merged and no firmware was flashed.
+
+## 10. Post-update branch-head correction — latest Roland and Interspecs refs
+
+### 10.1 Roland PR #37 advanced again
+
+PR #37's current branch head is now 2384775f6ec37b4d5777f2da1e0e2f432ff34567. It remains Draft/open and based on main. This head includes the 512-page parser benchmark, workflow wiring and the latest documentation reconciliation.
+
+Workflow #52360495383 passed on the immediately preceding PR head a14fb222cb941ee5de98b760661d51cfc033a448. The workflow explicitly checks out source commit a5cd4a67a901b884a444a4987e9e725ccf9b7b80 into a separate source directory for queue/consumer/directory tests. It therefore validates the workflow/test harness against that pinned old source, not the current PR #37 production source files. The benchmark file is taken from the PR branch, but the production directory parser linked into it is from the a5cd checkout.
+
+The 512-page benchmark reports 7,958 heapsort comparator calls plus 511 adjacent checks versus the existing 130,816 pair-comparison bound. This is host-only characterization of benchmark logic; it is not current production-parser timing or PI32v2 WCET. Production parser/API/workspace remains unchanged. Current PR #37 head 238477 has no new workflow run after the documentation-only commit.
+
+### 10.2 Interspecs PR #19 branch head
+
+PR #19's central validation-hub branch is now at b7eed81d864e17c9294c0d93e268b24d5c73a023 after the documentation-only current-status correction. Workflow #52355553336 passed on the preceding code/test head e16425837dfbc7a150875ecb8de9de39cda2e93a. No new workflow was returned for the documentation-only update. The 31-entry catalogue and central preflight remain validated on the earlier code/test head; the new documentation itself is not a new downstream CI result.
+
+PR #20's cross-project engineering-research branch includes the status comparison and latest reconciliation plan update; it remains documentation-only and does not claim to execute product suites.
+
