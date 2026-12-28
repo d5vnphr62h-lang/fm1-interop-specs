@@ -144,3 +144,38 @@ M55's channel allocation, CC40–54 map, 128-entry event ring, 16-entry Note Off
 - No Moog source/tests/PR metadata/firmware/hardware changed.
 - Follow-up needed: inspect exact native event-ring, patch-queue, owner-token and panic-flag source/test blobs; reconcile latest PR #163/#165 CI and FM1Kit package/recovery status before upgrading evidence claims.
 
+
+
+## 9. Phase C result — Roland S-760 project audit and reconciliation
+
+**Project-local conclusions recorded first:** [Roland S-760 × FM-1 Interspecs reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/09be629f8f45ceafdf2b2fd56d95dd0f0cf0ee81/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+
+### Audited material
+
+- `docs/S760_PAGE_REQUEST_PIPELINE_INTEGRATION_CONTRACT.md`, blob `d36b5621f9273bc01412927e11be55143c63e24b`, branch `docs/s760-page-request-pipeline-contract-2026-12-28`.
+- Exact source commit for PI32v2 run #304: `a5cd4a67a901b884a444a4987e9e725ccf9b7b80`.
+- Target link workflow run #304 / ID `52333889532`; host validation runs #1/#2 and extended run #11 are recorded against the same source commit.
+- Firmware conversion roadmap: `docs/RS760_WEBPLAYER_TO_FIRMWARE_ROADMAP_2026-12-27.md`, blob `6a3d296da09cd61210021828f7fe58555f9d8bd3`.
+- Transfer audit proposal: `docs/RS760_WEBPLAYER_TO_FIRMWARE_TRANSFER_AUDIT_PROPOSAL_2026-12-28.md`, blob `7024ad986b0e0c660170df569a4886844edf535b`.
+- Voice ownership: `docs/s760-pcm-p1-voice-ownership.md`, blob `86f380937667f5546f750b63d1c62b46d77c6a67`.
+- Resource plan: `docs/fm1-sample-engine-resource-plan.md`, blob `9e4027faf0e61112435c1e47bed39ec042f08b61`.
+
+### Reusable findings accepted into the shared index
+
+1. **Generation-scoped asynchronous validity:** stale work items must be rejected when their owning session/directory generation is no longer active.
+2. **Publish-after-validation:** buffers/data are not made visible to realtime consumers until initialization, exact-length validation and integrity checks complete.
+3. **Bounded queue/backpressure:** capacity, overflow, consumer budget and retry behavior must be explicit; item-count bounds alone do not prove elapsed-time bounds.
+4. **Ownership/lifetime:** sample buffers remain pinned while active/releasing voices or queued commands can reference them.
+5. **Realtime separation:** storage, CRC, directory parsing and blocking operations remain outside the audio ISR.
+6. **Evidence layers:** target symbol closure is distinct from live application instances/callsites, target runtime timing and physical storage/playback.
+
+### Explicit exclusions
+
+S7DR format/CRC, page/cache capacities, max-eight consumer drain, cache eviction and retry policy, sample voice handles, SMT semantics, Dinghy `st_read()` return convention, flash map and rollback gates remain Roland-specific. The FM Tune PCM analysis-window and pitch-control recovery API is not applicable. Moog MIDI owner tokens do not replace sample-page request identity.
+
+### Reconciliation status
+
+- Roland-local companion note created and readback-verified: commit `09be629f8f45ceafdf2b2fd56d95dd0f0cf0ee81`, blob `d636c57f028a8eca0c33ba756cccdc3c117fb6f3`.
+- No Roland source/tests/PR metadata/firmware/storage/hardware changed.
+- Follow-up: re-audit the newest target-link/application-ELF work beyond run #304; the contract's run #304 proves symbol closure only, not live pipeline integration. Confirm retry/backpressure, readiness and page pinning before target integration.
+
