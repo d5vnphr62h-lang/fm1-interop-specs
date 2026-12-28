@@ -91,3 +91,12 @@ The same downstream audit also indexes Moog55 PR #158's distinction between sour
 
 
 A further shared test consideration has been indexed from an owner-observed FM1UNE Android/Arturia MiniLab session: CC120 and CC123 were assigned to separate pads, and the WebPlayer stopped sounding when both were used while a note was held. The observation is not a raw capture and does not isolate either controller. The cross-project note therefore calls for separate CC120/CC123 tests, source/channel isolation and audible release-vs-immediate-silence checks; it does not prescribe an implementation.
+
+
+## Downstream Moog55 event-ownership and queue audit — 2026-12-28
+
+Moog55's source reconciliation found a 128-slot/127-usable SPSC event ring with a 16-entry critical Note Off reserve, a 96-token app source-owner table, and a two-sided global panic barrier (main-loop ownership/output reset plus audio-side queue discard and voice release). The PI32v2 implementation explicitly assumes one main-loop producer and one audio consumer; CPU2 or extra producers require a different synchronization design.
+
+The reusable Interspecs findings are identity separation, source-scoped ownership, critical-release admission, explicit overflow recovery and RESYNC convergence. **The Moog numeric queue capacity/reserve and its panic implementation are not shared requirements.** FM1UNE and Roland must independently review their own queue/owner models and retain their own platform constraints.
+
+Moog's new per-patch 952-inspired mono retrigger feature is project-specific and remains in Draft PR #165; no FM Tune pitch-recovery logic is shared or imported. See [Moog reconciliation PR #164](https://github.com/d5vnphr62h-lang/moog55/pull/164) and [implementation PR #165](https://github.com/d5vnphr62h-lang/moog55/pull/165).
