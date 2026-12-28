@@ -403,3 +403,15 @@ A direct directory comparison confirms that the current PR #37 source tree does 
 The current PR #37 `firmware/common` tree contains a changed `s760_sample_page.c/.h`, but not those four modules. Therefore the next Roland gate is **not** simply to change the workflow's checkout ref. It requires a reviewed, selective source integration of the missing queue/consumer/cache/directory modules into the current main-based branch, reconciliation against the changed page API and current PCM/app code, and only then exact-head host and PI32v2 target validation.
 
 Do not copy the old modules blindly or label the existing pinned-source pass as current PR #37 production evidence. The source/API integration is a separate engineering change; no such source change was made in this audit.
+
+
+## 11.6 Roland page-pipeline integration contract mismatch
+
+The old pinned page-pipeline modules also do not match current PR #37's page/audio contracts:
+
+- Old page API is descriptor-based (`s760_sample_desc_t` / `s760_sample_page_t`); current `s760_sample_page.h` parses S7PG v1 payloads into `s760_pcm_sample_t`.
+- Old page cache payload capacity is 1,024 bytes; current S7PG parser accepts payloads up to 16,372 bytes (44-byte header plus PCM16 data). Cache capacity and page granularity therefore need an explicit bounded design and RAM budget.
+- Old app source included PCM engine/queue, sample-bank and load-request objects. Current PR #37 app has removed these integrations and keeps `app_audio()` deliberately silent.
+- Current PCM sample objects alias the page payload buffer. The future integration must define cache pin/unpin and generation ownership across active voices and release tails before a cache slot can be reused.
+
+The Roland next gate is now defined as an adapter/contract reconciliation across S7DR directory metadata, S7PG payload parsing, cache residency and PCM voice lifetime—not a simple workflow ref change or blind source copy. Keep the current silent-app and no-hardware-playback status explicit.
