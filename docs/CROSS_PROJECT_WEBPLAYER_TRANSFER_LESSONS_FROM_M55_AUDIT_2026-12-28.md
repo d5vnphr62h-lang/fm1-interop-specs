@@ -88,6 +88,25 @@ No earlier class substitutes for a later one. Every result should name the exact
 
 This document does not resolve any of those product-specific questions. Findings, source references, test vectors and acceptance criteria must be authored and reviewed in the relevant product repository.
 
-## 9. Governance
+## 9. Source audit: catalogue, primitive, renderer and target are different layers
+
+The M55 source reconciliation exposes a reusable inventory rule. Do not treat a visible module, saved patch object, standalone DSP primitive, validator or passing unit test as proof that the production renderer executes that feature.
+
+For every feature, record its status independently at these layers:
+
+1. **UI/catalogue:** does the editor display the module or control, and what does its label actually promise?
+2. **Patch/data model:** can the feature be represented and persisted, or is the displayed connection synthesized from parameters/defaults?
+3. **DSP primitive:** does an algorithm or module implementation exist, and what tests exercise it?
+4. **Production render path:** does the actual public render entry point call the implementation and consume the persisted state/graph?
+5. **Native target adapter:** is there a firmware entry point, peripheral/control mapping and target-safe resource contract?
+6. **Evidence:** which exact commit and test/build/measurement proves each layer?
+
+A graph validator/planner proves that graph data can be checked and ordered. It does not prove that either production audio renderer executes the graph. Similarly, a standalone envelope/filter/effect primitive and its unit tests do not prove that the product's active render path uses it.
+
+Keep source-level operation counts separate from performance measurements. Counting math operations from a pinned source revision can correct a rough estimate and identify hotspots, but it does not establish cycles, worst-case execution time, deadline margin or target feasibility. Those require the exact compiler, optimization flags, libm, build configuration and target measurement.
+
+Finally, pin every audit to the exact branch and commit. Draft PRs may contain separate partial implementations, diverge from each other and pass independent host CI without forming one integrated candidate. Record merge ancestry/divergence and test each claim against the branch that actually contains the relevant source.
+
+## 10. Governance
 
 Cross-project documentation only. No product code, branches outside the documentation branches, PRs, firmware, deployment, licenses or hardware were changed. No implementation or flashing is authorized.
