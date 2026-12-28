@@ -268,3 +268,23 @@ Source: Moog55 [Draft PR #135 — Roland audit applicability and FM-1 platform l
 The Roland S-760 audit's `__divdi3` unresolved-helper finding is a useful prompt for other projects to inspect their own exact target ELF and toolchain output. It is not evidence that Moog55 or FM1UNE contains the same helper. Each project must run its own compile/link and symbol audit against its pinned platform base, compiler and exact source SHA. Likewise, a successful PI32v2 compile in one project does not establish another project's target compatibility.
 
 This is consistent with the existing rule that shared platform findings are review prompts; DSP, transport and product acceptance remain owned by each downstream repository.
+
+
+### 9.4 MIDI event identity is distinct from source ownership
+
+Moog55 Draft PR #158 documents a useful cross-project distinction between:
+1. **Source identity** — transport endpoint plus MIDI channel, used for ownership and disconnect cleanup.
+2. **Logical event identity** — the originating event, independent of how many transports carry copies.
+3. **Transport delivery identity** — one delivery attempt on one link, useful for diagnostics and retry accounting.
+
+This distinction is relevant to FM1UNE, Moog55 and Roland because all three have MIDI routing or ownership concerns, but it is a design principle rather than an approved shared wire protocol.
+
+A source ID must not be used as a logical event ID. Two independent sources may legitimately send the same pitch/value close together. Conversely, one event mirrored by a bridge may arrive on two transports. MIDI 1.0 messages do not carry a general origin token or sequence, so a receiver cannot safely infer that two same-pitch events are duplicates from pitch, timestamp proximity or payload hash alone.
+
+Cross-project guidance:
+- Keep per-source note ownership and per-event echo suppression as separate mechanisms.
+- If a bridge needs cross-transport duplicate suppression, define how origin/session and sequence metadata are preserved, bounded cache expiry and wrap/session rollover, and payload consistency checks.
+- Without correlation metadata, preserve independent events and report the limitation; do not introduce a heuristic time-window deduplicator.
+- Each project must test its own route lifecycle, Note On/Off pairing, disconnect cleanup and any bridge-specific correlation behavior. No common runtime or shared MIDI mapping is implied.
+
+Source: Moog55 [Draft PR #158 — MIDI event identity and state reconciliation design](https://github.com/d5vnphr62h-lang/moog55/pull/158). The source is a Moog-specific design review; this section extracts only the reusable identity distinction and does not promote the proposal to an approved Interspecs protocol.
