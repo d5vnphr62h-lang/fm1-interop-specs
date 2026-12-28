@@ -110,7 +110,11 @@ The product destination paths are proposals; inspect each repository before crea
 
 | Date | Direction | Repository/file | Commit/blob | Status |
 |---|---|---|---|---|
-| 2026-12-28 | Initial conclusions → Interspecs | This plan | To be filled after commit | OUTLINE ACTION |
+| 2026-12-28 | Initial conclusions → Interspecs | This plan | Initial commit `b1066c99acdf06b1a1b1dabf17fc2918c994ae86`; latest reconciliation commit recorded below | OUTLINE ACTION COMPLETE |
+| 2026-12-28 | Moog audit → project note → Interspecs | `moog55` + this plan | Project note `4296e70f17849ded2be3f7bf17a070d88d196c78`; Interspecs commit `acbd499a53bae732019c011a7592f45dd80dae6f` (subsequently consolidated) | READBACK VERIFIED |
+| 2026-12-28 | Roland audit → project note → Interspecs | `rs760-for-fm1` + this plan | Project note `a28756f7e9f9852da4381b793924f3b0f5850879`; Interspecs commit `ad5be9affab9a6b6a17f2c54b6a130fadde02dde` (subsequently consolidated) | READBACK VERIFIED |
+| 2026-12-28 | FM Tune audit → project note → Interspecs | `fm1une` + this plan | Project note `96d28e869d6346b83841461b13955fc11f2488bc`; Interspecs commit `9c098d4c0a12ef36670882cdab2416a7d48659d0` (subsequently consolidated) | READBACK VERIFIED |
+| 2026-12-28 | Cross-project consistency pass | All four repositories | Interspecs final consolidation commit `a6c48637d7fc24b87740ea574747b2a3422ad6c3` | READBACK VERIFIED |
 
 
 
