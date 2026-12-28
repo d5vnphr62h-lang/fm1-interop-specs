@@ -1,0 +1,93 @@
+# Cross-project transfer lessons from the M55 independent audit
+
+**Date:** 2026-12-28  
+**Status:** Cross-project DESIGN GUIDANCE / proposal only. Not a product specification, implementation mandate, owner approval or target certification.  
+**Input:** Gemini's independent M55 WebPlayer-to-firmware audit, supplied by the project owner.  
+**Scope:** General lessons suitable for FM1UNE, Moog Modeler 55 and Roland S-760 × FM-1. Product-specific conclusions remain in their own repositories.
+
+## 1. Audit provenance is part of the evidence
+
+An independent review that cannot retrieve the live WebPlayer or inspect the current repository checkout must say so explicitly. Its feature inventory and technical conclusions remain hypotheses or historical-audit references until reconciled against:
+- exact repository, branch and commit;
+- exact source files/blob SHAs;
+- production call graph and shipped/deployed artifact;
+- pinned platform, BSP and toolchain;
+- target build and physical measurements, where relevant.
+
+Mentioning a filename, PR number or prior audit is not equivalent to inspecting the current source. Keep source-confirmed, historical-artifact, design-hypothesis, unresolved and hardware-pending claims separate.
+
+## 2. Use a layered portability classification
+
+The M55 review's practical classification can be generalized as:
+- **PORTABLE:** behavior, algorithm, data model or source candidate that is independent of browser services, subject to target review;
+- **ADAPT:** behavior is retained but needs a native platform/HAL/input/display/storage/audio adapter;
+- **HOST-ONLY:** browser/desktop editor, visualization, PWA, service worker, rich graph editor or development convenience;
+- **DEFERRED:** valid feature, but not in the initial target budget or acceptance baseline;
+- **UNRESOLVED:** implementation or feasibility is not established by available source evidence.
+
+This is a per-feature classification, not a label for an entire WebPlayer. A single feature may contain a portable algorithm, a firmware adapter and a host-only editor.
+
+## 3. Transfer contracts, not browser architecture
+
+The transferable unit is normally validated behavior:
+- parameter meaning and ranges;
+- state transitions and lifecycle;
+- event ordering, note ownership and cancellation;
+- failure, overflow, reconnect and recovery semantics;
+- deterministic reference vectors and expected outputs;
+- data formats and validation rules.
+
+Do not assume direct portability of DOM/CSS/SVG, browser event loops, WebAudio callbacks, Web MIDI, browser storage, service workers, browser permissions, worker message ordering or garbage-collected memory assumptions.
+
+A WASM build can help compare shared DSP behavior between host and browser, but it does not establish native firmware timing, memory fit, ISR safety, peripheral behavior or physical parity.
+
+## 4. Native real-time architecture needs explicit resource contracts
+
+For each product, define and verify:
+- callback/ISR ownership and worst-case deadline;
+- bounded work and explicit state ownership;
+- immutable or otherwise safe configuration publication;
+- queue capacity, overflow policy and recovery behavior;
+- static/caller-owned workspace sizes and lifetime;
+- RAM, stack, DMA, pool and code-placement requirements;
+- slow I/O, display, persistence and logging outside the real-time path.
+
+“Zero malloc in the callback” is useful but insufficient: it does not prove no blocking, bounded execution, safe cross-context access, adequate memory or correct DMA placement.
+
+A host SPSC queue or C11 atomic implementation is only a candidate until the exact target compiler, interrupt model and memory-ordering behavior are verified.
+
+## 5. Physical interface parity is a separate acceptance axis
+
+A browser interface can expose more controls than the FM-1. Each product must define the disposition of every feature and map all required physical keys, buttons, encoders and display elements to meaningful, testable behavior. Host-only editing may remain available, but its state synchronization and failure semantics must be explicit.
+
+Display geometry, controller offsets, rotation, color format, refresh strategy and input event semantics must be verified against the actual hardware/BSP rather than copied from a browser preview.
+
+## 6. Storage and recovery are product-level compatibility contracts
+
+The M55 audit illustrates that firmware storage is not merely a replacement for browser `localStorage`. Flash identification, supported hardware revisions, unknown-device behavior, page/erase boundaries, atomic records, power-loss recovery and every stage of the update/rescue chain may matter.
+
+The general rule is transferable; the particular M55 chip IDs, flash layout and JEDEC table are not. Each product must use its own authoritative hardware and recovery contract. Unknown or unsupported storage hardware should fail safely before destructive operations.
+
+## 7. Evidence ladder
+
+Keep these evidence classes distinct:
+1. WebPlayer/host behavior and tests;
+2. exact-source portability review;
+3. host-native tests and sanitizers;
+4. exact target compile/link and generated-code inspection;
+5. target memory/timing/DMA measurements;
+6. physical input, display, audio, transport and recovery acceptance.
+
+No earlier class substitutes for a later one. Every result should name the exact source SHA, toolchain/platform pins, build configuration, test procedure and observed outcome.
+
+## 8. Product-specific application remains separate
+
+- **FM1UNE:** apply to DSP numerical parity, browser audio ingress versus native audio paths, runtime/workspace ownership, callback deadlines, MIDI/input queues, reconnect generations and physical controls.
+- **Moog Modeler 55:** apply to System 55/duophonic sound-path scope, oscillator/filter/envelope portability, graph/render integration, target CPU/RAM budget, dual-flash recovery and physical controls.
+- **Roland S-760 × FM-1:** apply to sampler object hierarchy, PCM playback, sample residency/cache, external library workflows, storage limits and physical sampler controls.
+
+This document does not resolve any of those product-specific questions. Findings, source references, test vectors and acceptance criteria must be authored and reviewed in the relevant product repository.
+
+## 9. Governance
+
+Cross-project documentation only. No product code, branches outside the documentation branches, PRs, firmware, deployment, licenses or hardware were changed. No implementation or flashing is authorized.
