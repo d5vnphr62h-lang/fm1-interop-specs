@@ -415,3 +415,14 @@ The old pinned page-pipeline modules also do not match current PR #37's page/aud
 - Current PCM sample objects alias the page payload buffer. The future integration must define cache pin/unpin and generation ownership across active voices and release tails before a cache slot can be reused.
 
 The Roland next gate is now defined as an adapter/contract reconciliation across S7DR directory metadata, S7PG payload parsing, cache residency and PCM voice lifetime—not a simple workflow ref change or blind source copy. Keep the current silent-app and no-hardware-playback status explicit.
+
+
+## 11.7 Roland S-760 paged-audio integration design proposal
+
+A reviewable project design is now available at [S-760 page pipeline integration design](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/docs/s760-page-request-pipeline-contract-2026-12-28/docs/architecture/s760-page-pipeline-integration-design-2026-12-28.md), commit `d3a307476f92b13c3c6f901105980d998735a4cd`.
+
+The design recommends retaining S7DR v1 raw PCM16 pages (maximum 512 frames / 1,024 PCM bytes) as the streaming page contract and keeping the current S7PG v1 self-describing payload parser separate unless an owner-approved new format version is chosen. It explicitly identifies the remaining contiguous-sample versus paged-cache mismatch and proposes a separate paged PCM resolver/voice ownership layer.
+
+Six project-specific acceptance definitions were added to the central catalogue: `S760-FORMAT-001`, `S760-PAGE-QUEUE-001`, `S760-PAGE-CACHE-001`, `S760-PAGE-IO-001`, `S760-PAGED-PCM-001` and `S760-PAGE-TARGET-001`. All are `PROPOSED`; no evidence records were created and none is marked as implemented or passed.
+
+The proposed implementation gates are: canonical format decision; directory/parser reconciliation; queue/cache/consumer host tests; paged PCM resolver and voice pin lifetime; exact-SHA PI32v2 link/RAM/WCET; then separately authorized hardware validation. No product code or workflow was changed.
