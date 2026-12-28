@@ -80,3 +80,8 @@ The central README and this document link to all three product repositories. The
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
 
 No automatic cross-repository PR, push, merge, or dependency is authorized by a link in this repository. Do not modify product repositories as part of this proposal work.
+
+
+## Downstream FM-1 transport observations — 2026-12-28
+
+The cross-project firmware research note now indexes the FM-1 BLE-MIDI GATT/Note On-Off observation and the separate STRANGER SYNTH USB-audio capability lead recorded in Moog55 PRs #114 and #135. These are platform research leads only: they do not establish equivalent support in FM1UNE, Moog55 or Roland, and do not replace each project's own adapter, target-build or physical acceptance tests. The same note records that Roland's `__divdi3` finding must be reproduced independently before it is treated as a Moog55 or FM1UNE issue.
