@@ -1,0 +1,170 @@
+{
+  "schema_version": "0.1.0-draft",
+  "title": "FM1UNE YIN detector initial fixture plan",
+  "status": "DRAFT_NOT_EXECUTED",
+  "project": "d5vnphr62h-lang/fm1une",
+  "audited_source_commit": "ba87602de2fe06dc4ab9ff8ef6550ba18f294b54",
+  "frame_size_samples": 2048,
+  "sample_rates_hz": [
+    44100,
+    48000
+  ],
+  "target_frequency_range_hz": {
+    "min": 65,
+    "max": 1000
+  },
+  "owner_approved_design_input": {
+    "option": "B",
+    "minimum_cycles": 2.75,
+    "notes": "Design input only; no detector conformance is claimed."
+  },
+  "frequency_cases_hz": [
+    65,
+    70,
+    92.5,
+    110,
+    220,
+    440,
+    1000
+  ],
+  "signal_profiles": [
+    "pure_sine_baseline",
+    "harmonic_rich_fundamental",
+    "vibrato",
+    "dc_offset",
+    "deterministic_noise",
+    "transient_contamination",
+    "silence"
+  ],
+  "rms_cases": [
+    0.002,
+    0.0025,
+    0.003
+  ],
+  "additional_rms_cases": {
+    "description": "Add values immediately below, at and above the final owner-approved RMS gate.",
+    "gate_value": null,
+    "status": "PENDING_OWNER_CONTRACT"
+  },
+  "parity_observables": [
+    "difference_function_by_lag",
+    "cmnd_by_lag",
+    "candidate_lag",
+    "candidate_selection_path",
+    "interpolation_offset",
+    "final_lag",
+    "frequency_hz",
+    "voiced_unvoiced",
+    "confidence",
+    "invalid_and_no_pitch_semantics"
+  ],
+  "expected_results": {
+    "frequency_tolerance_cents": null,
+    "confidence_tolerance": null,
+    "voiced_labels": null,
+    "note": "Expected outcomes are intentionally unset until the normative contract is approved. Do not treat this manifest as an executable pass/fail oracle."
+  },
+  "initial_cases": [
+    {
+      "id": "YIN-65-48K-N2048",
+      "frequency_hz": 65,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-65-441K-N2048",
+      "frequency_hz": 65,
+      "sample_rate_hz": 44100,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-70-48K-N2048",
+      "frequency_hz": 70,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-92P5-48K-N2048",
+      "frequency_hz": 92.5,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-110-HARMONIC-48K-N2048",
+      "frequency_hz": 110,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "harmonic_rich_fundamental",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-220-48K-N2048",
+      "frequency_hz": 220,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-440-48K-N2048",
+      "frequency_hz": 440,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-1000-48K-N2048",
+      "frequency_hz": 1000,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "pure_sine_baseline",
+      "expected": "PENDING"
+    },
+    {
+      "id": "YIN-RMS-0020",
+      "rms": 0.002,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "rms_gate_fixture",
+      "expected": "PENDING_OWNER_LABEL"
+    },
+    {
+      "id": "YIN-RMS-0025",
+      "rms": 0.0025,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "rms_gate_fixture",
+      "expected": "PENDING_OWNER_LABEL"
+    },
+    {
+      "id": "YIN-RMS-0030",
+      "rms": 0.003,
+      "sample_rate_hz": 48000,
+      "frame_size": 2048,
+      "signal": "rms_gate_fixture",
+      "expected": "PENDING_OWNER_LABEL"
+    }
+  ],
+  "historical_source_observation": {
+    "historical_c_minimum_cycles": 3.5,
+    "historical_rms_gate": 0.008,
+    "historical_c_difference_stride": 1,
+    "historical_js_difference_stride": 4,
+    "historical_c_cmnd_origin_lag": 1,
+    "historical_js_cmnd_origin": "minLag",
+    "classification": "SOURCE_OBSERVED_AT_AUDITED_COMMIT_ONLY",
+    "note": "These values are observations at the named historical commit, not a statement about current main or a later candidate."
+  },
+  "execution_status": "NOT_RUN",
+  "hardware_status": "HARDWARE_PENDING",
+  "provenance_note": "This JSON is a test-plan manifest, not generated audio fixtures and not proof of implementation or conformance."
+}
