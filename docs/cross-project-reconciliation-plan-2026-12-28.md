@@ -271,3 +271,20 @@ Only documentation files were added/updated in the following branches:
 
 No product source, tests, PR metadata, firmware package, physical storage, hardware, deployment or licenses were changed. No branch was merged and no firmware was flashed.
 
+
+## 12. Current project-status comparison
+
+The follow-up exact-PR and exact-workflow comparison is recorded in [cross-project-status-comparison-2026-12-28.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/b7ce32447bdcb324fa4f1fb04f3e31744612fc7b/docs/cross-project-status-comparison-2026-12-28.md).
+
+Latest project-note status updates:
+- Moog 55: commit b909aaa95cb38884a79535b5fdaac132c391fb36; current exact PR #150/#163/#165 branch graph, host/persistence/target job results, cancelled FM1Kit audit and 31 main-side commits are recorded.
+- Roland S-760: commit a14fb222cb941ee5de98b760661d51cfc033a448; PR #20 vs PR #37 divergence, exact-head host pass, source-blob mismatch with historical target-link run #304 and silent app_audio() boundary are recorded.
+- FM Tune: commit c60dfc939af142ba6a767bb505f3b9d580dde4d7; PR #24/#54/#59/#60/#61 status, isolated target bring-up, detector evidence and the firmware-source-of-truth wording conflict are recorded.
+
+Current comparative conclusions:
+1. Moog's next blocker is exact-head FM1Kit audit completion plus candidate reconciliation with current main and app/MIDI adapter integration.
+2. Roland's current firmware base is the main-based PR #37 line; PR #20's tested browser changes must be reconciled selectively, not imported as a whole old branch. Re-run target link on exact PR #37 head.
+3. FM Tune must resolve the firmware-source-of-truth wording before feature inventory freeze; then integrate detector and MIDI/output host branches into the firmware-first line selectively.
+4. Interspecs PR #19's central test hub is useful for catalogue/preflight validation but its machine-readable evidence register is not yet synchronized with all latest project runs. Correct the Moog queued-vs-cancelled audit status and add current exact-SHA downstream evidence before calling it a live status register.
+
+All updates remain documentation-only. No product implementation, PR metadata, merge, deployment, firmware flash, hardware mutation or license change was performed.
