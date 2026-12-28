@@ -324,3 +324,11 @@ PR #24's firmware-first feature-parity plan currently calls the WebPlayer the fu
 
 The register gap is explicit: central schema/vector CI passing must not be presented as downstream project conformance. The next central-hub update should add project-specific test IDs/evidence records for current runs, with exact commit, workflow, result and limitations; do not overload a generic test ID with a different project test.
 
+
+### 10.5 Latest branch-head and source-selection correction
+
+- PR #37 is now at head 2384775f6ec37b4d5777f2da1e0e2f432ff34567. Its latest host workflow #52360495383 passed on the immediately preceding head a14fb222cb941ee5de98b760661d51cfc033a448, but the workflow explicitly checks out source commit a5cd4a67a901b884a444a4987e9e725ccf9b7b80 for the queue/consumer/directory production sources. The PR-branch benchmark is compiled against that pinned source checkout. This does not test the current PR #37 production source files; current source blobs differ from a5cd. The 512-page benchmark is host-only and not PI32v2 timing.
+- PR #37 current branch head 238477... has no workflow run after the latest documentation-only commit. Keep the historical #304 target link and #523604 host run attached to their exact source/branch identities.
+- PR #19 current branch head is now b7eed81d864e17c9294c0d93e268b24d5c73a023 after this documentation-only status update. The schema/vector-catalogue workflow #52355553336 passed on the preceding code/test head e16425837dfbc7a150875ecb8de9de39cda2e93a; no new run is claimed for the documentation-only update.
+- The central evidence register remains a separate update task. Do not convert a central docs update into downstream product CI evidence.
+
