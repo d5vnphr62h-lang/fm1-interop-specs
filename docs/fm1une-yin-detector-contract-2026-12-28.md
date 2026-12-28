@@ -312,3 +312,74 @@ The decimated candidate demonstrates a technically different way to preserve the
 | YIN-CAND-004 | 65 Hz yields 5.5467/6.0372 cycles in the decimated 2048-frame domain | DERIVED | 24/22.05 kHz detector rates | Does not itself prove real-signal detection |
 | YIN-CAND-005 | PR #53 lag-bounded JS mirror is separate from active AudioWorklet detector | SOURCE-OBSERVED | PR #54 integrated source; helper comment and call graph | Do not treat reference helper tests as active-path tests |
 | YIN-ARCH-001 | Literal direct Option B and 4096-input decimated candidate are distinct architectures | DERIVED | Owner-approved Option B plus PR #54 source | Owner selection still required |
+
+
+## 14. PR #54 follow-up inspection — memory, cadence, FIR edges and rate contract
+
+This section records a second, narrower source inspection of the same exact PR #54 HEAD. It adds implementation observations; it does not change the owner-approved architecture decision.
+
+### Exact source snapshot
+
+- FM1UNE candidate: `314686c12b51a46fef72e20b38cf05e47268963f`
+- `web-player/worklet/fm1-media-processor.js` blob: `bea250ff3fcafedff7de97210c93851e7e79e5da`
+- `dsp-core/src/fm1_pitch_detect.c` blob: `849749ff12c75ae6fedffe21d5028c4f10d3f8e1`
+- `dsp-core/include/fm1_pitch_detect.h` blob: `3694d460e29eb4c83eed52fe783355f15167bf20`
+- `web-player/tests/yin-decimated-active-parity.test.mjs` blob: `7e9045a31cc00fcdcb465c34d91a25f0fd9df376`
+
+### Worklet buffer accounting
+
+The constructor allocates these pitch-analysis arrays:
+
+| Buffer | Elements | Float32 bytes |
+|---|---:|---:|
+| Circular analysis buffer | 8192 | 32,768 |
+| Analysis frame | 4096 | 16,384 |
+| Decimated frame | 2048 | 8,192 |
+| Difference scratch | 1024 | 4,096 |
+| CMND scratch | 1024 | 4,096 |
+| **Total** | **16,384** | **65,536 bytes / 64 KiB** |
+
+This is a source-derived accounting of those five arrays only. It excludes the separate feedback buffer, WASM memory, processor/runtime overhead, other DSP state, and any host audio buffers. It is not a measurement of total WebPlayer memory or FM-1 target RAM.
+
+The portable C decimator is allocation-free. Its documented caller-owned workspace is a 2048-float decimated frame plus two scratch arrays of at least 1024 floats each: 4096 floats, or 16 KiB, excluding the 4096-float input frame. Including a separately owned 4096-float input frame, the explicit input-plus-workspace footprint is 32 KiB. The actual firmware cost depends on caller ownership, buffer reuse, alignment and placement; no FM-1 target allocation was verified.
+
+### Analysis window and update cadence
+
+The active worklet sets:
+- raw analysis window: 4096 samples;
+- analysis hop: 2048 samples;
+- circular input buffer: 8192 samples.
+
+Derived durations:
+
+| Rate | Window duration | Hop/update interval |
+|---:|---:|---:|
+| 44,100 Hz | 92.88 ms | 46.44 ms |
+| 48,000 Hz | 85.33 ms | 42.67 ms |
+
+The hop is the configured interval between analysis attempts once the window is filled; it is not end-to-end pitch latency. Window duration is not callback WCET. Actual reported pitch latency also depends on frame alignment, AudioWorklet scheduling, downstream guard/smoothing and output processing. No physical iPhone or FM-1 timing measurement is established here.
+
+### FIR frame-edge behavior
+
+Both C and JavaScript iterate all 63 taps but omit taps whose source index lies outside the current 4096-sample frame. There is no edge renormalization. This is equivalent to zero extension outside the frame, with a truncated effective impulse response near each edge. At the two edges, up to 31 raw input positions per side are affected; at factor-2 output spacing this covers up to 16 output samples per edge.
+
+C/JS parity proves that both implementations apply the same boundary rule for the tested frames. It does not prove that the edge response is benign for transients, voiced onsets, frame-to-frame pitch stability or overlapping-window transitions. Add fixtures that place an onset, offset, impulse and voiced/unvoiced transition at multiple positions relative to the frame boundary, then compare consecutive overlapping frames and pitch/voicing state. Any proposed boundary normalization or padding change must be tested as a separate algorithm revision.
+
+### Sample-rate contract asymmetry
+
+The C API explicitly rejects any sample rate other than 44,100 or 48,000 Hz. The active JavaScript worklet derives the detector rate as `sampleRate / 2` and does not apply the same explicit 44.1/48 kHz whitelist in the inspected `estimatePitch()` path. The current active parity matrix runs only at 44,100 and 48,000 Hz.
+
+Therefore:
+- **SOURCE-OBSERVED:** C accepts only 44.1/48 kHz for this decimator.
+- **SOURCE-OBSERVED:** active JS has no corresponding explicit whitelist in the inspected method.
+- **UNVERIFIED:** parity and intended behavior at any other AudioContext sample rate.
+- **PROPOSAL:** make the supported-rate contract explicit and identical across C and JS, or define and test a deliberate JS-only fallback. Do not silently assume all browser sample rates are supported by the portable C API.
+
+### Required follow-up evidence
+
+1. Measure actual target RAM with the real firmware caller and linker map; include peak stack and static workspace ownership.
+2. Measure detector WCET and scheduling margin at the supported target clock, not from host benchmark timing.
+3. Record iPhone Safari AudioWorklet CPU/load and end-to-end pitch response at 44.1/48 kHz.
+4. Add edge-positioned transient and overlapping-frame continuity fixtures.
+5. Define and enforce one shared sample-rate acceptance contract.
+6. Keep these measurements separate from the direct Option B baseline until the owner explicitly revises the architecture decision.
