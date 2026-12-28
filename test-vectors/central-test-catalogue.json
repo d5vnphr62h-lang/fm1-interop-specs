@@ -820,7 +820,7 @@
       "execution": "Run the PR #37 exact-revision host workflow for queue, consumer, directory tests and the 512-page benchmark characterization.",
       "status": "EXISTING-CI",
       "expected": "The declared host queue/consumer/directory tests and benchmark characterization complete successfully against the checked-out source revision.",
-      "limitations": "The workflow is triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567 but checks out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80. It does not test current PR #37 production source files, establish PI32v2 WCET or prove live PCM playback."
+      "limitations": "The workflow is triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567 but checks out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80. The current PR #37 tree does not contain s760_page_request_queue.c, s760_sample_page_request_consumer.c, s760_sample_page_cache.c or s760_sample_directory.c; changing only the checkout ref would therefore not test this pipeline. A selective source integration/port is required before exact-head tests. No PI32v2 WCET or live PCM playback is established."
     },
     {
       "id": "S760-PCM-001",
