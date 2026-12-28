@@ -95,3 +95,9 @@ These additions are documentation/audit records only. They do not authorize prod
 - **Generic lesson:** [Cross-project physical interface, display and update-chain contracts](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/CROSS_PROJECT_PHYSICAL_INTERFACE_DISPLAY_AND_UPDATE_CHAIN_CONTRACTS_2026-12-28.md) now includes long-duration dependency diagnostic testing and the rule that an upstream fix does not update an older product pin.
 
 No dependency pin, code, tests, PR, firmware or hardware was changed.
+
+
+### 5.3 Upstream fix confirmation for fm1-base issue #131
+
+- The M55 audit recovered the issue's final maintainer comment: Charles Vestal confirms that the bounded `put_dec_n` / `put_c` patch was applied to upstream `main`, covering both the BLE diagnostic line and the second calibration-log line. The contributor's exact patch is [commit 6755d1f](https://github.com/yodalf/erik37/commit/6755d1f302f2cee6455ab0ff8c13c7e82e4afabd); maintainer confirmation is in [issue #131](https://githubhelp.com/charlesvestal/fm1-base/issues/131).
+- M55 remains pinned to the pre-fix SHA `aa9042691c1a51c9c0360a708e9f94196cbd4e8b`. The exact upstream fix commit SHA has not yet been recovered for a candidate dependency update. No downstream adoption is implied.
