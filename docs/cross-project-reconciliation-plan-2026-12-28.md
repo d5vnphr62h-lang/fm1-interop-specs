@@ -274,7 +274,7 @@ No product source, tests, PR metadata, firmware package, physical storage, hardw
 
 ## 12. Current project-status comparison
 
-The follow-up exact-PR and exact-workflow comparison is recorded in [cross-project-status-comparison-2026-12-28.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/b7ce32447bdcb324fa4f1fb04f3e31744612fc7b/docs/cross-project-status-comparison-2026-12-28.md).
+The follow-up exact-PR and exact-workflow comparison is recorded in [cross-project-status-comparison-2026-12-28.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d9a1008bc02fad9f838562784d687a4a9c95f53f/docs/cross-project-status-comparison-2026-12-28.md).
 
 Latest project-note status updates:
 - Moog 55: commit b909aaa95cb38884a79535b5fdaac132c391fb36; current exact PR #150/#163/#165 branch graph, host/persistence/target job results, cancelled FM1Kit audit and 31 main-side commits are recorded.
@@ -288,3 +288,4 @@ Current comparative conclusions:
 4. Interspecs PR #19's central test hub is useful for catalogue/preflight validation but its machine-readable evidence register is not yet synchronized with all latest project runs. Correct the Moog queued-vs-cancelled audit status and add current exact-SHA downstream evidence before calling it a live status register.
 
 All updates remain documentation-only. No product implementation, PR metadata, merge, deployment, firmware flash, hardware mutation or license change was performed.
+Latest correction: Roland PR #37 is now at head 2384775f6ec37b4d5777f2da1e0e2f432ff34567. Its latest host workflow passed on prior head a14fb222..., but the workflow checks out pinned source a5cd4a67... for the production parser/queue sources; it does not test the current PR #37 production source files. The 512-page benchmark is host-only, not target WCET. Interspecs PR #19 is now at documentation-only head b7eed81d..., while its latest schema/vector CI pass is on prior code/test head e1642583.... See the linked comparison for exact evidence boundaries.
