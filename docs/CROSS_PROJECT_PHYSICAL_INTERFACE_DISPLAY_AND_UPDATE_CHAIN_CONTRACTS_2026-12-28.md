@@ -124,3 +124,10 @@ The M55 follow-up audit now has the complete discussion for fm1-base issue #131.
 The contributor's patch and reported tests are visible at [commit 6755d1f](https://github.com/yodalf/erik37/commit/6755d1f302f2cee6455ab0ff8c13c7e82e4afabd); maintainer confirmation is recorded in [issue #131](https://githubhelp.com/charlesvestal/fm1-base/issues/131). This is **MAINTAINER-CONFIRMED UPSTREAM FIX**, not proof that any downstream product uses it. A product pinned to the older SHA remains on the pre-fix source until its dependency is deliberately updated and revalidated.
 
 For M55, the exact upstream fix SHA is still not recovered; the pinned M55 dependency remains `aa9042691c1a51c9c0360a708e9f94196cbd4e8b`. See the [M55 product audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md).
+
+
+## 8.2 Diagnostic feature defaults are part of dependency risk
+
+When a dependency bug is gated by a diagnostic or optional feature, audit both the implementation and the product's exact configuration. Do not mark the path irrelevant merely because it is optional upstream. Check whether the option is explicitly disabled, enabled, or inherited from a default, and verify that default against the exact dependency version.
+
+For the M55 example, the candidate selects `ble_stack = "own"` and does not set `ble_diag = false`; fm1-base documents diagnostics as retained by default. The issue #131 path is therefore configuration-relevant for that candidate. A temporary disablement may remove observability and needs explicit product-owner approval; it is not equivalent to adopting the upstream fix.
