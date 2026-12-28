@@ -283,3 +283,44 @@ Keep the older PR #150 SHA 373528928e3bdb6e2ca0eb0918e711fe61a0dc7f and package 
 - Owner-approved defaults for `M55_952_MONO_RETRIG`: LOW + ANY_NEW_KEY. All 13 factory patches remain OFF; `poly_mode = false`; `dsp-c/` v0.3.1 unchanged.
 
 This is a central evidence index only. The controller implementation, C tests and engine event remain project-owned in Moog55; no shared runtime or cross-project implementation dependency is introduced.
+
+## 10. Current cross-project status correction — 2026-12-28
+
+See the detailed [cross-project status comparison](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/b7ce32447bdcb324fa4f1fb04f3e31744612fc7b/docs/cross-project-status-comparison-2026-12-28.md) and the project-local reconciliation notes linked there.
+
+### 10.1 Moog PR #163 / #165 exact-head correction
+
+The earlier §9/§10 snapshots said the FM1Kit static package/recovery audit was queued. That is superseded by later exact-head workflow observations:
+- PR #163 head 2cac52e8f04b13afb2f4336f97abd450e0bdc771: host run #52343193408 PASS; target workflow #52343193467 has target job PASS and FM1Kit audit job CANCELLED.
+- PR #165 head cb5c1a568ba79fda11b37b8fd6b179dce8cd79ce: host run #52355139135 PASS; persistence run #52355139033 PASS; target workflow #52355139103 has target job PASS and FM1Kit audit job CANCELLED.
+- PR #165 target package SHA-256: 223e28a1ebc15cb37036327fa65396328fe0a94b20721b1543f4d6be4a8ace69; package size 616,895 bytes.
+
+Do not call the complete target workflow green. The target package build job passed on exact head, but the FM1Kit package/recovery audit did not complete. The standalone m55_952_ctrl helper is still not linked into the app firmware; app/MIDI adapter and opt-in config remain open.
+
+### 10.2 Roland PR #20 / #37 current branch distinction
+
+- PR #20 exact head 888fcec53568ab2e94120504d6da7ad2a83a93ad: workflow #51790273211 PASS; its description records 98/98 unit tests, 12/12 browser tests and 17/17 real-app scenarios. The branch is 98 commits behind current main and diverges from the newer firmware pipeline.
+- PR #37 exact head a28756f7e9f9852da4381b793924f3b0f5850879: exact-revision host workflow #52354835612 PASS.
+- Target-link run #304 / #52333889532 passed on source commit a5cd4a67a901b884a444a4987e9e725ccf9b7b80, not on current PR #37 head. Key sample-page, PCM and app source blobs differ, so #304 is not current PR #37 target-link proof.
+- Current PR #37 app_audio() remains silent; page request/parser/queue probes do not prove live PCM playback.
+
+Keep PR #20's tested browser CC120/CC123 and note-owner behavior as a feature source, but do not merge its entire old branch over current main. PR #37 is the main-based firmware/page-pipeline line; re-run target link on its exact current head.
+
+### 10.3 FM Tune PR #24 / #54 and host adapter branches
+
+- PR #24 head 414ece226c52731a5f8bc5f74d12f60cdc111af2: WebPlayer checks #52181314182 PASS; CodeQL #52181314159 PASS; WebPlayer CI #52181314158 PASS; isolated PI32v2 bring-up probe #52181314233 PASS. The probe excludes dsp-core and Fm1FirmwareRuntime; it is not a full FM Tune target image or hardware boot.
+- PR #54 head 314686c12b51a46fef72e20b38cf05e47268963f: WebPlayer CI #51705654818 PASS; decimated YIN O2 benchmark #51705649103 PASS including ASan and UBSan; CodeQL #51705649093 PASS. No target firmware build or physical validation is established.
+- PR #59 head 45c158a3a255ae3f051c3481dd7d2c229a02fff8: WebPlayer CI, checks and CodeQL all PASS on exact head.
+- PR #60 head a2879aad6cbc72b938ddc2d66687dc881584a5ef: WebPlayer CI and CodeQL PASS on exact head; physical mobile output-route behavior remains unverified.
+
+PR #24's firmware-first feature-parity plan currently calls the WebPlayer the functional reference implementation. This conflicts with the owner's later direction that the portable firmware core and versioned product contract are the source of truth and the WebPlayer is its emulator/conformance client. Preserve the feature-parity invariant, but resolve this authority wording before F1 inventory freeze.
+
+### 10.4 Central validation hub status and register gap
+
+- PR #19 remains Draft/open. Exact head e16425837dfbc7a150875ecb8de9de39cda2e93a; workflow #52355553336 PASS for the schema-and-vector-catalogue job.
+- The machine-readable catalogue currently contains 31 entries. Its preflight is a classification report; it does not execute downstream product suites.
+- test-vectors/evidence-register.json currently contains 15 records, including only two downstream Roland records from an older exact merge commit. It does not yet include the current exact-head Moog #165, Roland #37 page-pipeline or FM Tune #24/#54 evidence.
+- PR #20's reusable firmware engineering research and the cross-project status comparison are documentation-only. They do not replace project CI or physical validation.
+
+The register gap is explicit: central schema/vector CI passing must not be presented as downstream project conformance. The next central-hub update should add project-specific test IDs/evidence records for current runs, with exact commit, workflow, result and limitations; do not overload a generic test ID with a different project test.
+
