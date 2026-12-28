@@ -115,3 +115,12 @@ For any selected USB/BLE stack dependency:
 - exercise the actual target with sustained traffic while monitoring unrelated control state, audio, reconnect and crash behavior.
 
 The M55 audit records a concrete report against its exact fm1-base pin: [M55 physical panel, display and update/recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). The finding remains a dependency risk pending exact fixed-commit comparison and M55 hardware validation; it does not authorize changing the dependency.
+
+
+## 8.1 Bounded diagnostics — corrected evidence status
+
+The M55 follow-up audit now has the complete discussion for fm1-base issue #131. The maintainer explicitly confirms that the bounded patch was applied to upstream `main`. The patch uses a bounded decimal formatter and a bounded character writer, because bounding number formatting alone does not stop individual separator writes from overrunning. It covers both the BLE link diagnostic line and the second calibration-log line.
+
+The contributor's patch and reported tests are visible at [commit 6755d1f](https://github.com/yodalf/erik37/commit/6755d1f302f2cee6455ab0ff8c13c7e82e4afabd); maintainer confirmation is recorded in [issue #131](https://githubhelp.com/charlesvestal/fm1-base/issues/131). This is **MAINTAINER-CONFIRMED UPSTREAM FIX**, not proof that any downstream product uses it. A product pinned to the older SHA remains on the pre-fix source until its dependency is deliberately updated and revalidated.
+
+For M55, the exact upstream fix SHA is still not recovered; the pinned M55 dependency remains `aa9042691c1a51c9c0360a708e9f94196cbd4e8b`. See the [M55 product audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md).
