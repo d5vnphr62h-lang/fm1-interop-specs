@@ -129,3 +129,10 @@ The M55-specific source findings and candidate values remain only in the [M55 pr
 ### 12. Long-duration BLE dependency diagnostics
 
 A further reusable lesson is that transport CI should include traffic-volume and duration thresholds, not only connection and a small number of packets. Diagnostic counter formatters can overflow after counters grow, and the corrupted state may be in an unrelated caller register or variable. Verify the exact immutable dependency pin, enabled diagnostic defaults, bounded number *and separator* writes, and sustained target behavior. A fix on upstream main does not change a product's older pinned SHA. The M55 example is documented in its [product-specific physical panel and recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md).
+
+
+### 12.1 Bounded diagnostic fix status — issue #131
+
+The M55 audit recovered the full issue discussion: the fm1-base maintainer explicitly confirms applying the bounded `put_dec_n` + `put_c` patch to upstream `main`, covering both the BLE diagnostic line and the second calibration-log line. The patch bounds separator writes as well as number formatting. See the [contributor patch](https://github.com/yodalf/erik37/commit/6755d1f302f2cee6455ab0ff8c13c7e82e4afabd) and [maintainer confirmation in issue #131](https://githubhelp.com/charlesvestal/fm1-base/issues/131).
+
+This is maintainer-confirmed upstream status, not proof of downstream adoption. The exact upstream fix SHA still needs to be captured by any product considering a dependency update; an older pinned commit remains unchanged and vulnerable to the reported issue.
