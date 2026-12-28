@@ -164,7 +164,152 @@
     "classification": "SOURCE_OBSERVED_AT_AUDITED_COMMIT_ONLY",
     "note": "These values are observations at the named historical commit, not a statement about current main or a later candidate."
   },
-  "execution_status": "NOT_RUN",
+  "execution_status": "PARTIAL_CI_EVIDENCE_FOR_PR54_CANDIDATE_ONLY",
   "hardware_status": "HARDWARE_PENDING",
-  "provenance_note": "This JSON is a test-plan manifest, not generated audio fixtures and not proof of implementation or conformance."
+  "provenance_note": "This JSON is a test-plan manifest, not generated audio fixtures and not proof of implementation or conformance. PR54 candidate evidence is tied only to exact FM1UNE HEAD 314686c12b51a46fef72e20b38cf05e47268963f and its named CI runs; this does not execute the fixture plan in Interspecs or validate hardware.",
+  "candidate_architectures": {
+    "direct_option_b": {
+      "raw_frame_samples": 2048,
+      "detector_frame_samples": 2048,
+      "detector_sample_rate_hz": [
+        44100,
+        48000
+      ],
+      "minimum_cycles": 2.75,
+      "status": "OWNER_APPROVED_DESIGN_INPUT",
+      "implementation_status": "NOT_ESTABLISHED_BY_PR54"
+    },
+    "pr54_decimated_active_candidate": {
+      "source_repository": "d5vnphr62h-lang/fm1une",
+      "pull_request": 54,
+      "source_commit": "314686c12b51a46fef72e20b38cf05e47268963f",
+      "raw_frame_samples": 4096,
+      "raw_sample_rates_hz": [
+        44100,
+        48000
+      ],
+      "filter": {
+        "type": "Blackman-windowed low-pass FIR",
+        "taps": 63,
+        "decimation_factor": 2
+      },
+      "detector_frame_samples": 2048,
+      "detector_sample_rates_hz": [
+        22050,
+        24000
+      ],
+      "minimum_cycles": 3.5,
+      "cycles_at_65_hz": {
+        "input_44100": 6.0372,
+        "input_48000": 5.5467
+      },
+      "raw_window_duration_ms": {
+        "input_44100": 92.88,
+        "input_48000": 85.33
+      },
+      "status": "DRAFT_CANDIDATE_CI_PASS_NOT_HARDWARE_VALIDATED",
+      "workflow_runs": {
+        "webplayer_ci": {
+          "id": 51705649120,
+          "run_number": 868,
+          "conclusion": "success"
+        },
+        "decimated_yin_benchmark": {
+          "id": 51705649103,
+          "run_number": 28,
+          "conclusion": "success"
+        },
+        "codeql": {
+          "id": 51705649093,
+          "run_number": 296,
+          "conclusion": "success"
+        }
+      },
+      "active_detector_implementation": "AudioWorklet JavaScript mirrored by portable C decimated API; YIN calculation itself is not a WASM detector call",
+      "separate_reference_path": "full-overlap lag-bounded C/JS reference/benchmark; not called by active estimatePitch"
+    }
+  },
+  "pr54_active_decimated_cases": [
+    {
+      "id": "YIN-DEC65-44K-N4096",
+      "frequency_hz": 65,
+      "input_sample_rate_hz": 44100,
+      "input_frame_samples": 4096,
+      "detector_sample_rate_hz": 22050,
+      "detector_frame_samples": 2048,
+      "expected_frequency_tolerance_hz": 2.5,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC65-48K-N4096",
+      "frequency_hz": 65,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "detector_sample_rate_hz": 24000,
+      "detector_frame_samples": 2048,
+      "expected_frequency_tolerance_hz": 2.5,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC110-HARMONIC-48K",
+      "frequency_hz": 110,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "signal": "dominant_second_and_third_harmonics",
+      "expected_frequency_tolerance_hz": 5,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC220-NOISE-48K",
+      "frequency_hz": 220,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "signal": "deterministic_broadband_noise",
+      "expected_frequency_tolerance_hz": 8,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC1000-48K",
+      "frequency_hz": 1000,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "expected_frequency_tolerance_hz": 15,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC-RMS-0020",
+      "rms": 0.002,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "expected_voiced": false,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC-RMS-0025",
+      "rms": 0.0025,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "signal": "220_HZ_SINE",
+      "expected_voiced": true,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC-RMS-0030",
+      "rms": 0.003,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "signal": "220_HZ_SINE",
+      "expected_voiced": true,
+      "expected": "PASS_IN_PR54_TEST"
+    },
+    {
+      "id": "YIN-DEC-STOPBAND-15K",
+      "frequency_hz": 15000,
+      "input_sample_rate_hz": 48000,
+      "input_frame_samples": 4096,
+      "expected_voiced": false,
+      "expected": "PASS_IN_PR54_TEST"
+    }
+  ],
+  "rms_cases_scope_note": "The initial direct Option B cases remain pending. The separate PR54 decimated candidate test expects 0.0020 unvoiced and 0.0025/0.0030 voiced for specified 220 Hz fixtures. These are branch test expectations, not yet owner-approved normative labels."
 }
