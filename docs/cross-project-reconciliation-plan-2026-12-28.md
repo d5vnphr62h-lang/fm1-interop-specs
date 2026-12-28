@@ -179,3 +179,37 @@ S7DR format/CRC, page/cache capacities, max-eight consumer drain, cache eviction
 - No Roland source/tests/PR metadata/firmware/storage/hardware changed.
 - Follow-up: re-audit the newest target-link/application-ELF work beyond run #304; the contract's run #304 proves symbol closure only, not live pipeline integration. Confirm retry/backpressure, readiness and page pinning before target integration.
 
+
+
+## 10. Phase D result — FM Tune / FM1UNE project audit and reconciliation
+
+**Project-local conclusions recorded first:** [FM Tune / FM1UNE Interspecs reconciliation](https://github.com/d5vnphr62h-lang/fm1une/blob/88eefed12b7c958c5043b5f490d2b2b306400a21/docs/architecture/interspecs-fm1une-recovery-and-detector-reconciliation-2026-12-28.md).
+
+### Audited material
+
+- FM1UNE PR #54 candidate HEAD: `314686c12b51a46fef72e20b38cf05e47268963f`.
+- Active Worklet: `web-player/worklet/fm1-media-processor.js`, blob `bea250ff3fcafedff7de97210c93851e7e79e5da`.
+- C detector: `dsp-core/src/fm1_pitch_detect.c`, blob `849749ff12c75ae6fedffe21d5028c4f10d3f8e1`.
+- Portable runtime: `firmware/portable/fm1_firmware_runtime.c`, blob `a2e4c6b4d5bffa1e899be44f0280f1a28a52a53d`.
+- Audio input: `firmware/portable/fm1_audio_input.c`, blob `262d1539d277624c9abbf3becbcb7dfe3d1cf705`.
+- Project audit commit `a6f596658824c1f4499673a713a2fd66739af7e4`, blob `d1448385abce6959ce7bf760f5f3e6599c4a3099`.
+
+### Reusable findings accepted into the shared index
+
+1. **Generation-scoped validity:** data and state from an invalidated session must not influence later accepted work.
+2. **Single-writer ownership:** every mutable buffer/state domain has an explicit owner and lifetime.
+3. **Bounded realtime handoff:** callbacks cannot block/allocate; overflow must be explicit and must invalidate or reject work safely.
+4. **Publish-after-validation/readiness:** a consumer must not observe partially initialized or unvalidated data.
+5. **Evidence ladder:** host tests, target compile/link, live application integration, target timing and physical hardware are distinct.
+
+### Explicit exclusions
+
+Option B, PR #54 decimated YIN, YIN/FIR/CMND/RMS, 2048/4096 frame rules, PCM ring/hop, pitch guard/slew/shifter/dynamics/EQ reset semantics, REC-12 and Worklet effects remain FM Tune-specific. These are not universal FM-1 APIs.
+
+### Reconciliation status
+
+- FM1UNE-local companion note created and readback-verified: commit `88eefed12b7c958c5043b5f490d2b2b306400a21`, blob `ec90035da59b64cf94103d3b6bdbdeab14cfb4d9`.
+- No FM1UNE code/tests/PR metadata/firmware/hardware changed.
+- Option B remains baseline; PR #54 remains a separate candidate.
+- Follow-up: verify current PR #54 and firmware scaffold status before implementation; retain open owner decisions for gap classes, output policy, effects, dynamics/EQ and sequence behavior.
+
