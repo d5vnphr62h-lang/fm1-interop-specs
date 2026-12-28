@@ -282,10 +282,24 @@ Latest project-note status updates:
 - FM Tune: commit c60dfc939af142ba6a767bb505f3b9d580dde4d7; PR #24/#54/#59/#60/#61 status, isolated target bring-up, detector evidence and the firmware-source-of-truth wording conflict are recorded.
 
 Current comparative conclusions:
-1. Moog's next blocker is exact-head FM1Kit audit completion plus candidate reconciliation with current main and app/MIDI adapter integration.
+1. Moog's app/MIDI adapter integration is now implemented in Draft PR #165 on exact head `388bb1459ca39ce25eb2c099101752692856f95c`; host, persistence and PI32v2 target build pass. Remaining gates include the queued FM1Kit static package/recovery audit, candidate reconciliation with current main and later hardware validation.
 2. Roland's current firmware base is the main-based PR #37 line; PR #20's tested browser changes must be reconciled selectively, not imported as a whole old branch. Re-run target link on exact PR #37 head.
 3. FM Tune must resolve the firmware-source-of-truth wording before feature inventory freeze; then integrate detector and MIDI/output host branches into the firmware-first line selectively.
 4. Interspecs PR #19's central test hub is useful for catalogue/preflight validation but its machine-readable evidence register is not yet synchronized with all latest project runs. Correct the Moog queued-vs-cancelled audit status and add current exact-SHA downstream evidence before calling it a live status register.
 
 All updates remain documentation-only. No product implementation, PR metadata, merge, deployment, firmware flash, hardware mutation or license change was performed.
 Latest correction: Roland PR #37 is now at head 2384775f6ec37b4d5777f2da1e0e2f432ff34567. Its latest host workflow passed on prior head a14fb222..., but the workflow checks out pinned source a5cd4a67... for the production parser/queue sources; it does not test the current PR #37 production source files. The 512-page benchmark is host-only, not target WCET. Interspecs PR #19 is now at documentation-only head b7eed81d..., while its latest schema/vector CI pass is on prior code/test head e1642583.... See the linked comparison for exact evidence boundaries.
+
+
+## 13. Moog55 owner-routing reconciliation update — 2026-12-28
+
+The previous comparison listed M55 app/MIDI adapter integration as a remaining implementation task. That is now superseded by Moog Draft PR #165, exact head `388bb1459ca39ce25eb2c099101752692856f95c`.
+
+- Patch-local 952 configuration is in `m55_patch_t`; factory patches remain OFF, INIT/user patches can opt in, and schema 1/2/3 migrate with OFF defaults to schema 4.
+- The app's `note_owners[128][12]` remains the authoritative source-owner table. The helper is a per-pitch refcount/priority selector fed by accepted app owner transitions.
+- App routing now handles first gate, retrigger, pitch-only priority handoff, final critical release, deferred patch changes and panic reset.
+- Host validation #52361435895, persistence/storage #52361435894 and PI32v2 target build #52361435959 pass on the exact head.
+- Package SHA-256: `b38f16b402378c721928c70fed70477e2ecc3842865111bea518a0cec6908ce9`.
+- FM1Kit static package/recovery audit remains queued; no physical hardware or WCET validation is claimed.
+
+Cross-project consequence: retain the reusable review principles in this Interspecs repository (source identity vs logical event identity vs transport delivery; source-scoped ownership; critical-release admission; overflow/panic/RESYNC convergence; explicit SPSC producer topology). Do not export M55's numeric queue capacity/reserve or its 952 feature as shared requirements. FM1UNE and Roland remain responsible for their own runtime-specific ownership, queue and recovery contracts.
