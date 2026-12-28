@@ -332,3 +332,21 @@ The register gap is explicit: central schema/vector CI passing must not be prese
 - PR #19 current branch head is now b7eed81d864e17c9294c0d93e268b24d5c73a023 after this documentation-only status update. The schema/vector-catalogue workflow #52355553336 passed on the preceding code/test head e16425837dfbc7a150875ecb8de9de39cda2e93a; no new run is claimed for the documentation-only update.
 - The central evidence register remains a separate update task. Do not convert a central docs update into downstream product CI evidence.
 
+
+
+## Moog55 PR #165 — per-patch 952 mono retrigger and owner routing (2026-12-28)
+
+**Exact head:** `74722afaab4b1e35baa325d35a5102d9c1a3e476`  
+**PR:** [#165 — Add bounded 952-inspired mono retrigger controller](https://github.com/d5vnphr62h-lang/moog55/pull/165), Draft.
+
+- Host validation run #52360826031: PASS.
+- User-patch persistence / fm1-base storage run #52360825870: PASS.
+- PI32v2 target package run #52360825861: target build PASS.
+- Schema-4 per-patch 952 settings round-trip; schema-3, schema-2 and schema-1 migration tests pass with OFF defaults.
+- App-level 952 owner routing test passes: first gate, ANY_NEW_KEY retrigger, LOW priority, pitch-only handoff, final release and deferred patch-setting change.
+- App-level panic ownership tests pass in both main-loop-first and audio-first orderings.
+- Canonical 911 and 952 C suites pass.
+
+Package: 616,895 bytes; SHA-256 `99379e3ea31be65e7fe5350f95e5dc06b12a74b7388dd621162e59162e7ef1bc`. Image 183,124 B; RAM .data+.bss 40,924 / 98,304 B; RAM code 3,752 / 32,768 B; pool 227,780 / 344,064 B.
+
+**Evidence boundary:** target build, not physical hardware validation or target WCET. FM1Kit static package/recovery audit remains queued. The 952 helper consumes accepted transitions from the existing M55 app owner table; this is project-specific and is not a shared runtime dependency. The 128-slot ring / 16-entry reserve is Moog-specific, not an Interspecs numeric requirement.
