@@ -389,3 +389,17 @@ The machine-readable catalogue now contains 41 test definitions and the evidence
 - The catalogue and evidence-register files have now been updated on this branch. A fresh workflow run is required before the updated central files can be marked CI-proven.
 
 The register records source commit SHA, workflow, run URL, environment and limitations. For the Roland pinned-source workflow, `commit_sha` is the production source actually checked out; the PR trigger head and its limitation are stated explicitly. No merge, product-code change, firmware flash or hardware action was performed.
+
+
+## 11.5 Roland source-tree availability correction
+
+A direct directory comparison confirms that the current PR #37 source tree does not contain the production modules that the host workflow compiles from pinned commit `a5cd4a67a901b884a444a4987e9e725ccf9b7b80`:
+
+- `firmware/common/s760_page_request_queue.c`
+- `firmware/common/s760_sample_page_request_consumer.c`
+- `firmware/common/s760_sample_page_cache.c`
+- `firmware/common/s760_sample_directory.c`
+
+The current PR #37 `firmware/common` tree contains a changed `s760_sample_page.c/.h`, but not those four modules. Therefore the next Roland gate is **not** simply to change the workflow's checkout ref. It requires a reviewed, selective source integration of the missing queue/consumer/cache/directory modules into the current main-based branch, reconciliation against the changed page API and current PCM/app code, and only then exact-head host and PI32v2 target validation.
+
+Do not copy the old modules blindly or label the existing pinned-source pass as current PR #37 production evidence. The source/API integration is a separate engineering change; no such source change was made in this audit.
