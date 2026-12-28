@@ -248,3 +248,38 @@ This dated record supplements, and does not rewrite, the historical main and PR 
 - This is target build and host CI evidence only. It does not prove physical FM-1 runtime, PI32v2 callback WCET, encoder mapping, USB/BLE disconnect behaviour or hardware audio.
 
 Keep the older PR #150 SHA 373528928e3bdb6e2ca0eb0918e711fe61a0dc7f and package SHA a9fad1149838d81b1d14a9e0f40fc93690bd1685371899603f11ad0e60ebb5d9 as historical evidence for that earlier candidate; do not silently relabel those runs as PR #163 evidence.
+
+
+## Moog55 PR #165 — 952-inspired mono controller / pitch-only handoff (2026-12-28)
+
+**Project:** `d5vnphr62h-lang/moog55`  
+**PR:** [#165 — Add bounded 952-inspired mono retrigger controller](https://github.com/d5vnphr62h-lang/moog55/pull/165) (Draft, stacked on PR #163)  
+**Exact head:** `cb5c1a568ba79fda11b37b8fd6b179dce8cd79ce)
+
+### Host evidence
+
+- Host validation run #1163: PASS on exact head.
+- User-patch persistence / pinned fm1-base storage run #79: PASS on exact head.
+- Canonical C regression suite includes:
+  - P1-1 `test_911_mid_decay_note_off()`
+  - P1-1 `test_911_decay_end_without_gate_state_injection()`
+  - Seven `m55_952_ctrl` tests: OFF no-op, LOW/HIGH/LAST priority, retrigger rules, active 911 retrigger, source/channel CC123 isolation, disconnect recovery, capacity/duplicate ownership.
+  - Mono `M55_EVT_NOTE_PITCH` regression verifying active pitch changes while gate and 911 SUSTAIN state remain intact.
+- The focused 911 and 952 test binaries are also run with AddressSanitizer and UndefinedBehaviorSanitizer; both passed on the exact head.
+
+### Target evidence
+
+- PI32v2 target package run #290: target build PASS on exact head.
+- Package size: 616,895 bytes.
+- Package SHA-256: `223e28a1ebc15cb37036327fa65396328fe0a94b20721b1543f4d6be4a8ace69`.
+- Image: 181,236 B; RAM `.data+.bss`: 40,204 / 98,304 B; RAM code: 3,752 / 32,768 B; pool: 227,672 / 344,064 B.
+- FM1Kit static package/recovery audit is still queued; full target audit is not yet complete.
+
+### Scope and evidence limits
+
+- The target package includes the engine's additive `M55_EVT_NOTE_PITCH` event, which changes mono pitch without dropping gate or creating a retrigger.
+- The standalone `m55_952_ctrl.c` helper is host-tested but is not yet linked into the app firmware. App/MIDI adapter integration and the opt-in configuration surface remain open.
+- No physical FM-1 validation, PI32v2 WCET measurement or firmware flash is claimed.
+- Owner-approved defaults for `M55_952_MONO_RETRIG`: LOW + ANY_NEW_KEY. All 13 factory patches remain OFF; `poly_mode = false`; `dsp-c/` v0.3.1 unchanged.
+
+This is a central evidence index only. The controller implementation, C tests and engine event remain project-owned in Moog55; no shared runtime or cross-project implementation dependency is introduced.
