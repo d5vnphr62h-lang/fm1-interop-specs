@@ -124,3 +124,8 @@ The reusable extension is recorded in [Cross-project physical interface, display
 - distinguish mock storage, host flash-model tests, package-static audit and physical power-cycle/recovery evidence.
 
 The M55-specific source findings and candidate values remain only in the [M55 product audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). This cross-project addition does not imply product adoption or authorize implementation.
+
+
+### 12. Long-duration BLE dependency diagnostics
+
+A further reusable lesson is that transport CI should include traffic-volume and duration thresholds, not only connection and a small number of packets. Diagnostic counter formatters can overflow after counters grow, and the corrupted state may be in an unrelated caller register or variable. Verify the exact immutable dependency pin, enabled diagnostic defaults, bounded number *and separator* writes, and sustained target behavior. A fix on upstream main does not change a product's older pinned SHA. The M55 example is documented in its [product-specific physical panel and recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md).
