@@ -64,7 +64,6 @@ A product may later choose to adopt a generic protocol or test contract, but tha
 
 This repository does not automatically create dependencies or authorize writes in downstream projects.
 
-
 ## 5. WebPlayer-to-firmware transfer principle and project audits
 
 The generic finding is recorded in [WebPlayer-to-firmware transfer principle](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/WEBPLAYER_TO_FIRMWARE_TRANSFER_PRINCIPLE_2026-12-28.md).
@@ -75,6 +74,8 @@ Project-specific audit proposals:
 
 - **FM1UNE / FM Tune** — [WebPlayer-to-firmware transfer audit proposal](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_WEBPLAYER_TO_FIRMWARE_TRANSFER_AUDIT_PROPOSAL_2026-12-28.md). Reconciles the firmware-first direction with the earlier feature-parity plan and defines DSP, audio ingress, runtime ownership, transport and physical-control checks.
 - **Moog Modeler 55** — [WebPlayer-to-firmware transfer audit proposal](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_WEBPLAYER_TO_FIRMWARE_TRANSFER_AUDIT_PROPOSAL_2026-12-28.md). Evaluates the System 55/duophonic product direction, DSP portability, real-time target budget and physical FM-1 controls. The eight-voice direction remains on HOLD.
+- **Moog Modeler 55 independent-audit reconciliation** — [Gemini audit reconciliation and verification backlog](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_GEMINI_INDEPENDENT_AUDIT_RECONCILIATION_2026-12-28.md). Separates Gemini's unverified inventory/hypotheses from source questions, preserves the M55 eight-voice HOLD, and records the M55-specific DSP, graph, dual-flash, realtime and physical-interface verification backlog.
+- **Cross-project lesson from the M55 audit** — [Cross-project WebPlayer transfer lessons](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/CROSS_PROJECT_WEBPLAYER_TRANSFER_LESSONS_FROM_M55_AUDIT_2026-12-28.md). Records only reusable principles: audit provenance, per-feature portability classification, contract transfer, realtime resource contracts, physical-interface parity and the evidence ladder. M55-specific flash IDs and implementation claims are intentionally excluded.
 - **Roland S-760 × FM-1** — [WebPlayer-to-firmware transfer audit proposal](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/docs/rs760-firmware-conversion-roadmap-2026-12-27/docs/RS760_WEBPLAYER_TO_FIRMWARE_TRANSFER_AUDIT_PROPOSAL_2026-12-28.md). Separates the host-side sample-library/editor role from native PCM playback, sample residency, bounded storage and physical sampler controls.
 
-All three project documents are proposals/audit plans, not completed audits or implementation approvals. Their contents are not interchangeable, and none authorizes code changes, merges, firmware flashing, deployment or license changes.
+All project documents are proposals/audit plans, not completed audits or implementation approvals. Their contents are not interchangeable, and none authorizes code changes, merges, firmware flashing, deployment or license changes.
