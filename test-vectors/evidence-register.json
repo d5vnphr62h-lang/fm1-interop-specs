@@ -329,6 +329,248 @@
         "The run passed the PI32v2 AC791N compile/link, memory audit and forbidden-helper checks; it is target-toolchain build evidence only.",
         "The linked PCM and queue probe ELF is not executed. This is not a physical FM-1 test, installable firmware package, runtime timing result or firmware flash."
       ]
+    },
+    {
+      "record_id": "m55.952-host.52361435895",
+      "test_id": "M55-952-001",
+      "project": "moog55",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "388bb1459ca39ce25eb2c099101752692856f95c",
+      "workflow": "M55 FM-1 host validation",
+      "run_url": "https://github.com/d5vnphr62h-lang/moog55/actions/runs/52361435895",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #165 head 388bb1459ca39ce25eb2c099101752692856f95c.",
+        "Host validation includes canonical 911/952 regressions, app-level owner routing, panic ownership and source-token isolation.",
+        "No physical FM-1 MIDI, hardware audio, target WCET or firmware flash is established."
+      ]
+    },
+    {
+      "record_id": "m55.persistence.52361435894",
+      "test_id": "M55-PERSIST-001",
+      "project": "moog55",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "388bb1459ca39ce25eb2c099101752692856f95c",
+      "workflow": "M55 user-patch persistence harness",
+      "run_url": "https://github.com/d5vnphr62h-lang/moog55/actions/runs/52361435894",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #165 head 388bb1459ca39ce25eb2c099101752692856f95c.",
+        "Schema-4 round-trip, schema-1/2/3 migration, corruption rejection and fail-closed host cases passed.",
+        "No physical flash, power-loss recovery or storage endurance test is established."
+      ]
+    },
+    {
+      "record_id": "m55.fwbuild.52361435959",
+      "test_id": "M55-FWBUILD-001",
+      "project": "moog55",
+      "result": "PASS",
+      "evidence_class": "HARDWARE-BUILD",
+      "commit_sha": "388bb1459ca39ce25eb2c099101752692856f95c",
+      "workflow": "M55 FM-1 target package",
+      "run_url": "https://github.com/d5vnphr62h-lang/moog55/actions/runs/52361435959",
+      "environment": {
+        "kind": "TARGET-TOOLCHAIN",
+        "host": "GitHub Actions hosted runner; pinned FM-1 target toolchain",
+        "firmware": "M55 Pocket target package",
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Target job passed on exact PR #165 head 388bb1459ca39ce25eb2c099101752692856f95c.",
+        "Package size 616,895 bytes; SHA-256 b38f16b402378c721928c70fed70477e2ecc3842865111bea518a0cec6908ce9.",
+        "Build/package evidence only; no physical FM-1 runtime, target WCET or firmware flash is established."
+      ]
+    },
+    {
+      "record_id": "m55.fm1kit-audit.52361435959",
+      "test_id": "M55-AUDIT-001",
+      "project": "moog55",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "388bb1459ca39ce25eb2c099101752692856f95c",
+      "workflow": "M55 FM-1 target package — FM1Kit static package and recovery audit job",
+      "run_url": "https://github.com/d5vnphr62h-lang/moog55/actions/runs/52361435959",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner; FM1Kit static audit job",
+        "firmware": "M55 Pocket target package",
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "FM1Kit static package/recovery audit job 161954636634 passed against the exact package from the same workflow run.",
+        "Static audit report is not a physical recovery exercise or device installation.",
+        "No flash or hardware validation is claimed."
+      ]
+    },
+    {
+      "record_id": "s760.page-host.52360864095",
+      "test_id": "S760-PAGE-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "a5cd4a67a901b884a444a4987e9e725ccf9b7b80",
+      "workflow": "S-760 page request pipeline exact-revision host tests",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52360864095",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner; Ubuntu 24.04",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Workflow run was triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567, but checked out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80 into s760-source.",
+        "Host queue/consumer/directory tests and sanitizer steps passed against that pinned source; the PR-branch benchmark harness also ran.",
+        "This is not evidence that current PR #37 production source files were tested; no PI32v2 WCET or live PCM playback is established."
+      ]
+    },
+    {
+      "record_id": "s760.target-link.a5cd.52333889532",
+      "test_id": "S760-TARGET-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "HARDWARE-BUILD",
+      "commit_sha": "a5cd4a67a901b884a444a4987e9e725ccf9b7b80",
+      "workflow": "S-760 PI32v2 PCM compile smoke",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52333889532",
+      "environment": {
+        "kind": "TARGET-TOOLCHAIN",
+        "host": "GitHub Actions hosted runner; pinned PI32v2 toolchain",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Target compile/link evidence applies only to source commit a5cd4a67a901b884a444a4987e9e725ccf9b7b80.",
+        "Key production source blobs differ from current PR #37; this is not target-link proof for current PR #37 HEAD 2384775f6ec37b4d5777f2da1e0e2f432ff34567.",
+        "The linked probe is not executed and does not prove physical runtime, target timing or live PCM playback."
+      ]
+    },
+    {
+      "record_id": "fm1une.webplayer.pr24.52181314158",
+      "test_id": "FM1UNE-WEB-001",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "414ece226c52731a5f8bc5f74d12f60cdc111af2",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/52181314158",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #24 head 414ece226c52731a5f8bc5f74d12f60cdc111af2.",
+        "WebPlayer CI only; separate checks and CodeQL workflows also passed on that exact head.",
+        "No physical FM-1, iOS/Android end-to-end MIDI or full target firmware runtime is established."
+      ]
+    },
+    {
+      "record_id": "fm1une.webplayer.pr54.51705654818",
+      "test_id": "FM1UNE-WEB-001",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "314686c12b51a46fef72e20b38cf05e47268963f",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/51705654818",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #54 head 314686c12b51a46fef72e20b38cf05e47268963f; run event was push and the SHA matches the PR head.",
+        "WebPlayer CI only; no target firmware build or physical validation is established by this record.",
+        "The decimated-YIN benchmark is recorded separately under FM1UNE-YIN-001."
+      ]
+    },
+    {
+      "record_id": "fm1une.yin-benchmark.51705649103",
+      "test_id": "FM1UNE-YIN-001",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "314686c12b51a46fef72e20b38cf05e47268963f",
+      "workflow": "FM1UNE Decimated YIN O2 Benchmark",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/51705649103",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner; O2 benchmark with ASan and UBSan",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Run #51705649103 passed on exact PR #54 head 314686c12b51a46fef72e20b38cf05e47268963f.",
+        "Evidence covers host parity/benchmark and sanitizer checks for the decimated-YIN path.",
+        "No target firmware integration, PI32v2 WCET/RAM fit, end-to-end audio latency or physical-device performance is established."
+      ]
+    },
+    {
+      "record_id": "fm1une.target-probe.52181314233",
+      "test_id": "FM1UNE-PROBE-001",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "HARDWARE-BUILD",
+      "commit_sha": "414ece226c52731a5f8bc5f74d12f60cdc111af2",
+      "workflow": "FM-1 isolated target bring-up",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/52181314233",
+      "environment": {
+        "kind": "TARGET-TOOLCHAIN",
+        "host": "GitHub Actions hosted runner; pinned JieLi toolchain and AC79 SDK",
+        "firmware": "isolated silence/tone probe profiles",
+        "transport": null
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #24 head 414ece226c52731a5f8bc5f74d12f60cdc111af2.",
+        "Probe explicitly excludes dsp-core and Fm1FirmwareRuntime and is not a full FM Tune target image.",
+        "No live audio path, hardware boot, release/signing or flash is established."
+      ]
+    },
+    {
+      "record_id": "interspecs.catalogue-ci.52361690725",
+      "test_id": "INTRSPEC-CI-001",
+      "project": "fm1-interop-specs",
+      "result": "PASS",
+      "evidence_class": "HOST-CI",
+      "commit_sha": "2fab1cdb54518b8ee71359731f7f0a25bada25b0",
+      "workflow": "Validate Specification Vectors",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52361690725",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner",
+        "firmware": null,
+        "transport": "SYNTHETIC"
+      },
+      "observed_at": null,
+      "limitations": [
+        "Exact PR #19 head 2fab1cdb54518b8ee71359731f7f0a25bada25b0.",
+        "Validates the central Interspecs catalogue/schema/vector workflow only; it does not execute downstream project suites.",
+        "This run predates the new catalogue/evidence-register records in this commit and must not be used as validation of the updated files."
+      ]
     }
   ]
 }
