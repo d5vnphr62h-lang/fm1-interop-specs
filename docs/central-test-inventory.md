@@ -336,7 +336,7 @@ The register gap is explicit: central schema/vector CI passing must not be prese
 
 ## Moog55 PR #165 — per-patch 952 mono retrigger and owner routing (2026-12-28)
 
-**Exact head:** `74722afaab4b1e35baa325d35a5102d9c1a3e476`  
+**Exact head:** `388bb1459ca39ce25eb2c099101752692856f95c`  
 **PR:** [#165 — Add bounded 952-inspired mono retrigger controller](https://github.com/d5vnphr62h-lang/moog55/pull/165), Draft.
 
 - Host validation run #52360826031: PASS.
@@ -345,8 +345,9 @@ The register gap is explicit: central schema/vector CI passing must not be prese
 - Schema-4 per-patch 952 settings round-trip; schema-3, schema-2 and schema-1 migration tests pass with OFF defaults.
 - App-level 952 owner routing test passes: first gate, ANY_NEW_KEY retrigger, LOW priority, pitch-only handoff, final release and deferred patch-setting change.
 - App-level panic ownership tests pass in both main-loop-first and audio-first orderings.
+- Same-pitch transport owner isolation test passes: releasing one source token leaves the other source's held pitch gated.
 - Canonical 911 and 952 C suites pass.
 
-Package: 616,895 bytes; SHA-256 `99379e3ea31be65e7fe5350f95e5dc06b12a74b7388dd621162e59162e7ef1bc`. Image 183,124 B; RAM .data+.bss 40,924 / 98,304 B; RAM code 3,752 / 32,768 B; pool 227,780 / 344,064 B.
+Package: 616,895 bytes; SHA-256 `b38f16b402378c721928c70fed70477e2ecc3842865111bea518a0cec6908ce9`. Image 183,136 B; RAM .data+.bss 40,924 / 98,304 B; RAM code 3,752 / 32,768 B; pool 227,780 / 344,064 B.
 
-**Evidence boundary:** target build, not physical hardware validation or target WCET. FM1Kit static package/recovery audit remains queued. The 952 helper consumes accepted transitions from the existing M55 app owner table; this is project-specific and is not a shared runtime dependency. The 128-slot ring / 16-entry reserve is Moog-specific, not an Interspecs numeric requirement.
+**Evidence boundary:** target build, not physical hardware validation or target WCET. Factory-patch generation explicitly preserves OFF / LOW / ANY_NEW_KEY defaults. FM1Kit static package/recovery audit remains queued. The 952 helper consumes accepted transitions from the existing M55 app owner table; this is project-specific and is not a shared runtime dependency. The 128-slot ring / 16-entry reserve is Moog-specific, not an Interspecs numeric requirement.
