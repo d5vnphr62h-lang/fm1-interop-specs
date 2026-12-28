@@ -88,3 +88,6 @@ The cross-project firmware research note now indexes the FM-1 BLE-MIDI GATT/Note
 
 
 The same downstream audit also indexes Moog55 PR #158's distinction between source identity, logical event identity and transport-delivery identity. This is a reusable design consideration for FM1UNE and Roland as well as Moog, but is not yet a shared wire-protocol requirement. MIDI 1.0 payloads alone do not provide general origin correlation, so no pitch/time-based cross-transport deduplication is implied.
+
+
+A further shared test consideration has been indexed from an owner-observed FM1UNE Android/Arturia MiniLab session: CC120 and CC123 were assigned to separate pads, and the WebPlayer stopped sounding when both were used while a note was held. The observation is not a raw capture and does not isolate either controller. The cross-project note therefore calls for separate CC120/CC123 tests, source/channel isolation and audible release-vs-immediate-silence checks; it does not prescribe an implementation.
