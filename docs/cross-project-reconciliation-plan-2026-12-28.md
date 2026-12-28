@@ -274,7 +274,7 @@ No product source, tests, PR metadata, firmware package, physical storage, hardw
 
 ## 12. Current project-status comparison
 
-The follow-up exact-PR and exact-workflow comparison is recorded in [cross-project-status-comparison-2026-12-28.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/d9a1008bc02fad9f838562784d687a4a9c95f53f/docs/cross-project-status-comparison-2026-12-28.md).
+The follow-up exact-PR and exact-workflow comparison is recorded in [cross-project-status-comparison-2026-12-28.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/617fbfe822c12c8a86ac376a563fd30244825e2f/docs/cross-project-status-comparison-2026-12-28.md).
 
 Latest project-note status updates:
 - Moog 55: commit b909aaa95cb38884a79535b5fdaac132c391fb36; current exact PR #150/#163/#165 branch graph, host/persistence/target job results, cancelled FM1Kit audit and 31 main-side commits are recorded.
