@@ -308,3 +308,25 @@ Cross-project test gap:
 - Record raw status/data bytes, source transport, channel, ordering, envelope state and audio result.
 
 This is a shared MIDI interoperability test consideration for FM1UNE, Moog55 and Roland. Each product must define its own supported behavior and implement it in its own repository; this note does not add a protocol requirement or authorize a code change.
+
+
+### 9.6 Event queue, note ownership and RESYNC boundaries — Moog55 source audit
+
+Moog55's current native firmware source audit provides a concrete example of several reusable interoperability concerns:
+
+- Distinguish source/owner identity, logical MIDI event identity and transport-delivery identity. They are not interchangeable.
+- Keep source-scoped Note On/Off ownership separate from cross-transport event echo/deduplication.
+- Protect critical release events from non-critical queue traffic with bounded admission policy.
+- Define explicit behavior when even the critical release path is full: stale ownership, queued events and active gates must converge through a documented panic/RESYNC boundary.
+- Keep producer/consumer topology explicit. An SPSC queue is only valid for its declared single-producer/single-consumer topology; a second producer or second core requires a new synchronization design.
+- On reconnect or panic recovery, clear stale ownership before accepting new events, then restore state through a bounded, authority-defined snapshot.
+
+**Do not copy Moog's numeric implementation as a shared requirement.** Its 128-slot ring (127 usable positions) and 16-entry critical Note Off reserve are Moog-specific design values. FM1UNE and Roland must independently select queue capacity, reserve policy, recovery semantics and producer topology based on their own runtime and target constraints.
+
+Moog source audit and implementation evidence:
+- [Moog55 reconciliation note, PR #164](https://github.com/d5vnphr62h-lang/moog55/pull/164)
+- [Moog55 952 mono retrigger implementation, PR #165](https://github.com/d5vnphr62h-lang/moog55/pull/165)
+
+For FM1UNE, apply this as a review prompt to its transport ingress, note-owner cleanup, disconnect handling and state-resync design; do not import Moog's 952 control or pitch-only event. For Roland S-760, review MIDI note ownership and any queue/consumer boundary separately from its sample-page request queue. The PI32v2 SPSC finding is a platform-specific warning, not proof that either other project's queue is incorrectly synchronized.
+
+This is reusable design guidance only, not a new shared wire protocol or mandatory implementation contract.
