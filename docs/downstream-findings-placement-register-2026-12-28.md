@@ -36,6 +36,8 @@ The following findings are intentionally retained in FM1UNE, not copied into thi
 - [FM-1 input producer and event-queue platform audit](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_INPUT_PRODUCER_AND_EVENT_QUEUE_PLATFORM_AUDIT_2026-12-28.md)
   - Exact pinned fm1-base/Felucca source findings about physical key events, encoders, USB/TRS MIDI and BLE MIDI queue contexts and capacities.
 - [CPU0 audio adapter ownership and RAM/CPU1 integration constraints](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_AUDIO_ADAPTER_OWNERSHIP_AND_RAM_CPU1_INTEGRATION_CONSTRAINTS_2026-12-28.md)
+- [CPU0 input event-loss and control-handoff test plan proposal](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_INPUT_EVENT_LOSS_AND_CONTROL_HANDOFF_TEST_PLAN_PROPOSAL_2026-12-28.md)
+  - FM1UNE-only host-model, physical key, button, encoder, USB/TRS MIDI, BLE-MIDI and callback handoff test proposal; no tests have been executed.
   - FM1UNE-specific app_render ownership, callback context, RAM-code/API conflict and CPU1 integration constraints.
 - [Pinned linker-region and memory placement audit](https://github.com/d5vnphr62h-lang/fm1une/blob/architecture/interspecs-runtime-ownership-2026-12-27/docs/architecture/FM1UNE_CPU0_ADAPTER_PINNED_LINKER_REGION_AND_MEMORY_PLACEMENT_AUDIT_2026-12-28.md)
   - Exact FM1UNE candidate memory-region and DMA-span analysis.
