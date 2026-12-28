@@ -110,3 +110,17 @@ Finally, pin every audit to the exact branch and commit. Draft PRs may contain s
 ## 10. Governance
 
 Cross-project documentation only. No product code, branches outside the documentation branches, PRs, firmware, deployment, licenses or hardware were changed. No implementation or flashing is authorized.
+
+
+## 11. Physical panel, display and update/recovery chain
+
+The reusable extension is recorded in [Cross-project physical interface, display and update-chain contracts](CROSS_PROJECT_PHYSICAL_INTERFACE_DISPLAY_AND_UPDATE_CHAIN_CONTRACTS_2026-12-28.md). The key points are:
+
+- enumerate every physical key, button, encoder, pot, LED and display function, with a per-mode mapping and explicit inactive/reserved disposition;
+- treat relative encoder deltas, single-reader ownership and mode-transition draining as part of the input contract; do not infer encoder push switches;
+- validate the actual display controller, initialization, pixel format, bus speed, DMA ownership, tearing strategy and memory budget independently of browser screenshots;
+- keep panel revision separate from flash-chip revision;
+- audit the complete package/installer/application/bootloader/staged-loader/recovery chain, not just application-level JEDEC checks;
+- distinguish mock storage, host flash-model tests, package-static audit and physical power-cycle/recovery evidence.
+
+The M55-specific source findings and candidate values remain only in the [M55 product audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). This cross-project addition does not imply product adoption or authorize implementation.
