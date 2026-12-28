@@ -802,6 +802,27 @@
       "runner_project": "rs760-for-fm1"
     },
     {
+      "id": "S760-FORMAT-001",
+      "title": "Roland S-760 S7DR/S7PG canonical storage-format and page geometry contract",
+      "class": "STORAGE",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_sample_page.h",
+        "rs760-for-fm1:firmware/common/s760_sample_directory.h",
+        "rs760-for-fm1:docs/architecture/s760-page-pipeline-integration-design-2026-12-28.md"
+      ],
+      "execution": "PROPOSED: validate the owner-approved canonical format with byte-exact vectors for header/version, raw PCM page length, frame coverage, CRC, offsets, overlap and malformed inputs.",
+      "status": "PROPOSED",
+      "expected": "One unambiguous versioned contract defines whether directory page extents contain raw PCM16 bytes or complete S7PG records; parser, storage offsets and CRC coverage agree.",
+      "limitations": "Design-stage test definition. No canonical-format owner decision or parser implementation is yet approved."
+    },
+    {
       "id": "S760-PAGE-001",
       "title": "Roland S-760 page-request queue, consumer and directory parser host characterization",
       "class": "STORAGE",
@@ -821,6 +842,108 @@
       "status": "EXISTING-CI",
       "expected": "The declared host queue/consumer/directory tests and benchmark characterization complete successfully against the checked-out source revision.",
       "limitations": "The workflow is triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567 but checks out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80. The current PR #37 tree does not contain s760_page_request_queue.c, s760_sample_page_request_consumer.c, s760_sample_page_cache.c or s760_sample_directory.c; changing only the checkout ref would therefore not test this pipeline. A selective source integration/port is required before exact-head tests. No PI32v2 WCET or live PCM playback is established."
+    },
+    {
+      "id": "S760-PAGE-CACHE-001",
+      "title": "Roland S-760 page-cache publication, generation and pin lifetime",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "HOST",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_sample_page_cache.c",
+        "rs760-for-fm1:firmware/common/s760_sample_page_cache.h"
+      ],
+      "execution": "PROPOSED: test EMPTY/LOADING/READY transitions, exact length/CRC, token mismatch, generation switch, pin/unpin balance, pinned eviction and refcount overflow.",
+      "status": "PROPOSED",
+      "expected": "Only validated current-generation pages become READY; pinned pages cannot be evicted and stale loads cannot publish into a newer generation.",
+      "limitations": "Design-stage definition. Target interrupt exclusion, compiler memory ordering and actual FM-1 HAL behaviour require separate target validation."
+    },
+    {
+      "id": "S760-PAGE-IO-001",
+      "title": "Roland S-760 bounded main-loop page storage consumer",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "HOST",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_sample_page_request_consumer.c",
+        "rs760-for-fm1:firmware/common/s760_sample_page_request_consumer.h"
+      ],
+      "execution": "PROPOSED: test bounded eight-request drain, exact read, short read, storage error, CRC failure, stale generation, invalid page and duplicate/coalesced request.",
+      "status": "PROPOSED",
+      "expected": "Storage reads remain in the main loop, each accepted page is fully validated before READY publication, and failures leave no partially visible cache data.",
+      "limitations": "Design-stage definition. Host callback tests do not prove the real FM-1 storage API's blocking time, alignment or interrupt behaviour."
+    },
+    {
+      "id": "S760-PAGE-QUEUE-001",
+      "title": "Roland S-760 ISR-to-main-loop page request SPSC queue contract",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "HOST",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_page_request_queue.c",
+        "rs760-for-fm1:firmware/common/s760_page_request_queue.h"
+      ],
+      "execution": "PROPOSED: test FIFO ordering, empty/full transitions, 15 usable slots, overflow accounting, wraparound and maximum drain of eight requests.",
+      "status": "PROPOSED",
+      "expected": "The ISR producer and main-loop consumer preserve queue integrity under bounded operation; overflow is observable and never corrupts existing entries.",
+      "limitations": "Design-stage definition. Host tests do not prove target atomicity, memory ordering or ISR WCET."
+    },
+    {
+      "id": "S760-PAGE-TARGET-001",
+      "title": "Roland S-760 exact-SHA PI32v2 paged-audio target and timing budget",
+      "class": "PERFORMANCE",
+      "layer": "L2-L3",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "firmware-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_sample_page_cache.c",
+        "rs760-for-fm1:firmware/common/s760_pcm.c",
+        "rs760-for-fm1:firmware/fm1/s760_fm1_app.c"
+      ],
+      "execution": "PROPOSED: on one exact source SHA, retain PI32v2 link/map, sizeof/RAM report, helper audit, audio ISR WCET and main-loop storage-read timing.",
+      "status": "PROPOSED",
+      "expected": "The paged path links on the target without unexpected helpers, fits the approved RAM budget, performs no storage I/O in the ISR and meets measured render and prefetch deadlines.",
+      "limitations": "Design-stage definition. A successful link alone is not WCET, storage-latency, physical runtime or playback evidence."
+    },
+    {
+      "id": "S760-PAGED-PCM-001",
+      "title": "Roland S-760 paged PCM frame resolution and voice/cache ownership",
+      "class": "INTEGRATION",
+      "layer": "L1-L2",
+      "equipment": "HOST",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:firmware/common/s760_pcm.c",
+        "rs760-for-fm1:firmware/common/s760_pcm.h",
+        "rs760-for-fm1:firmware/common/s760_sample_page_cache.h"
+      ],
+      "execution": "PROPOSED: test frame-to-page mapping, final partial page, pitch crossing, interpolation at page boundaries, cache miss/retry, queue overflow and pin lifetime through release tails.",
+      "status": "PROPOSED",
+      "expected": "A voice reads only READY pinned page data, never crosses a page boundary through an invalid pointer, and releases every page pin after its final read.",
+      "limitations": "Design-stage definition. No paged PCM resolver exists; no physical audio or ISR timing is claimed."
     },
     {
       "id": "S760-PCM-001",
