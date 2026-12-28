@@ -157,6 +157,27 @@
       "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
     },
     {
+      "id": "FM1UNE-PROBE-001",
+      "title": "FM1UNE isolated PI32v2 silence and tone bring-up probe",
+      "class": "PLATFORM",
+      "layer": "L2",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:.github/workflows/fm1-target-bringup.yml",
+        "fm1une:ci/fm1-bringup/app.c",
+        "fm1une:ci/fm1-bringup/fm1.toml"
+      ],
+      "execution": "Run the isolated FM1UNE PI32v2 bring-up workflow and retain ELF, section, symbol and helper reports.",
+      "status": "EXISTING-CI",
+      "expected": "The isolated silence/tone probe profiles compile with retained target evidence and no release/signing step.",
+      "limitations": "Probe-only target build. It intentionally excludes dsp-core and Fm1FirmwareRuntime; it is not a full FM Tune image, live audio path, hardware boot or flash."
+    },
+    {
       "id": "FM1UNE-WEB-001",
       "title": "FM1UNE WebPlayer F0, monitor and record-bus behavior",
       "class": "UI",
@@ -178,6 +199,28 @@
       "expected": "WebPlayer detector, monitor/record-bus safety, feature parity and diagnostics tests pass.",
       "limitations": "Does not establish iOS/Android browser MIDI access or physical FM-1 compatibility.",
       "runner_project": "fm1une"
+    },
+    {
+      "id": "FM1UNE-YIN-001",
+      "title": "FM1UNE decimated-YIN active Worklet and portable-C parity benchmark",
+      "class": "DSP",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:web-player/worklet/fm1-media-processor.js",
+        "fm1une:web-player/tests/yin-decimated-active-parity.test.mjs",
+        "fm1une:dsp-core/tests/print_fm1_yin_decimated_vectors.c",
+        "fm1une:.github/workflows/fm1-decimated-yin-o2.yml"
+      ],
+      "execution": "Run the decimated-YIN O2 benchmark workflow, including host parity and sanitizer checks.",
+      "status": "EXISTING-CI",
+      "expected": "The active Worklet decimated-YIN path and portable-C counterpart pass the declared parity and O2 benchmark checks.",
+      "limitations": "Host benchmark/parity evidence only. It does not prove target firmware integration, PI32v2 WCET/RAM fit, end-to-end audio latency or physical-device performance."
     },
     {
       "id": "FWBUILD-001",
@@ -389,6 +432,71 @@
       "limitations": "Host screenshots or nominal framebuffer dimensions alone do not prove physical panel visibility."
     },
     {
+      "id": "INTRSPEC-CI-001",
+      "title": "Interspecs central catalogue, schema and vector validation",
+      "class": "PROTOCOL",
+      "layer": "L1",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "N/A",
+      "projects": [
+        "fm1-interop-specs"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:schemas/central-test-catalogue.schema.json",
+        "fm1-interop-specs:schemas/evidence-register.schema.json",
+        "fm1-interop-specs:test-vectors/central-test-catalogue.json",
+        "fm1-interop-specs:test-vectors/evidence-register.json"
+      ],
+      "execution": "Run the Validate Specification Vectors workflow on the exact Interspecs branch head.",
+      "status": "EXISTING-CI",
+      "expected": "Central catalogue and evidence-register schemas plus the declared specification/vector validation suite pass.",
+      "limitations": "Central Interspecs validation only. It does not execute downstream project suites or establish physical FM-1 USB/BLE conformance."
+    },
+    {
+      "id": "M55-952-001",
+      "title": "Moog 952 patch-local mono retrigger and owner-routing host tests",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "moog55:engine-c/modules/m55_952_ctrl.c",
+        "moog55:engine-c/modules/test_m55_952_ctrl.c",
+        "moog55:engine-c/modules/test_m55_911.c",
+        "moog55:firmware/app/app.c",
+        "moog55:firmware/app/tests/cc_handoff_harness.c",
+        "moog55:firmware/app/tests/panic_ownership_harness.c"
+      ],
+      "execution": "Run the exact-head M55 FM-1 host validation workflow, including canonical 911/952 C tests, app owner routing and panic ownership harnesses.",
+      "status": "EXISTING-CI",
+      "expected": "Patch-local OFF/MONO RETRIG settings, priority/retrigger behavior, pitch-only handoff, final release and cross-source ownership isolation pass.",
+      "limitations": "Host CI only. No physical FM-1 MIDI, target WCET, live hardware audio or firmware flash is established."
+    },
+    {
+      "id": "M55-AUDIT-001",
+      "title": "Moog exact-package FM1Kit static package and recovery audit",
+      "class": "PLATFORM",
+      "layer": "L2",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "moog55:.github/workflows/m55-fm1-target-build.yml"
+      ],
+      "execution": "Run the FM1Kit static package and recovery audit against the exact package emitted by the M55 target workflow.",
+      "status": "EXISTING-CI",
+      "expected": "The exact M55 target package is downloaded, statically audited and the audit report is retained.",
+      "limitations": "Static package/recovery audit only. It is not a physical recovery exercise, device installation, runtime test or authorization to flash."
+    },
+    {
       "id": "M55-ENG-001",
       "title": "Moog Modeler 55 complete host regression suite",
       "class": "DSP",
@@ -440,6 +548,46 @@
       "expected": "Host adapter tests cover stock-versus-RemoteFM1 decoder separation, optional RemoteFM1 decode behavior, MIDI learn, safe output targeting, Note On/Off route pairing, explicit input selection, no silent failover, disconnect/reconnect lifecycle and runtime Web MIDI capability reporting.",
       "limitations": "Host-side tests use simulated Web MIDI ports. RemoteFM1-derived message conventions are explicitly unverified on hardware; no stock FM-1 V16 mapping, physical USB/BLE data path, GATT behavior or hardware port enumeration is proven.",
       "runner_project": "moog55"
+    },
+    {
+      "id": "M55-FWBUILD-001",
+      "title": "Moog exact-SHA PI32v2 target package build and provenance",
+      "class": "PLATFORM",
+      "layer": "L2",
+      "equipment": "TARGET_TOOLCHAIN",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "moog55:.github/workflows/m55-fm1-target-build.yml",
+        "moog55:firmware/app/fm1.toml"
+      ],
+      "execution": "Run the M55 FM-1 target package workflow on the exact PR head; retain package metadata and SHA-256 manifest.",
+      "status": "EXISTING-CI",
+      "expected": "The exact source revision produces a target package with a retained package size and SHA-256 manifest.",
+      "limitations": "Target-toolchain build/package evidence only. It does not establish physical FM-1 runtime, WCET, hardware audio or firmware installation."
+    },
+    {
+      "id": "M55-PERSIST-001",
+      "title": "Moog user-patch schema-4 persistence and legacy migration host harness",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "moog55"
+      ],
+      "source_paths": [
+        "moog55:firmware/app/user_patches.c",
+        "moog55:firmware/app/tests/user_patches_harness.c"
+      ],
+      "execution": "Run the exact-head M55 user-patch persistence harness.",
+      "status": "EXISTING-CI",
+      "expected": "Schema-4 round-trip, schema-1/2/3 migration defaults, corruption rejection and fail-closed behavior pass.",
+      "limitations": "Host storage harness only. It does not establish physical flash behavior, power-loss recovery or hardware storage endurance."
     },
     {
       "id": "MAP-001",
@@ -652,6 +800,27 @@
       "expected": "Sample pack Python validation and C format tests pass.",
       "limitations": "Does not validate copyrighted source-library redistribution or physical sampler compatibility.",
       "runner_project": "rs760-for-fm1"
+    },
+    {
+      "id": "S760-PAGE-001",
+      "title": "Roland S-760 page-request queue, consumer and directory parser host characterization",
+      "class": "STORAGE",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "N/A",
+      "projects": [
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "rs760-for-fm1:.github/workflows/s760-page-request-pipeline-host.yml",
+        "rs760-for-fm1:validation/s760_page_request_pipeline_extended_test.c",
+        "rs760-for-fm1:validation/s760_page_request_parser_512_benchmark.c"
+      ],
+      "execution": "Run the PR #37 exact-revision host workflow for queue, consumer, directory tests and the 512-page benchmark characterization.",
+      "status": "EXISTING-CI",
+      "expected": "The declared host queue/consumer/directory tests and benchmark characterization complete successfully against the checked-out source revision.",
+      "limitations": "The workflow is triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567 but checks out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80. It does not test current PR #37 production source files, establish PI32v2 WCET or prove live PCM playback."
     },
     {
       "id": "S760-PCM-001",
