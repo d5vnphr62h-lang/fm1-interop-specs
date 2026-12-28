@@ -98,3 +98,20 @@ Those M55-specific values, IDs, control names and addresses are intentionally no
 ## 7. Governance
 
 This document records reusable engineering guidance only. It does not change any product specification, code, tests, branch, PR, firmware, deployment, license or hardware. Product adoption requires a separate proposal in the owning repository and explicit owner approval.
+
+
+## 8. Long-duration dependency diagnostics and traffic stress
+
+A transport's short connect/send/receive smoke test does not clear all dependency code paths. Diagnostic loggers often format counters whose lengths grow with uptime or packet volume. A fixed-size buffer can be safe at startup and overflow only after sustained traffic; the symptom may appear in an unrelated caller variable if the overflow corrupts saved registers or stack state.
+
+For any selected USB/BLE stack dependency:
+
+- record the exact immutable dependency SHA, not only its repository name or current upstream branch;
+- inspect the exact pinned source for enabled diagnostics, counter formatting, packet logging and stack usage;
+- determine whether diagnostic paths are enabled by default under the selected configuration;
+- bound both numeric formatting and separator/character writes, not just the number conversion;
+- add maximum-value formatting tests and long-duration packet-volume tests;
+- verify the fix is present in the exact pinned commit; an upstream-main fix does not repair an older pinned SHA;
+- exercise the actual target with sustained traffic while monitoring unrelated control state, audio, reconnect and crash behavior.
+
+The M55 audit records a concrete report against its exact fm1-base pin: [M55 physical panel, display and update/recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). The finding remains a dependency risk pending exact fixed-commit comparison and M55 hardware validation; it does not authorize changing the dependency.
