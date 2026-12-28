@@ -288,3 +288,23 @@ Cross-project guidance:
 - Each project must test its own route lifecycle, Note On/Off pairing, disconnect cleanup and any bridge-specific correlation behavior. No common runtime or shared MIDI mapping is implied.
 
 Source: Moog55 [Draft PR #158 — MIDI event identity and state reconciliation design](https://github.com/d5vnphr62h-lang/moog55/pull/158). The source is a Moog-specific design review; this section extracts only the reusable identity distinction and does not promote the proposal to an approved Interspecs protocol.
+
+
+### 9.5 CC120 / CC123 separation — FM1UNE Android controller observation
+
+A prior FM1UNE Android test used an Arturia MiniLab as a MIDI input on Nubia Android/Chrome. The piano keys delivered notes; Pad 1 was assigned CC120 and Pad 2 CC123. The user observed that the WebPlayer stopped sounding when both controls were used while a note was held. The controller knobs did not change M55 parameters in that setup.
+
+Evidence boundary:
+- This is an owner-observed integration note, not a raw MIDI capture or a formal acceptance test.
+- The combined Pad 1 + Pad 2 observation does not isolate the individual effect or ordering of CC120 and CC123.
+- It does not establish a defect in the Arturia, Android stack, FM1UNE, Moog55 or Roland.
+- No physical FM-1 validation is implied.
+
+Cross-project test gap:
+- Keep CC120 (All Sound Off) distinct from CC123 (All Notes Off); do not implement them as interchangeable aliases.
+- Test each controller independently and in sequence while a note is held.
+- Verify source + channel isolation when two independent transports own the same pitch.
+- Verify the audible distinction between immediate sound suppression and normal note-release behavior, and ensure the final state cannot leave a stuck note.
+- Record raw status/data bytes, source transport, channel, ordering, envelope state and audio result.
+
+This is a shared MIDI interoperability test consideration for FM1UNE, Moog55 and Roland. Each product must define its own supported behavior and implement it in its own repository; this note does not add a protocol requirement or authorize a code change.
