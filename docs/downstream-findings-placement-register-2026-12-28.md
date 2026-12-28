@@ -87,3 +87,11 @@ All project documents are proposals/audit plans, not completed audits or impleme
 - **Cross-project physical interface and update-chain principle:** [Cross-project physical interface, display and update-chain contracts](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/CROSS_PROJECT_PHYSICAL_INTERFACE_DISPLAY_AND_UPDATE_CHAIN_CONTRACTS_2026-12-28.md). Generic control-mapping completeness, relative-encoder semantics, display-driver contract, package/update/recovery chain and evidence separation. No M55 JEDEC IDs, offsets or hardware-specific mapping are elevated into the generic contract.
 
 These additions are documentation/audit records only. They do not authorize product code changes, test execution on hardware, PR updates, merges, firmware flashing, deployment or license changes.
+
+
+### 5.2 Pinned BLE dependency and long-duration diagnostic risk
+
+- **Moog Modeler 55 — pinned fm1-base own-BLE issue:** recorded in the [M55 physical panel, display and update/recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). An upstream issue reports a diagnostic stack-buffer overflow at the exact fm1-base SHA pinned by the M55 build; the maintainer says a bounded fix was applied to upstream main, but the M55 immutable pin remains the reported SHA. This is an upstream-issue-reported dependency risk, not a confirmed M55 hardware failure. Exact fixed SHA comparison and M55 long-duration BLE validation remain pending.
+- **Generic lesson:** [Cross-project physical interface, display and update-chain contracts](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/CROSS_PROJECT_PHYSICAL_INTERFACE_DISPLAY_AND_UPDATE_CHAIN_CONTRACTS_2026-12-28.md) now includes long-duration dependency diagnostic testing and the rule that an upstream fix does not update an older product pin.
+
+No dependency pin, code, tests, PR, firmware or hardware was changed.
