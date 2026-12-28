@@ -351,3 +351,41 @@ The register gap is explicit: central schema/vector CI passing must not be prese
 Package: 616,895 bytes; SHA-256 `b38f16b402378c721928c70fed70477e2ecc3842865111bea518a0cec6908ce9`. Image 183,136 B; RAM .data+.bss 40,924 / 98,304 B; RAM code 3,752 / 32,768 B; pool 227,780 / 344,064 B.
 
 **Evidence boundary:** target build, not physical hardware validation or target WCET. Factory-patch generation explicitly preserves OFF / LOW / ANY_NEW_KEY defaults. FM1Kit static package/recovery audit remains queued. The 952 helper consumes accepted transitions from the existing M55 app owner table; this is project-specific and is not a shared runtime dependency. The 128-slot ring / 16-entry reserve is Moog-specific, not an Interspecs numeric requirement.
+
+
+## 11. Exact-head project evidence register refresh — 2026-12-28
+
+The machine-readable catalogue now contains 41 test definitions and the evidence register contains 26 records. Eight project-specific IDs were added so that the new evidence does not overload shared or unrelated test definitions.
+
+### 11.1 Moog PR #165 — current exact head
+
+- Exact head: `388bb1459ca39ce25eb2c099101752692856f95c`.
+- Host validation #52361435895: PASS.
+- User-patch persistence harness #52361435894: PASS.
+- PI32v2 target package job #161954119808 in run #52361435959: PASS.
+- FM1Kit static package/recovery audit job #161954636634 in the same run: PASS.
+- Package size: 616,895 bytes; SHA-256: `b38f16b402378c721928c70fed70477e2ecc3842865111bea518a0cec6908ce9`.
+- The current head includes app-level patch-local 952 routing, pitch-only handoff, schema-4 persistence and ownership/panic tests. This supersedes the earlier PR #165 status that said the app adapter was still absent and the FM1Kit audit was queued.
+- Evidence remains host and target-toolchain evidence; no physical FM-1 validation, WCET measurement or flash is claimed.
+
+### 11.2 Roland PR #37 — host and target evidence are pinned to older production source
+
+- PR #37 head: `2384775f6ec37b4d5777f2da1e0e2f432ff34567`.
+- Host workflow #52360864095 passed, but its log confirms a separate checkout of production source `a5cd4a67a901b884a444a4987e9e725ccf9b7b80` into `s760-source`.
+- The exact-revision host result therefore applies to the pinned `a5cd4a6...` production source plus the PR #37 test harness; it is not a test of current PR #37 production source files.
+- The PI32v2 target compile/link run #52333889532 also applies to `a5cd4a6...`, not current PR #37 HEAD.
+- The next Roland gate remains a workflow revision that builds/tests the current PR #37 source tree itself, followed by a fresh PI32v2 link on that same source SHA. Live PCM playback remains a separate integration gate.
+
+### 11.3 FM Tune / FM1UNE
+
+- PR #24 head `414ece226c52731a5f8bc5f74d12f60cdc111af2`: WebPlayer CI #52181314158 PASS; isolated PI32v2 probe #52181314233 PASS. The probe excludes `dsp-core` and `Fm1FirmwareRuntime`; it is not a full product target image.
+- PR #54 head `314686c12b51a46fef72e20b38cf05e47268963f`: WebPlayer CI #51705654818 PASS; decimated-YIN O2 benchmark #51705649103 PASS including sanitizer checks.
+- No PR #54 target firmware build or physical validation is recorded. Option B remains the approved detector baseline; the PR #54 decimated-YIN path remains a separate candidate.
+
+### 11.4 Interspecs central workflow
+
+- PR #19 exact head before this register update: `2fab1cdb54518b8ee71359731f7f0a25bada25b0`.
+- Validate Specification Vectors run #52361690725 passed on that head. This validates the pre-update catalogue/schema/vector state only.
+- The catalogue and evidence-register files have now been updated on this branch. A fresh workflow run is required before the updated central files can be marked CI-proven.
+
+The register records source commit SHA, workflow, run URL, environment and limitations. For the Roland pinned-source workflow, `commit_sha` is the production source actually checked out; the PR trigger head and its limitation are stated explicitly. No merge, product-code change, firmware flash or hardware action was performed.
