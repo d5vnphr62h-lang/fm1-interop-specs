@@ -383,3 +383,90 @@ Therefore:
 4. Add edge-positioned transient and overlapping-frame continuity fixtures.
 5. Define and enforce one shared sample-rate acceptance contract.
 6. Keep these measurements separate from the direct Option B baseline until the owner explicitly revises the architecture decision.
+
+
+## 15. Portable firmware adapter call-path audit — PR #54 candidate
+
+This section distinguishes a host-tested portable adapter entry point from a hardware audio callsite. It does not promote the decimated candidate to the normative detector architecture.
+
+### Exact source snapshot
+
+Repository: `d5vnphr62h-lang/fm1une`, candidate HEAD `314686c12b51a46fef72e20b38cf05e47268963f`.
+
+- `firmware/portable/fm1_firmware_runtime.c`, blob `a2e4c6b4d5bffa1e899be44f0280f1a28a52a53d`.
+- `firmware/portable/fm1_firmware_runtime.h`, blob `73d3007da0ec62e0981c408ff58b8890609ad5e3`.
+- `firmware/tests/test_fm1_firmware_runtime.c`, blob `76662401d097d14d6a862a92885a4313b9c2b1d0`.
+- `firmware/portable/fm1_audio_input.c`, blob `262d1539d277624c9abbf3becbcb7dfe3d1cf705`.
+- `firmware/portable/fm1_audio_input.h`, blob `b853931ef2873a81948632320ad73237e785affe`.
+- `firmware/tests/test_fm1_audio_input.c`, blob `60fcac9cd7a55889e02d683c09b8a9ffdf79037e`.
+- `firmware/README.md`, blob `0fef29a0231b9d82a842581d732a1cdfb87f4cf7`.
+- `Makefile`, blob `21c3c782e1f8cb4adc6e64477a1208eb6ac83650`.
+
+### Adapter API — SOURCE-OBSERVED
+
+The portable runtime exposes two distinct detector wrappers:
+
+- `fm1_fw_runtime_detect_pitch()`: direct YIN, rejects input counts above 2048, uses the caller's `difference` and `cmnd` arrays.
+- `fm1_fw_runtime_detect_pitch_decimated()`: forwards the input frame to `fm1_pitch_detect_yin_decimated()`, passing the caller's `decimated`, `difference` and `cmnd` workspace arrays.
+
+The workspace type contains:
+- `decimated[2048]`;
+- `difference[1024]`;
+- `cmnd[1024]`.
+
+The header documents 16 KiB total workspace and explicitly instructs callers to place it in static/BSS memory or a dedicated audio arena, not on a small realtime callback stack.
+
+The runtime struct itself does not embed this workspace. The caller must own its lifetime, placement, concurrency policy and reuse. The wrapper checks that runtime and workspace pointers are non-null; the detector calculation itself is delegated to the DSP core.
+
+### Host adapter test — SOURCE-OBSERVED
+
+`firmware/tests/test_fm1_firmware_runtime.c` declares `static Fm1PitchDetectWorkspace pitch_workspace` and exercises:
+- direct 2048-sample detection at 220 Hz;
+- rejection of a 4096-sample frame by the direct adapter;
+- decimated 4096-sample 65 Hz frames at both 44.1 and 48 kHz;
+- expected voiced state and frequency tolerance.
+
+The Makefile includes this test in the native `make test` target and links the portable runtime, detector and supporting DSP sources. This establishes a host-side adapter test path in the candidate source. The inspected CI results remain scoped to their named workflows and exact commit.
+
+The test's static workspace is a host test allocation choice. It does not establish that a future target places the workspace in BSS, that the target linker map has sufficient RAM, or that concurrent access is safe.
+
+### Audio input abstraction — SOURCE-OBSERVED
+
+`fm1_audio_input.c/.h` implement a control-plane input-session model:
+- source and format validation;
+- start/stop/configure state;
+- generation and discontinuity counters;
+- dropped-block accounting;
+- immutable session snapshot creation.
+
+The header explicitly says the object is not thread-safe and requires serialized control-plane mutation with an immutable snapshot for the realtime audio thread. It also says `FM1_AUDIO_SOURCE_FM1_USB_HOST` is reserved/unvalidated and that configure rejects it until exact board/SDK capability is demonstrated.
+
+No pitch-detector call appears in this audio-input module. The audio-input abstraction and pitch-runtime wrapper are therefore separate portable pieces in the inspected source; an integration callsite between them was not established.
+
+### Hardware integration boundary — SOURCE-OBSERVED / UNVERIFIED
+
+The candidate `firmware/README.md` states that the repository has a host-buildable portable adapter scaffold but no vendor FM-1 target, hardware HAL or flashable firmware image. It also describes the F0 hardware fact sheet as a blocking gate.
+
+Accordingly, evidence supports the following ladder:
+
+| Layer | Evidence status | What is established |
+|---|---|---|
+| DSP decimator and YIN C function | SOURCE-OBSERVED | Implementation exists in portable DSP source |
+| Portable runtime wrapper | SOURCE-OBSERVED | Adapter exposes direct and decimated entry points |
+| Native runtime test | SOURCE-OBSERVED | Host test invokes decimated adapter at 65 Hz / 44.1 and 48 kHz |
+| Actual target caller / audio DMA integration | UNVERIFIED | No vendor HAL or hardware callsite established |
+| Target RAM/linker map/WCET | HARDWARE-PENDING | No exact target build/measurement |
+| Physical FM-1 audio-to-detector-to-correction path | HARDWARE-PENDING | No hardware validation |
+
+Do not describe the adapter test as firmware integration or target validation.
+
+### Required next evidence
+
+1. Identify the exact vendor audio callback/DMA owner only after the hardware revision, SDK and ABI are verified.
+2. Define ownership and lifetime for the 4096-sample input frame and 16 KiB detector workspace; prove no stack placement and no concurrent mutation.
+3. Connect the audio session's immutable format snapshot to a bounded audio processing path without control-plane access from the callback.
+4. Define mono downmix/channel policy, block assembly, overlap/hop scheduling, discontinuity reset and stop/restart semantics.
+5. Demonstrate the complete path on the exact target with linker map, peak RAM/stack, WCET and callback deadline margin.
+6. Keep target bring-up and flashing behind separate owner approval and the established rollback gate.
+
+No target integration, production code change, firmware flash or hardware mutation is authorized by this audit.
