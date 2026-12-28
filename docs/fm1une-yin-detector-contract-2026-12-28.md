@@ -207,3 +207,108 @@ Before a detector contract can be promoted from draft:
 - No merge, firmware flash, release, deployment or license change.
 - The companion FM1UNE audit is independently maintained in its own documentation branch.
 - Synchronizing later changes between repositories requires updating and reviewing both branches; there is no automatic propagation.
+
+
+## 13. Newer candidate review — integrated YIN PR #54
+
+A later source candidate was inspected after the initial historical audit. This addendum is deliberately separate so that the old `ba87602…` observations are not silently rewritten as if they described every branch.
+
+### Exact candidate and CI evidence
+
+- Repository: `d5vnphr62h-lang/fm1une`
+- Draft PR: [#54 — Integration candidate: lag-bounded YIN C/JS parity](https://github.com/d5vnphr62h-lang/fm1une/pull/54)
+- Candidate branch: `integration/pr51-pr53-2026-12-25`
+- Exact candidate HEAD: `314686c12b51a46fef72e20b38cf05e47268963f`
+- PR base: `feat/yin-lag-bounded-third-path` at `46e006ef471ea56dad2251ad722cc595c92d09c2`
+- WebPlayer CI push run #868 / ID `51705649120`: **SUCCESS** on the exact candidate HEAD.
+- Decimated YIN O2 benchmark run #28 / ID `51705649103`: **SUCCESS** on the exact candidate HEAD.
+- CodeQL run #296 / ID `51705649093`: **SUCCESS** on the exact candidate HEAD.
+
+These results establish the completion status of those GitHub workflows on that branch SHA. They do not establish that the candidate is merged, that it is current `main`, or that it has been built or run on physical FM-1/iPhone hardware. PR #54 remains Draft/open in the inspected snapshot.
+
+### Two distinct detector paths exist in this candidate
+
+**A. Active WebPlayer / portable C decimated path**
+
+- Raw input frame: exactly 4096 mono float samples.
+- Supported raw sample rates in the decimator: 44,100 and 48,000 Hz.
+- Front end: 63-tap Blackman-windowed low-pass FIR, then factor-2 decimation.
+- Detector frame: 2048 samples at 22,050 or 24,000 Hz.
+- YIN core: fixed-overlap difference calculation, using `N - max_lag` sample pairs for each lag.
+- Minimum-cycle guard: 3.5 cycles, evaluated in the decimated domain.
+- C exposes this through `fm1_pitch_detect_yin_decimated()` and the portable runtime adapter.
+- The active AudioWorklet performs the decimation and YIN calculations in JavaScript. The inspected WASM exports provide the pitch guard/ratio and other shared DSP operations; the active YIN calculation itself is not a WASM detector call.
+
+At 65 Hz, the decimated 2048-sample frame contains:
+- 6.0372 cycles at 22,050 Hz (44.1 kHz input);
+- 5.5467 cycles at 24,000 Hz (48 kHz input).
+
+Therefore the 3.5-cycle guard is compatible with this **4096-input-sample decimated candidate**. This does not contradict the earlier arithmetic for a direct 2048-sample frame at the original 44.1/48 kHz sample rate. They are different analysis-window architectures.
+
+The raw 4096-sample window spans approximately 92.88 ms at 44.1 kHz or 85.33 ms at 48 kHz. This is a window duration, not a measured end-to-end latency or WCET.
+
+### Active C/JavaScript parity coverage
+
+The active-path parity test runs the same deterministic 4096-sample frames through the AudioWorklet's active `estimatePitch()` implementation and a native C vector tool. It compares:
+
+- all 2048 decimated samples;
+- difference and CMND arrays;
+- input RMS and decimated RMS;
+- voiced/unvoiced result;
+- frequency estimate and confidence.
+
+The inspected matrix includes 65 Hz, a 110 Hz dominant-harmonic case, noisy 220 Hz, 1000 Hz, RMS cases 0.0020/0.0025/0.0030, and a 15 kHz stop-band case, at both 44.1 and 48 kHz. The tests compare the C and JS values after Float32 normalization. This is meaningful host-side parity evidence for the tested vectors, not proof for all possible signals or target execution.
+
+The branch test's expected labels are:
+- RMS 0.0020: unvoiced/rejected;
+- RMS 0.0025 and 0.0030: voiced for the specified 220 Hz sine fixture.
+
+These are **candidate test expectations encoded in PR #54**, not a separately recorded owner-approved revision of the normative RMS contract. The active path applies an input RMS gate and then the detector applies its own gate to the decimated frame; the contract must preserve that distinction.
+
+### B. Separate lag-bounded reference / benchmark path
+
+PR #54 also combines work from PR #51 and PR #53:
+
+- `fm1_pitch_detect_yin_lag_bounded()` uses full `N - lag` overlap per lag.
+- PR #53 adds a standalone JavaScript mirror and C/JS intermediate parity tests for this lag-bounded algorithm.
+- PR #53 explicitly keeps that JS helper out of active `estimatePitch()`; it is a reference/test path, not the active detector.
+- The benchmark compares this full-overlap path with other implementations.
+
+Do not conflate this lag-bounded reference path with the active fixed-overlap decimated detector. A parity result for one path does not prove parity or production selection of the other.
+
+### Reconciliation with the owner-approved Option B input
+
+There are now two materially different designs in the evidence:
+
+| Property | Direct Option B design input | PR #54 active decimated candidate |
+|---|---|---|
+| Raw input frame | 2048 samples | 4096 samples |
+| Detector frame | 2048 at original rate | 2048 after factor-2 decimation |
+| 65 Hz cycles at 48 kHz input | 2.7733 | 5.5467 |
+| 65 Hz cycles at 44.1 kHz input | 3.0180 | 6.0372 |
+| Minimum-cycle rule | 2.75 | 3.5 |
+| Front-end filter | Not specified by Option B | 63-tap FIR |
+| Main trade-off | Shorter frame / lower analysis span | Longer raw frame / filtering and decimation |
+
+The decimated candidate demonstrates a technically different way to preserve the 3.5-cycle guard while reaching 65 Hz. It does **not** implement the literal direct-2048 / 2.75-cycle Option B contract. The owner must decide whether Option B remains the intended product architecture or whether the 4096-input decimated design is an acceptable replacement/alternative. No decision is inferred here.
+
+### Remaining open decisions and evidence gaps
+
+1. Decide between direct 2048-sample Option B and the 4096-input decimated architecture; compare quality, update cadence, memory and target CPU using exact candidate evidence.
+2. Confirm whether the 0.0025 RMS floor and the three candidate fixture labels are normative product requirements.
+3. Select which algorithm is canonical for active production: fixed-overlap decimated YIN or the separate full-overlap lag-bounded path.
+4. Specify decimator boundary behavior and frame-to-frame continuity. The inspected FIR implementation uses only in-range taps at the frame edges; parity confirms C/JS agreement, not that edge transients are inaudible or harmless.
+5. Establish target RAM, WCET and callback scheduling on the verified FM-1 target. Host benchmark timings are not target measurements.
+6. Establish iPhone Safari real-time performance and real recorded-vocal accuracy separately.
+7. Confirm a real FM-1 application/HAL callsite. The portable adapter's presence is not target firmware integration.
+
+### Evidence register additions
+
+| ID | Finding | Evidence class | Exact scope | Limitation |
+|---|---|---|---|---|
+| YIN-CAND-001 | PR #54 contains an active 4096-input / factor-2 decimated detector path | SOURCE-OBSERVED | FM1UNE PR #54 HEAD `314686c12b51a46fef72e20b38cf05e47268963f` | Draft branch only; not merged or hardware-validated |
+| YIN-CAND-002 | Active C and AudioWorklet paths are compared on decimated samples, difference/CMND, RMS and estimate outputs | SOURCE-OBSERVED | PR #54 active parity test | Only the deterministic fixtures in the test matrix |
+| YIN-CAND-003 | WebPlayer CI, benchmark and CodeQL workflows succeeded on PR #54 exact HEAD | CI-PROVEN | Runs #51705649120, #51705649103, #51705649093 | Host/CI scope only; no target or physical hardware proof |
+| YIN-CAND-004 | 65 Hz yields 5.5467/6.0372 cycles in the decimated 2048-frame domain | DERIVED | 24/22.05 kHz detector rates | Does not itself prove real-signal detection |
+| YIN-CAND-005 | PR #53 lag-bounded JS mirror is separate from active AudioWorklet detector | SOURCE-OBSERVED | PR #54 integrated source; helper comment and call graph | Do not treat reference helper tests as active-path tests |
+| YIN-ARCH-001 | Literal direct Option B and 4096-input decimated candidate are distinct architectures | DERIVED | Owner-approved Option B plus PR #54 source | Owner selection still required |
