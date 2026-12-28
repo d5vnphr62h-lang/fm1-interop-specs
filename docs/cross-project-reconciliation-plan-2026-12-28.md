@@ -112,3 +112,35 @@ The product destination paths are proposals; inspect each repository before crea
 |---|---|---|---|---|
 | 2026-12-28 | Initial conclusions → Interspecs | This plan | To be filled after commit | OUTLINE ACTION |
 
+
+
+## 8. Phase B result — Moog 55 project audit and reconciliation
+
+**Project-local conclusions recorded first:** [Moog Modeler 55 Interspecs reconciliation](https://github.com/d5vnphr62h-lang/moog55/blob/076bbc8d34412811eb3423b434db94b9465d08e9/docs/architecture/interspecs-moog55-cross-project-reconciliation-2026-12-28.md).
+
+### Audited material
+
+- Moog cross-project audit: `docs/audits/REPOSITORY_CLEANUP_CROSS_PROJECT_AUDIT_2026-12-28.md`, blob `108e97805bae068223b7c0ec8444c499c67f6931`, on `docs/moog55-cross-project-audit-2026-12-28`.
+- Moog candidate referenced by that audit: PR #163 HEAD `2cac52e8f04b13afb2f4336f97abd450e0bdc771`; PR #150 Draft/HOLD.
+- Event routing proposal: `docs/FM1_EVENT_ROUTING.md`, blob `ed2b4e8e66c10d73309736e8d7e509b64caf93c0`.
+- USB/BLE profile boundary: `docs/FM1_MIDI_TWOWAY_BLE.md`, blob `490d980a1df678c5ecee2d13bce44bc4628b9c43`.
+- Firmware roadmap: `docs/FIRMWARE_ROADMAP.md`, blob `ed542fe8232ece582ee05000c6d8343620560439`.
+
+### Reusable findings accepted into the shared index
+
+1. **Event identity:** source identity, logical event identity and transport-delivery identity are distinct. MIDI 1.0 does not provide general origin correlation; application-level metadata is required.
+2. **Critical event overflow:** bounded event queues need explicit critical-release handling; ordinary traffic must not silently consume all capacity needed for Note Off/STOP/PANIC.
+3. **Realtime/feedback separation:** musical DSP events and non-realtime display/host feedback require separate paths and different coalescing rules.
+4. **State convergence:** RESYNC needs an authority, snapshot-versus-delta distinction and generation/version so stale state cannot overwrite newer local edits.
+5. **Evidence discipline:** host validation, target package build, target runtime and physical FM-1 validation remain separate evidence levels.
+
+### Explicit exclusions
+
+M55's channel allocation, CC40–54 map, 128-entry event ring, 16-entry Note Off reserve, patch queue implementation, sequencer behavior and synth-module routing remain project-local. FM Tune YIN, PCM window, pitch-control and vocal-effect recovery policies are not Moog requirements. Roland sample-page generation/cancellation is not MIDI note ownership.
+
+### Reconciliation status
+
+- Moog-local companion note created and readback-verified: commit `076bbc8d34412811eb3423b434db94b9465d08e9`, blob `e05abf992106b0ec98f1f7232ba41a108f397d06`.
+- No Moog source/tests/PR metadata/firmware/hardware changed.
+- Follow-up needed: inspect exact native event-ring, patch-queue, owner-token and panic-flag source/test blobs; reconcile latest PR #163/#165 CI and FM1Kit package/recovery status before upgrading evidence claims.
+
