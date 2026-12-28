@@ -302,7 +302,7 @@ Evidence boundary:
 
 Cross-project test gap:
 - Keep CC120 (All Sound Off) distinct from CC123 (All Notes Off); do not implement them as interchangeable aliases.
-- Test each controller independently and in sequence while a note is held.
+- Test each controller independently and in sequence while a note is held. Interspecs PR #18 currently mentions CC123 as best-effort route-shutdown recovery in `docs/standard-midi-host-compatibility.md`, but its added vectors do not define CC120 behavior or source/channel-scoped CC120/CC123 ownership.
 - Verify source + channel isolation when two independent transports own the same pitch.
 - Verify the audible distinction between immediate sound suppression and normal note-release behavior, and ensure the final state cannot leave a stuck note.
 - Record raw status/data bytes, source transport, channel, ordering, envelope state and audio result.
