@@ -225,3 +225,46 @@ At the date of this note, the M55 stereo architecture is source-observed and tar
 - M55 target package run #212: https://github.com/d5vnphr62h-lang/moog55/actions/runs/52026448833
 
 This document intentionally does not alter `SPEC.md`, the v0.3 wire protocol, any schema or test vector. It is engineering research, not a new protocol requirement.
+
+
+## 9. Downstream FM-1 platform observations added by the Moog55 audit (2026-12-28)
+
+This section indexes two downstream observations because they may inform all three FM-1 product projects. They are leads and test inputs, not shared capability guarantees.
+
+### 9.1 BLE-MIDI GATT observation recorded in Moog55
+
+Moog55 Draft PR #114 records an Android/nRF Connect observation of an FM-1 advertising the standard BLE-MIDI service UUID `03b80e5a-ede8-4b33-a751-6ce34ec4c700` and MIDI characteristic UUID `7772e5db-3868-4112-a1a9-f2669d106bf3`. A captured notification sequence was decoded as Note On and matching Note Off for the same channel and note, with receiver-log timestamps 2.879 seconds apart.
+
+Evidence boundary:
+- This is a downstream recorded observation, not an independently repeated Interspecs test.
+- The raw capture is represented in the Moog PR #114 note; the Interspecs repository does not contain the original capture artifact.
+- BLE-MIDI packet timestamp/framing semantics, multi-key behavior, reconnect behavior, negotiated PHY and latency remain unverified.
+- A characteristic exposing WRITE properties does not prove successful host-to-FM-1 MIDI control.
+- The observation does not establish USB-MIDI, USB Audio Class, Bluetooth A2DP or audio transport behavior.
+
+Cross-project use:
+- FM1UNE, Moog55 and Roland may use this as a concrete candidate FM-1 BLE-MIDI discovery/decoder fixture, but each adapter must independently test packet parsing, Note On/Off, overlapping notes, disconnect/reconnect and source ownership.
+- Preserve transport source identity and channel through normalization. Do not treat a matching note number across USB/BLE as proof of one duplicated logical event.
+- Keep physical capture evidence separate from Android peer builds and synthetic host vectors.
+
+Source: Moog55 [Draft PR #114 — FM-1 BLE platform findings](https://github.com/d5vnphr62h-lang/moog55/pull/114).
+
+### 9.2 USB audio capability lead recorded in Moog55
+
+Moog55 Draft PR #135 notes that the separate STRANGER SYNTH FM-1 project declares `usb-audio-in` and `usb-audio-out` in its published firmware manifest. A user observation of iPhone WhatsApp voice-message audio being heard through an FM-1 was also recorded, but the transport was not identified.
+
+Evidence boundary:
+- The STRANGER SYNTH manifest is evidence about that separate firmware project only.
+- The WhatsApp observation does not identify whether audio used USB Audio Class, Bluetooth A2DP or another route.
+- Neither observation proves that Felucca, fm1-base, the M-VAVE SDK, Moog55, FM1UNE or Roland exposes USB audio.
+- USB audio must remain distinct from USB-MIDI, BLE-MIDI and Bluetooth media audio.
+
+Before any project adopts USB audio, inspect its exact platform descriptors and role (USB host/device), sample format/rate/channel count, endpoint and buffer ownership, callback/deadline contract, and simultaneous MIDI behavior. Run project-specific target build and hardware tests; do not infer support from another firmware manifest.
+
+Source: Moog55 [Draft PR #135 — Roland audit applicability and FM-1 platform leads](https://github.com/d5vnphr62h-lang/moog55/pull/135); [STRANGER SYNTH manifest](https://github.com/swtdr34mz-afk/STRANGER_SYNTH/blob/main/firmware.json).
+
+### 9.3 PI32v2 portability findings must remain project-scoped
+
+The Roland S-760 audit's `__divdi3` unresolved-helper finding is a useful prompt for other projects to inspect their own exact target ELF and toolchain output. It is not evidence that Moog55 or FM1UNE contains the same helper. Each project must run its own compile/link and symbol audit against its pinned platform base, compiler and exact source SHA. Likewise, a successful PI32v2 compile in one project does not establish another project's target compatibility.
+
+This is consistent with the existing rule that shared platform findings are review prompts; DSP, transport and product acceptance remain owned by each downstream repository.
