@@ -140,7 +140,7 @@ M55's channel allocation, CC40–54 map, 128-entry event ring, 16-entry Note Off
 
 ### Reconciliation status
 
-- Moog-local companion note created and readback-verified: commit `076bbc8d34412811eb3423b434db94b9465d08e9`, blob `e05abf992106b0ec98f1f7232ba41a108f397d06`.
+- Moog-local companion note created and readback-verified: commit `4296e70f17849ded2be3f7bf17a070d88d196c78`, blob `49826dc6116c60d4ba8abb110d159a3a0c69acfe`.
 - No Moog source/tests/PR metadata/firmware/hardware changed.
 - Follow-up needed: inspect exact native event-ring, patch-queue, owner-token and panic-flag source/test blobs; reconcile latest PR #163/#165 CI and FM1Kit package/recovery status before upgrading evidence claims.
 
@@ -175,7 +175,7 @@ S7DR format/CRC, page/cache capacities, max-eight consumer drain, cache eviction
 
 ### Reconciliation status
 
-- Roland-local companion note created and readback-verified: commit `09be629f8f45ceafdf2b2fd56d95dd0f0cf0ee81`, blob `d636c57f028a8eca0c33ba756cccdc3c117fb6f3`.
+- Roland-local companion note created and readback-verified: commit `a28756f7e9f9852da4381b793924f3b0f5850879`, blob `764fb7207253ec59fd3ec10614a80e4402d4556b`.
 - No Roland source/tests/PR metadata/firmware/storage/hardware changed.
 - Follow-up: re-audit the newest target-link/application-ELF work beyond run #304; the contract's run #304 proves symbol closure only, not live pipeline integration. Confirm retry/backpressure, readiness and page pinning before target integration.
 
@@ -208,8 +208,62 @@ Option B, PR #54 decimated YIN, YIN/FIR/CMND/RMS, 2048/4096 frame rules, PCM rin
 
 ### Reconciliation status
 
-- FM1UNE-local companion note created and readback-verified: commit `88eefed12b7c958c5043b5f490d2b2b306400a21`, blob `ec90035da59b64cf94103d3b6bdbdeab14cfb4d9`.
+- FM1UNE-local companion note created and readback-verified: commit `96d28e869d6346b83841461b13955fc11f2488bc`, blob `3c98de18959c6e2ffac417f9a5b85a5095c09d01`.
 - No FM1UNE code/tests/PR metadata/firmware/hardware changed.
 - Option B remains baseline; PR #54 remains a separate candidate.
 - Follow-up: verify current PR #54 and firmware scaffold status before implementation; retain open owner decisions for gap classes, output policy, effects, dynamics/EQ and sequence behavior.
+
+
+
+## 11. Phase E result — cross-project consistency pass
+
+### 11.1 Final cross-project conclusions
+
+The three repositories share a small set of engineering principles, but they do **not** share one runtime recovery implementation:
+
+| Project | Identity/generation protects | Queue or async path | Failure/recovery concept | Project-local owner |
+|---|---|---|---|---|
+| Moog Modeler 55 | MIDI source owner, pitch/note ownership, route and panic epoch/barrier | DSP event SPSC, patch/FX queues, external MIDI routes | Preserve critical Note Off; global panic barrier if reserve exhausted; reconcile host state with versioned RESYNC proposal | M55 app/event router and audio engine |
+| Roland S-760 | Sample-directory/page generation and voice/sample references | Audio command SPSC plus separate page-request queue and mainloop consumer | Reject stale requests; publish only validated pages; cache/read retry/backpressure and readiness gates | S-760 app, page/cache service and PCM voice owner |
+| FM Tune / FM1UNE | Audio session generation, PCM window, estimate and correction state | Audio input ingress → window assembler → detector → correction chain | Invalidate old PCM/target/state; fresh full frame; policy-selected resets and output re-entry | FM1UNE audio-session/recovery coordinator |
+
+**Shared contract:** work and mutable state must be tied to the correct owner/session generation; stale work cannot be accepted after the owning context changes; queue capacity, overflow, publication, buffer lifetime and realtime boundaries must be explicit; evidence must identify the exact source and execution layer.
+
+**Not shared:** a generic queue capacity, universal SPSC synchronization primitive, common reset mask, common panic behavior, common audio generation meaning, detector algorithm or storage/page retry policy.
+
+### 11.2 Important differences found by source cross-check
+
+- M55 target queue is documented in its header as single-core PI32v2 SPSC; the source explicitly warns that adding CPU2 or another producer requires replacing the synchronization path. The app uses a two-sided panic barrier around ownership reset and audio queue flush.
+- Roland has at least two queue roles with different capacities and semantics: a 64-entry audio command queue and a separate page-request ring with 15 usable entries. The command queue is also explicitly single-core SPSC; the page-request consumer is mainloop-only. Current app source still has silent audio output, so page-request target-link evidence must not be called live playback integration.
+- FM1UNE's issue is different again: missing-input handling leaves Worklet analysis and correction state alive, and the portable audio input and pitch runtime are not connected by an end-to-end coordinator in the inspected candidate.
+
+These differences invalidate any attempt to copy a single reset/queue implementation across the three products.
+
+### 11.3 Project-local notes and final readback identities
+
+| Project | Repository / branch | Latest companion-note commit | Blob | Readback |
+|---|---|---|---|---|
+| Moog 55 | `moog55` / `docs/moog55-cross-project-audit-2026-12-28` | `4296e70f17849ded2be3f7bf17a070d88d196c78` | `49826dc6116c60d4ba8abb110d159a3a0c69acfe` | Verified; includes source-level queue/panic follow-up |
+| Roland S-760 | `rs760-for-fm1` / `docs/s760-page-request-pipeline-contract-2026-12-28` | `a28756f7e9f9852da4381b793924f3b0f5850879` | `764fb7207253ec59fd3ec10614a80e4402d4556b` | Verified; includes audio-command queue and silent-app boundary |
+| FM Tune | `fm1une` / `docs/yin-detector-audit-2026-12-28` | `96d28e869d6346b83841461b13955fc11f2488bc` | `3c98de18959c6e2ffac417f9a5b85a5095c09d01` | Verified; retains Option B and PR #54 distinction |
+
+All three project notes link back to the live Interspecs reconciliation branch. Each note starts with its own project-specific conclusions and links to the relevant source audit. The project-specific details remain in their owning repositories.
+
+### 11.4 Remaining audit work
+
+This is a documentation reconciliation, not completion of the full firmware audit. The next deeper pass should:
+1. inspect the latest exact Moog PR #150/#163/#165/#156/#158 candidate relationships and source/test evidence, including the pending FM1Kit package/recovery workflow;
+2. inspect the newest Roland target-link/application-ELF work after the #304 source snapshot and prove live instances/callsites, readiness and actual queue producer/consumer integration;
+3. inspect the latest FM1UNE PR #54 and firmware scaffold status before any recovery API implementation;
+4. update each project and this Interspecs index again when new exact-SHA evidence is available.
+
+### 11.5 Governance and changes
+
+Only documentation files were added/updated in the following branches:
+- Interspecs: this reconciliation plan;
+- Moog: project-specific companion note;
+- Roland: project-specific companion note;
+- FM Tune: project-specific companion note.
+
+No product source, tests, PR metadata, firmware package, physical storage, hardware, deployment or licenses were changed. No branch was merged and no firmware was flashed.
 
