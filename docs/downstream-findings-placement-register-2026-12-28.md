@@ -79,3 +79,11 @@ Project-specific audit proposals:
 - **Roland S-760 × FM-1** — [WebPlayer-to-firmware transfer audit proposal](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/docs/rs760-firmware-conversion-roadmap-2026-12-27/docs/RS760_WEBPLAYER_TO_FIRMWARE_TRANSFER_AUDIT_PROPOSAL_2026-12-28.md). Separates the host-side sample-library/editor role from native PCM playback, sample residency, bounded storage and physical sampler controls.
 
 All project documents are proposals/audit plans, not completed audits or implementation approvals. Their contents are not interchangeable, and none authorizes code changes, merges, firmware flashing, deployment or license changes.
+
+
+### 5.1 Physical interface, display and update/recovery audit
+
+- **Moog Modeler 55 — physical FM-1 audit:** [M55 FM-1 physical panel, display and update/recovery audit](https://github.com/d5vnphr62h-lang/moog55/blob/docs/webplayer-firmware-transfer-audit-2026-12-28/docs/M55_FM1_PHYSICAL_PANEL_DISPLAY_AND_RECOVERY_AUDIT_2026-12-28.md). Product-specific source reconciliation of PR #160 physical controls, 240×240 TFT/canvas, static pool cost, package audit, dual-flash declarations, storage and inherited update/recovery path. Exact-head host validation, target package and FM1Kit static audit passed; physical panel, both flash variants, persistence and recovery remain hardware-pending.
+- **Cross-project physical interface and update-chain principle:** [Cross-project physical interface, display and update-chain contracts](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/docs/interop-evidence-test-proposals-2026-12-28/docs/CROSS_PROJECT_PHYSICAL_INTERFACE_DISPLAY_AND_UPDATE_CHAIN_CONTRACTS_2026-12-28.md). Generic control-mapping completeness, relative-encoder semantics, display-driver contract, package/update/recovery chain and evidence separation. No M55 JEDEC IDs, offsets or hardware-specific mapping are elevated into the generic contract.
+
+These additions are documentation/audit records only. They do not authorize product code changes, test execution on hardware, PR updates, merges, firmware flashing, deployment or license changes.
