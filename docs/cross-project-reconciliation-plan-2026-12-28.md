@@ -365,3 +365,12 @@ The exact PR #37 G2 run #19 artifact (ID `18261063716`) was independently SHA-25
 The revised target-runtime gates are: prove CLI/ICFG behaviour on the target, validate aligned byte/word access indivisibility, test readiness with the real ISR enabled before `app_main()`, measure IRQ-masked section duration against the audio deadline, and produce a full application ELF/map with live instances/callsites.
 
 No shared numeric requirement or generic runtime API is introduced. These IRQ priorities, queue/cache counters, readiness gate and audio integration details remain Roland/Dinghy-specific. No G2 ISR integration, product source change, merge, firmware flash, physical storage mutation or license change was performed.
+
+
+## 16. PI32v2 atomic-toolchain documentation lead — not promoted to evidence
+
+The Roland audit also checked the public `tidelands/pi32v2-isa` `docs/TOOLCHAIN.md`. It documents `__atomic_*` / `__sync_*` support up to 32 bits and interrupt masking/shared-core-lock handling for read-modify-write operations. However, the documentation's current example release is `pi32v2-23.1.8-6`, while the Roland G2 workflow pins `pi32v2-23.1.7-2`.
+
+This is therefore only a follow-up research lead, not evidence for the pinned compiler build or for atomicity of ordinary volatile accesses. G2 currently uses volatile fields plus compiler barriers, not atomic builtins. Any future builtin-based design must be tested with the exact pinned compiler, disassembly/runtime-helper inspection and worst-case interrupt-mask timing. Do not infer bus atomicity or memory-ordering guarantees from the generic compiler documentation.
+
+The Roland-local audit records this version boundary. No cross-project atomic API or implementation requirement is proposed.
