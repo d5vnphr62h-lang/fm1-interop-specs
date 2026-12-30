@@ -303,3 +303,46 @@ The previous comparison listed M55 app/MIDI adapter integration as a remaining i
 - FM1Kit static package/recovery audit remains queued; no physical hardware or WCET validation is claimed.
 
 Cross-project consequence: retain the reusable review principles in this Interspecs repository (source identity vs logical event identity vs transport delivery; source-scoped ownership; critical-release admission; overflow/panic/RESYNC convergence; explicit SPSC producer topology). Do not export M55's numeric queue capacity/reserve or its 952 feature as shared requirements. FM1UNE and Roland remain responsible for their own runtime-specific ownership, queue and recovery contracts.
+
+
+## 14. Roland S-760 exact-head reconciliation update — 2026-12-30
+
+The Roland-local companion note was reconciled to the current PR #37 candidate and narrowed to project-specific conclusions:
+[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/273402ebda4b01b0621462e905a2c1a22b043d26/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+
+### Exact project identity and current evidence
+
+- Repository: `d5vnphr62h-lang/rs760-for-fm1`.
+- PR #37 remains Draft/open/unmerged, base `main`, exact head `f0e5f8c613ffe161486fe0c4832377d719447ce7`.
+- Exact-head push workflows: page pipeline host #168, G2 PI32v2 compile/size probe #19, and G1 parser #113 all PASS.
+- Exact-head pull-request workflows: page pipeline host #169 and G1 parser #114 both PASS.
+- The current PR branch contains the queue, consumer, cache, directory and readiness-gate modules. Older project notes describing those modules as absent referred to earlier PR heads and are superseded.
+- Historical target-link run #304 remains evidence only for source commit `a5cd4a67a901b884a444a4987e9e725ccf9b7b80`; it is not a current PR #37 exact-head application-link result.
+
+### Target code-generation evidence boundary
+
+The Roland project independently verified the SHA-256 of the G2 PI32v2 run #18 artifact:
+`7eb349097f92a92f1bdd5d2396297d77d7e0bfcc55398db33c0e7391d3e0f03d`.
+
+The inspected disassembly showed byte-width queue index and readiness accesses, word-aligned queue overflow and cache pin counters, queue entry writes before head publication, and CLI / CSYNC+STI in cache mutator critical sections. The exact-head run #19 compile/size probe passed on `f0e5f8c...`. Reported ABI type sizes total 26,105 bytes (queue 200, cache 8,488, directory 16,392, consumer workspace 1,024, readiness gate 1). These are type sizes, not a linker allocation map.
+
+This is compiler/code-layout evidence only. It does not prove target bus atomicity, interrupt priority or masking behaviour, nested-interrupt behaviour, memory-system ordering, target timing, full application RAM allocation, or live ISR/application integration. The readiness gate remains isolated; the app audio callback remains silent and no G2 producer is connected.
+
+### Shared-vs-project-specific reconciliation
+
+The reusable principles were already indexed in sections 9 and 11: generation-scoped validity, publish-after-validation/readiness, bounded queue/backpressure, ownership lifetime, realtime separation and the evidence ladder. No new universal runtime API or numeric queue/cache requirement is inferred.
+
+The Roland-local note retains the implementation-specific details: S7DR/S7PG semantics, 16-entry/15-usable request ring, max-eight consumer drain, eight cache slots, drop/retry/eviction behaviour, Dinghy storage-read convention, PI32v2 IRQ assumptions, parser performance and sample-page/voice lifetime.
+
+### Remaining project-local gates
+
+1. Confirm ALNK0 interrupt priority and whether the target CLI section masks it.
+2. Confirm target byte/word access indivisibility and publication assumptions.
+3. Establish full linker RAM allocation and actual application-owned instances.
+4. Produce a current-head target application-link probe with real call sites, not forced symbol inclusion alone.
+5. Measure PI32v2 parser and main-loop service worst-case time.
+6. Define cache-full recovery, storage retry/backoff, time/byte service budgets and underrun behaviour.
+7. Prove cache-page lifetime across active/releasing voices before enabling playback.
+8. Keep physical storage mapping, V16 readback, hardware playback and firmware flash blocked pending owner-approved evidence.
+
+The Roland companion note and this central index were updated sequentially and are to be read back by exact branch/commit. No product runtime source, tests, PR metadata, firmware, physical storage, hardware or licenses were changed; no merge or flash was performed.
