@@ -351,7 +351,7 @@ The Roland companion note and this central index were updated sequentially and a
 ## 15. Roland target startup / IRQ source audit — 2026-12-30
 
 The Roland project-local companion note now includes a pinned Dinghy startup and IRQ-source audit:
-[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/f25c43a47ca2cd68dcbd7e212b3f0057fa5de1d9/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/0c8c2be4b8f19533d2f6746ba383f58166e0c65d/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
 
 Pinned upstream identity: `zvenson/dinghy@14cda7a85d867d9fce7fdc1359b811866cad360e`.
 - `firmware/src/platform.c`, blob `dbd8b685ab01dc92ef6571293851ec9c42795677`: ALNK0 is configured with priority argument 3, TIMER5 with priority argument 4; startup enables all IRQs before calling `app_main()`.
@@ -374,3 +374,25 @@ The Roland audit also checked the public `tidelands/pi32v2-isa` `docs/TOOLCHAIN.
 This is therefore only a follow-up research lead, not evidence for the pinned compiler build or for atomicity of ordinary volatile accesses. G2 currently uses volatile fields plus compiler barriers, not atomic builtins. Any future builtin-based design must be tested with the exact pinned compiler, disassembly/runtime-helper inspection and worst-case interrupt-mask timing. Do not infer bus atomicity or memory-ordering guarantees from the generic compiler documentation.
 
 The Roland-local audit records this version boundary. No cross-project atomic API or implementation requirement is proposed.
+
+## 17. Roland documentation scope reconciliation and exact-head host results — 2026-12-30
+
+The Roland-local companion note was revised to keep this Interspecs repository as the home for reusable principles and the Roland repository as the home for S-760 implementation details:
+[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/0c8c2be4b8f19533d2f6746ba383f58166e0c65d/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+
+The local note now maps the shared principles to Roland's sample-directory/page generation, S7PG validation/publication, 15-usable-entry request ring, max-eight consumer drain, cache-page pin lifetime, ALNK0 realtime boundary and the separate host/target/hardware evidence gates. It does not define a shared queue API, generic synchronization primitive, universal reset policy or cross-project numeric requirement.
+
+PR #37 remains Draft/open/unmerged. The product-code baseline `f25c43a47ca2cd68dcbd7e212b3f0057fa5de1d9` has these successful exact-source host runs:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Page pipeline host tests, PR | 184 / 52809787322 | PASS — strict C99 plus ASan/UBSan queue, cache, readiness, consumer and directory tests |
+| G1 S7DR parser tests, PR | 129 / 52809787263 | PASS — strict C99 plus ASan/UBSan |
+| Page pipeline host tests, push | 183 / 52809776754 | PASS |
+| G1 S7DR parser tests, push | 128 / 52809776758 | PASS |
+
+The later Roland-local documentation commits do not change the tested product code. G2 PI32v2 compile/size run #19 remains tied to earlier source head `f0e5f8c613ffe161486fe0c4832377d719447ce7`; it is not a full application link or target-runtime proof. There is still no current PR product-code-head application ELF/map, target atomicity test, live readiness/ALNK0 test or measured IRQ-mask deadline result.
+
+Reusable generation, publication, backpressure, ownership, realtime-boundary and evidence principles remain indexed in this central plan. S7DR/S7PG details, Roland queue/cache sizes, drop/retry/eviction behaviour, Dinghy startup and storage adapter semantics, parser performance and page/voice ownership remain project-local.
+
+No product source, tests, PR metadata, firmware, physical storage, hardware or licenses were changed. No merge or firmware flash was performed.
