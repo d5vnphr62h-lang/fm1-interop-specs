@@ -351,7 +351,7 @@ The Roland companion note and this central index were updated sequentially and a
 ## 15. Roland target startup / IRQ source audit — 2026-12-30
 
 The Roland project-local companion note now includes a pinned Dinghy startup and IRQ-source audit:
-[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/6637e19033f6f05a659aa3fbd86bfe1386bd9181/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/f25c43a47ca2cd68dcbd7e212b3f0057fa5de1d9/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
 
 Pinned upstream identity: `zvenson/dinghy@14cda7a85d867d9fce7fdc1359b811866cad360e`.
 - `firmware/src/platform.c`, blob `dbd8b685ab01dc92ef6571293851ec9c42795677`: ALNK0 is configured with priority argument 3, TIMER5 with priority argument 4; startup enables all IRQs before calling `app_main()`.
