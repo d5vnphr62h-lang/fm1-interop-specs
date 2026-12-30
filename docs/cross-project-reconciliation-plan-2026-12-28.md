@@ -346,3 +346,22 @@ The Roland-local note retains the implementation-specific details: S7DR/S7PG sem
 8. Keep physical storage mapping, V16 readback, hardware playback and firmware flash blocked pending owner-approved evidence.
 
 The Roland companion note and this central index were updated sequentially and are to be read back by exact branch/commit. No product runtime source, tests, PR metadata, firmware, physical storage, hardware or licenses were changed; no merge or flash was performed.
+
+
+## 15. Roland target startup / IRQ source audit — 2026-12-30
+
+The Roland project-local companion note now includes a pinned Dinghy startup and IRQ-source audit:
+[Roland S-760 × FM-1 Interspecs project-local reconciliation](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/6637e19033f6f05a659aa3fbd86bfe1386bd9181/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+
+Pinned upstream identity: `zvenson/dinghy@14cda7a85d867d9fce7fdc1359b811866cad360e`.
+- `firmware/src/platform.c`, blob `dbd8b685ab01dc92ef6571293851ec9c42795677`: ALNK0 is configured with priority argument 3, TIMER5 with priority argument 4; startup enables all IRQs before calling `app_main()`.
+- `firmware/hal/fm1_irq.h`, blob `f76f3f6a94ca34804dd809cab8cf07fff96ee12e`: priority encoding and CLI / CSYNC+STI helper definitions.
+- `firmware/hal/fm1_isr.S`, blob `7bf35833e90f8f2429e614eedfc2348b914f5def`: assembly ISR wrapper and CSYNC before RTI.
+
+This confirms source-level setup and startup order, not silicon-level priority arbitration, global-mask coverage, access atomicity or measured deadline safety.
+
+The exact PR #37 G2 run #19 artifact (ID `18261063716`) was independently SHA-256 verified as `5dc8f9adf1a310482a36564d8ad2bdf9c570409e1fa854f18a22479728149e24`. It contains separate object compilations/disassemblies and ABI type-size output, not a complete application ELF or linker map. The readiness gate's barriers compile to no target instruction; byte/word accesses and the configured CLI critical sections still require target memory/interrupt validation. The 32-bit queue overflow diagnostic and cache pin counter also remain dependent on target word-access atomicity; the overflow getter must not be used for correctness/control.
+
+The revised target-runtime gates are: prove CLI/ICFG behaviour on the target, validate aligned byte/word access indivisibility, test readiness with the real ISR enabled before `app_main()`, measure IRQ-masked section duration against the audio deadline, and produce a full application ELF/map with live instances/callsites.
+
+No shared numeric requirement or generic runtime API is introduced. These IRQ priorities, queue/cache counters, readiness gate and audio integration details remain Roland/Dinghy-specific. No G2 ISR integration, product source change, merge, firmware flash, physical storage mutation or license change was performed.
