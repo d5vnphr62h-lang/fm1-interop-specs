@@ -167,8 +167,11 @@ The earlier Roland snapshot and PR #37 source-presence note in this comparison a
 - Current PR #37 contains the queue, consumer, cache and directory modules. Older central text stating that they are absent applies only to its older source snapshot and is superseded for current PR #37.
 - S7DR/S7PG semantics, G3 voice/page ownership, target IRQ details and physical storage gates remain Roland-owned.
 
-The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/a171c47d0eaab6934a0a0d48b15738a9b48b5dde). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/045648a0241831bb3f4448a16426658a72d4a562).
+The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/62f1937d31c7eeb6c828fd8a545aa5bbf5077e6e). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/9433f4adc2a74d7baefe9b71d7c31c2096c17ffe).
 
 
 
 The Roland audit added two documentation-only commits after the earlier `a815695...` snapshot. Current PR #37 head is `7bd6ed4406fba26ee3c2402c0fdfac1b1bd212a3`; functional G2 source remains `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b`. The current head is six documentation-only commits ahead of that functional source. No Roland product-code change is implied.
+
+
+The reconciled Interspecs PR #19 data/catalogue head `30e0e2115f3027e8ba6b23abe01d479cf7c5acde` passed central validation in [run #52871768844](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871768844), including all schema/semantic steps and 114/114 Python tests. The later Interspecs audit-document commit is documentation-only.
