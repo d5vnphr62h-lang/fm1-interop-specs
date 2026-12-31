@@ -48,3 +48,6 @@ These catalogue defects were corrected in commit [35db6860611a249b56106de69dbba3
 - Kept `S760-PAGE-TARGET-001` proposed as a full paged-audio/timing acceptance gate, while explicitly distinguishing the isolated G2 diagnostic build and identifying the Roland project-profile boundary.
 
 A local semantic recheck of all 47 catalogue entries and 28 evidence records returned no errors. This is a source-level validation of the current JSON content, not a replacement for a fresh green GitHub Actions run. No fresh post-correction workflow result is claimed here.
+
+
+The subsequent evidence-semantic run also exposed incomplete extended campaign metadata in three older target-build records (Moog, earlier Roland and FM1UNE) and the new Roland G2 record. These records were retained and completed with exact workflow-start timestamps, workflow/source revisions, artifact references, observed results and explicit reviewer dispositions in evidence-register commit `a171c47d0eaab6934a0a0d48b15738a9b48b5dde`. No test result or hardware claim was broadened.
