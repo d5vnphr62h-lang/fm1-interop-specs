@@ -140,3 +140,25 @@ Moog is the first project to receive focused integration attention. Existing wor
 The strongest newly confirmed reuse candidate is the RemoteFM1 iOS AUv3 effect component with a stereo input bus. This is a useful external integration target, not proof of M55 compatibility.
 
 The next Moog work should reconcile the existing RemoteFM1 PRs with the current WebPlayer branch, identify the minimal missing adapter/core-glue work, and turn the open gates above into exact-commit tests. No firmware source change, merge, flash, release or licence modification is authorized by this audit.
+
+
+## 9. Follow-up reconciliation: RemoteFM1 protocol and Moog PR lineage (31 Dec 2026)
+
+A deeper source/PR review refines the earlier inventory:
+
+- PR #143 and #144 remain separate open drafts for the RemoteFM1 protocol and runtime adapter.
+- PR #145 is the production opt-in candidate. PR #147 was merged into the #145 integration branch (not into `main`) to fix duplicate MIDI ownership, handshake timeout, status feedback and standalone/service-worker packaging.
+- PR #195 is a separate WebPlayer expansion/editor branch and does not contain the RemoteFM1 runtime modules. Treat the two branches as parallel work, not as one integrated product state.
+- The RemoteFM1 implementation in Moog is an early protocol-v2 subset. The upstream protocol evolves additively: current documentation includes TOUCH/velocity/pressure and other later capabilities beyond the basic session/panel map. Adapters must inspect HELLO_R capabilities and explicitly declare supported subsets.
+- RemoteFM1's panel MIDI is custom-firmware behavior, not stock FM-1 V16 behavior. The physical-device evidence in Moog records that the tested unit remained on V16 and that no RemoteFM1 firmware was installed. Raw MIDI learn/capture is the correct independent stock-firmware investigation.
+
+### Reusable InterSpecs rules reinforced by this audit
+
+1. Track PR state and branch ancestry separately: a fix merged into a feature branch is not a merge to the default branch.
+2. Treat protocol versions as capability sets, not just a single version number; test older/newer optional fields and fail safely on unsupported capabilities.
+3. Assign one owner to each physical MIDI input/output port. If two MIDIAccess objects expose the same physical device, ownership and handler restoration must be tested by port identity, not object identity alone.
+4. Keep control MIDI, display feedback, and audio transport as separate interfaces with separate acceptance evidence.
+5. Distinguish source/fixture/host-CI/target-build/device/host acceptance. Browser-mocked tests cannot establish physical USB/BLE, iOS Web MIDI, AUv3 or GarageBand behavior.
+6. Keep AUv3 instrument and AUv3 effect roles separate. An effect needs a host audio-input bus and a compatible processing core; MIDI panel control alone is insufficient.
+
+These are cross-project contracts. The actual RemoteFM1 parser, M55 event mapping, WebPlayer UI, M55 core glue and patch/firmware changes remain owned by the Moog repository.
