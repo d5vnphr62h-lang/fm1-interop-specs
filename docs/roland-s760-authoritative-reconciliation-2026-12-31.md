@@ -36,3 +36,15 @@ Roland retains all implementation details and numeric constraints: S7DR/S7PG sem
 This document is an index to Roland's authoritative audit, not a competing implementation specification. If future Roland commits change the source baseline or evidence status, update this document and the central evidence register from the new Roland exact-SHA record. Never infer a Roland hardware pass from central catalogue validation.
 
 No Roland product source, firmware, physical storage, license or deployment was changed by this Interspecs update. No merge or flash was performed.
+
+
+## Catalogue validation follow-up
+
+The first PR validation run after adding the Roland evidence records, [run #52871334869](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871334869), failed in the central catalogue semantic step. The failure exposed pre-existing missing `runner_project` declarations in several executed catalogue entries and a missing explicit profile boundary in the Roland firmware-specific target entry. The Roland page entry also retained an obsolete source-presence limitation.
+
+These catalogue defects were corrected in commit [35db6860611a249b56106de69dbba31e8c5acade](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/35db6860611a249b56106de69dbba31e8c5acade):
+- Added the actual runner repository to the affected FM1UNE, Interspecs, Moog and Roland executed-test entries.
+- Updated `S760-PAGE-001` to the current Roland functional source SHA and removed the obsolete claim that the page-pipeline modules are absent from PR #37.
+- Kept `S760-PAGE-TARGET-001` proposed as a full paged-audio/timing acceptance gate, while explicitly distinguishing the isolated G2 diagnostic build and identifying the Roland project-profile boundary.
+
+A local semantic recheck of all 47 catalogue entries and 28 evidence records returned no errors. This is a source-level validation of the current JSON content, not a replacement for a fresh green GitHub Actions run. No fresh post-correction workflow result is claimed here.
