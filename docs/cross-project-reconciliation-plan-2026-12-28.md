@@ -443,3 +443,6 @@ The current Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](h
 
 
 The central Interspecs evidence-register validation has now completed successfully: [run #52962411470](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52962411470) passed all workflow steps, including evidence schema/semantic validation and **114/114 Python tests**, on data head `62c60a312f09bb7abd4639e3b8cadc509d3f5d48`. The later PR #19 reconciliation-document-only commit does not alter the validated evidence register. The new exact-current Roland build record `s760.g2-lcd-isolated-target.52962275914` is therefore validated centrally as a scoped compile/link record, not as hardware-runtime evidence.
+
+
+The current Roland PR #37 documentation head is now `c4fcec7b9bee35f087bec2e3772765fde6e00edd`. Since the exact-head diagnostic build at `f4f31e77db5d78c14a8f83858b629a22c594f72a`, only the Roland diagnostic report and cross-repository audit documents changed. No diagnostic source or workflow input changed. The build remains valid for the unchanged diagnostic source and workflow; no runtime claim is implied.
