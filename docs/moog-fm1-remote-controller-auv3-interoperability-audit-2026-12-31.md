@@ -162,3 +162,16 @@ A deeper source/PR review refines the earlier inventory:
 6. Keep AUv3 instrument and AUv3 effect roles separate. An effect needs a host audio-input bus and a compatible processing core; MIDI panel control alone is insufficient.
 
 These are cross-project contracts. The actual RemoteFM1 parser, M55 event mapping, WebPlayer UI, M55 core glue and patch/firmware changes remain owned by the Moog repository.
+
+
+## 10. Additional Moog finding: native firmware MIDI profile is a third protocol domain
+
+Source review of the current Moog integration branch distinguishes three independent profiles:
+
+1. Stock FM-1 V16: ordinary MIDI; panel messages must be observed/captured and must not be inferred from RemoteFM1.
+2. RemoteFM1 custom firmware: keys on channel 16, buttons on channel 15, relative encoders CC16–22, MASTER CC7/39, plus a separate SysEx session/display protocol.
+3. Native M55 firmware panel subset: buttons on channel 15, encoders CC16–22 and MASTER CC7/39, but musical keys remain channel 1. Its control-input path uses notes on channels 1–14 and absolute CC40–54 on channel 16; channel 15 is ignored as an echo guard.
+
+The native M55 profile is therefore a project-specific partial mapping, not a conforming RemoteFM1 panel implementation. Similar button/encoder/MASTER shapes are insufficient to establish profile equivalence. A cross-project profile contract must include key-channel semantics, control direction, relative/absolute encoding, SysEx/session support, and echo/ownership rules.
+
+The current Moog firmware routing document also distinguishes design contracts from implemented slices: source ownership and RESYNC authority are documented, while a complete central cross-platform router and RemoteFM1 SysEx/TILES support are not claimed. Preserve that evidence boundary in downstream audits.
