@@ -189,3 +189,6 @@ The older Roland status snapshots above are historical. The latest authoritative
 The central evidence register now includes `s760.g2-lcd-isolated-target.52961845342` at its new exact data head. This remains isolated target-toolchain compile/link evidence only. No display runtime, target interrupt behavior, production G2 integration, timing or physical playback is proven. IRQ-1 is not invoked by `app_main()` and remains NOT RUN. No flash or merge was performed.
 
 The current Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/f4f31e77db5d78c14a8f83858b629a22c594f72a/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md). Roland remains authoritative for Roland-specific status; this PR #20 document is only a secondary cross-project snapshot.
+
+
+The Roland PR #37 audit was extended after the run above; its current documentation head is `c4fcec7b9bee35f087bec2e3772765fde6e00edd`. The current-head G2 display diagnostic build itself was verified on the immediately preceding exact branch head `f4f31e77db5d78c14a8f83858b629a22c594f72a` by run #52962275914, and later changes are documentation-only. The corresponding central evidence-register record is `s760.g2-lcd-isolated-target.52962275914`; central validation of the updated PR #19 register is still pending.
