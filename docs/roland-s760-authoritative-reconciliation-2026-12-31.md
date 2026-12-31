@@ -84,3 +84,8 @@ Evidence remains **isolated target-toolchain compile/link only**. The LCD code h
 
 
 The subsequent Roland documentation-only audit update moved PR #37 to head `c4fcec7b9bee35f087bec2e3772765fde6e00edd`. The latest build run remains tied to exact head `f4f31e77db5d78c14a8f83858b629a22c594f72a`; the later changes only extend the audit/report documents and do not change the diagnostic source or workflow. The new current-head evidence record is preserved as `s760.g2-lcd-isolated-target.52962275914`. This Interspecs PR #19 branch currently carries the corresponding evidence-register update at head `62c60a312f09bb7abd4639e3b8cadc509d3f5d48`; its central validation is running and must not be called passed until GitHub reports success.
+
+
+## Central evidence validation result
+
+The evidence-register update containing both new Roland G2 display diagnostic records passed central Interspecs validation in [run #52962411470](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52962411470) on data head `62c60a312f09bb7abd4639e3b8cadc509d3f5d48`. All workflow steps passed, including central catalogue semantics, evidence-register schema, mapping/evidence semantic validation and the Python suite (**114/114 tests**). The later commit `c8c29e27ee82b55d4800f632c673e9b41b802d4a` changes this reconciliation document only; the validated evidence-register content is unchanged.
