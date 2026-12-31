@@ -396,3 +396,25 @@ The later Roland-local documentation commits do not change the tested product co
 Reusable generation, publication, backpressure, ownership, realtime-boundary and evidence principles remain indexed in this central plan. S7DR/S7PG details, Roland queue/cache sizes, drop/retry/eviction behaviour, Dinghy startup and storage adapter semantics, parser performance and page/voice ownership remain project-local.
 
 No product source, tests, PR metadata, firmware, physical storage, hardware or licenses were changed. No merge or firmware flash was performed.
+
+
+## 18. Roland S-760 authoritative cross-repository reconciliation — 2026-12-31
+
+**Authority update:** the Roland repository is authoritative for Roland-specific implementation, tests, build evidence and hardware status. This Interspecs plan is a secondary index of reusable principles and exact evidence references. If an Interspecs snapshot is older or conflicts with Roland, mark it historical/superseded and follow the Roland exact-commit record.
+
+Roland PR #37 is Draft/open/unmerged at `a815695d92539a6e2e0fa222f50807f31c18e743`. Its latest functional G2 diagnostic source is `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b`; the PR head is three documentation-only commits ahead. The current G2 host result [#52868202363](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52868202363) and isolated PI32v2 diagnostic compile/link [#52868202395](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52868202395) are now indexed in the Interspecs evidence register at [the exact central commit](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/4250a9893eb1a92da730a16609d26d532b512a49).
+
+The older central records tied to Roland source `a5cd4a67...` remain historical and valid only for that source. Their limitation saying the page queue/cache/consumer/directory modules are absent from current PR #37 is superseded for the current branch: those modules exist in the current Roland PR tree. Do not delete the historical records; add exact-current records and preserve their original limitations.
+
+The authoritative Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/3c4fd89f486aed141ee18f5933672c0ddd0cd610/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md). The Interspecs-side index is [roland-s760-authoritative-reconciliation-2026-12-31.md](https://github.com/d5vnphr62h-lang/fm1-interop-specs/blob/de4ec6502b72a24d69ab82ff89f481d369035cee/docs/roland-s760-authoritative-reconciliation-2026-12-31.md).
+
+Important boundaries remain unchanged:
+- S7DR v1 is the streaming directory/page-table format; its entries describe raw mono PCM16 pages up to 512 frames / 1,024 bytes.
+- S7PG v1 is a separate self-describing sample-payload/import format.
+- G2 host and isolated target compile/link results do not prove live ISR integration, target atomicity, target runtime timing or physical playback.
+- G3 paged PCM voice ownership remains a design contract, not an implemented resolver/lifecycle.
+- Physical storage mapping, safe flash allocation, V16 readback and firmware flash remain blocked pending separate owner-approved evidence.
+
+Shared principles remain generation-scoped validity, publish-after-validation, bounded handoff/backpressure, explicit ownership lifetime, real-time separation and evidence-layer separation. Roland-specific capacities, IRQ priorities, storage conventions, format semantics and voice/page lifecycle must not be promoted into universal numeric or runtime requirements.
+
+No product source, firmware, physical storage, license or deployment was changed. No merge or flash was performed.
