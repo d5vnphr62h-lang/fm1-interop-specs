@@ -613,7 +613,7 @@
       "limitations": [
         "This is host-side test evidence for the exact functional source commit fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; it is not target runtime or physical FM-1 evidence.",
         "Host tests do not establish real interrupt preemption, target memory atomicity/order, ISR WCET, storage timing, live PCM playback or physical hardware compatibility.",
-        "The current Roland PR #37 head a815695d92539a6e2e0fa222f50807f31c18e743 is three documentation-only commits ahead of this functional source SHA."
+        "The current Roland PR #37 head efd17a63064378d6d13ee3d794ff435451442f0a is five documentation-only commits ahead of this functional source SHA."
       ]
     }
   ]
