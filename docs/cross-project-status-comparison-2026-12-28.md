@@ -167,7 +167,7 @@ The earlier Roland snapshot and PR #37 source-presence note in this comparison a
 - Current PR #37 contains the queue, consumer, cache and directory modules. Older central text stating that they are absent applies only to its older source snapshot and is superseded for current PR #37.
 - S7DR/S7PG semantics, G3 voice/page ownership, target IRQ details and physical storage gates remain Roland-owned.
 
-The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/4250a9893eb1a92da730a16609d26d532b512a49). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/de4ec6502b72a24d69ab82ff89f481d369035cee).
+The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/a171c47d0eaab6934a0a0d48b15738a9b48b5dde). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/045648a0241831bb3f4448a16426658a72d4a562).
 
 
 
