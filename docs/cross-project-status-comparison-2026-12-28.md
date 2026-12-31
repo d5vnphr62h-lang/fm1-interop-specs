@@ -154,3 +154,18 @@ PR #19's central validation-hub branch is now at 0bff9d32ff6017981a67e01e9c8f091
 
 PR #20's cross-project engineering-research branch includes the status comparison and latest reconciliation plan update; it remains documentation-only and does not claim to execute product suites.
 
+
+
+## 11. Roland status reconciliation — 2026-12-31
+
+The earlier Roland snapshot and PR #37 source-presence note in this comparison are historical. The authoritative current Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/3c4fd89f486aed141ee18f5933672c0ddd0cd610/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md).
+
+- PR #37 current head: `a815695d92539a6e2e0fa222f50807f31c18e743`, Draft/open/unmerged.
+- Latest functional G2 diagnostic source: `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b`; three later commits are documentation-only.
+- G2 host run #52868202363 and isolated PI32v2 diagnostic compile/link run #52868202395 passed on the exact functional source baseline and are now recorded in the central evidence register.
+- The isolated target build is not a full production application link or target-runtime/hardware proof.
+- Current PR #37 contains the queue, consumer, cache and directory modules. Older central text stating that they are absent applies only to its older source snapshot and is superseded for current PR #37.
+- S7DR/S7PG semantics, G3 voice/page ownership, target IRQ details and physical storage gates remain Roland-owned.
+
+The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/4250a9893eb1a92da730a16609d26d532b512a49). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/de4ec6502b72a24d69ab82ff89f481d369035cee).
+
