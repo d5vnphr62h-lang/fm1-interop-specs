@@ -719,6 +719,48 @@
         ],
         "reviewer_disposition": "Accept as isolated target-toolchain compile/link evidence, including FM-1 LCD source integration only. Do not treat as physical display execution, production application integration, target runtime, WCET or hardware playback."
       }
+    },
+    {
+      "record_id": "s760.g2-lcd-isolated-target.52962275914",
+      "test_id": "S760-PAGE-TARGET-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "HARDWARE-BUILD",
+      "commit_sha": "f4f31e77db5d78c14a8f83858b629a22c594f72a",
+      "workflow": "S-760 G2 isolated PI32v2 probe compile/link with FM-1 LCD diagnostics",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52962275914",
+      "environment": {
+        "kind": "TARGET-TOOLCHAIN",
+        "host": "GitHub Actions hosted runner; pinned PI32v2 LLVM 23.1.7-2",
+        "firmware": null,
+        "transport": null
+      },
+      "observed_at": "2026-12-31T12:11:43Z",
+      "limitations": [
+        "Exact current Roland PR #37 head compile/link evidence for an isolated diagnostic image only; not a complete S-760 production application link or proof of live G2 object allocation/call sites.",
+        "The FM-1 LCD path was compiled and linked from pinned Dinghy revision 14cda7a85d867d9fce7fdc1359b811866cad360e; display rendering has not been executed on physical hardware.",
+        "The probe exercises the production readiness helper with probe-owned sentinel/test objects; it does not prove that production queue, cache, directory and consumer workspace are initialized and safely accessed by the live audio ISR.",
+        "Compile/link, disassembly, symbol and section inspection do not establish target runtime interrupt arbitration, CLI masking, byte/word atomicity, memory ordering, WCET, storage latency, physical playback or hardware acceptance.",
+        "IRQ-1 mask helper is retained but not invoked by app_main; its runtime result remains NOT RUN.",
+        "Artifact ZIP SHA-256 e15e8d7752d2bb65f1be714f0c8cc614e1fe4089d8f8f4c624e9b5d36d07422d; ELF SHA-256 e4492e5a365b505f6a9b68c65888fbfbcea94e16021b3517321b7cceeedee59b. The Roland-local report is authoritative for artifact detail."
+      ],
+      "campaign_details": {
+        "catalogue_revision": "Interspecs central catalogue v0.1.0-draft; S760-PAGE-TARGET-001",
+        "procedure_revision": "rs760-for-fm1 display-equipped G2 isolated PI32v2 probe workflow at exact PR #37 head f4f31e77db5d78c14a8f83858b629a22c594f72a",
+        "operator": "GitHub Actions automation",
+        "requirements": [
+          "Compile and link the isolated G2 diagnostic with the pinned PI32v2 LLVM 23.1.7-2 toolchain.",
+          "Fetch and pin Dinghy HAL, LCD driver, graphics helper, generated font and linker inputs at the exact recorded revision.",
+          "Verify no undefined symbols and retain ELF, linker map, section report, disassembly and SHA-256 evidence.",
+          "Do not flash or execute on physical hardware."
+        ],
+        "expected_result": "The isolated display-equipped diagnostic compiles and links successfully, has no undefined symbols, and its retained evidence hashes match the manifest.",
+        "observed_result": "Workflow run #52962275914 completed successfully on exact current PR #37 head f4f31e77db5d78c14a8f83858b629a22c594f72a. Artifact ZIP SHA-256 matched GitHub digest; all 13 embedded manifest entries were independently verified; undefined-symbol report was empty.",
+        "artifact_references": [
+          "https://api.github.com/repos/d5vnphr62h-lang/rs760-for-fm1/actions/artifacts/18328044823"
+        ],
+        "reviewer_disposition": "Accept as exact-current-head isolated target-toolchain compile/link evidence only. Not physical display execution, production application integration, target runtime, WCET or hardware playback."
+      }
     }
   ]
 }
