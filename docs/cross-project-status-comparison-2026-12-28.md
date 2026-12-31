@@ -175,3 +175,17 @@ The Roland audit added two documentation-only commits after the earlier `a815695
 
 
 The reconciled Interspecs PR #19 data/catalogue head `30e0e2115f3027e8ba6b23abe01d479cf7c5acde` passed central validation in [run #52871768844](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871768844), including all schema/semantic steps and 114/114 Python tests. The later Interspecs audit-document commit is documentation-only.
+
+## 2026-12-31 follow-up — Roland G2 display diagnostic
+
+The older Roland status snapshots above are historical. The latest authoritative Roland PR #37 head is `f4f31e77db5d78c14a8f83858b629a22c594f72a`, Draft/open/unmerged. The isolated display-equipped G2 source compiled at exact commit `c0d94bb20d29944d2e2750fb472ae63216048940`.
+
+- G2 isolated PI32v2 compile/link with FM-1 LCD diagnostics: [run #52961845342](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845342) — PASS.
+- G2 host exact-head tests: [run #52961845351](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845351) — PASS.
+- G1 parser exact-head tests: [run #52961845356](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845356) — PASS.
+- Artifact [18329345232](https://api.github.com/repos/d5vnphr62h-lang/rs760-for-fm1/actions/artifacts/18329345232); ZIP SHA-256 `713a077aa7f1da861ad65c64f180fcf8f0c3a19f4fd90436283220b3df864a1e`; ELF SHA-256 `e4492e5a365b505f6a9b68c65888fbfbcea94e16021b3517321b7cceeedee59b`.
+- All 13 embedded manifest entries were independently verified and the undefined-symbol report was empty.
+
+The central evidence register now includes `s760.g2-lcd-isolated-target.52961845342` at its new exact data head. This remains isolated target-toolchain compile/link evidence only. No display runtime, target interrupt behavior, production G2 integration, timing or physical playback is proven. IRQ-1 is not invoked by `app_main()` and remains NOT RUN. No flash or merge was performed.
+
+The current Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/f4f31e77db5d78c14a8f83858b629a22c594f72a/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md). Roland remains authoritative for Roland-specific status; this PR #20 document is only a secondary cross-project snapshot.
