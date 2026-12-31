@@ -65,3 +65,19 @@ The missing metadata has now been supplied for all four records in evidence-regi
 GitHub Actions [run #52871768844](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871768844) completed **SUCCESS** on the exact PR #19 data/catalogue head `30e0e2115f3027e8ba6b23abe01d479cf7c5acde`. All workflow steps passed, including central catalogue semantics, evidence-register schema, mapping/evidence semantic validation and the Python suite (**114/114**).
 
 The validated data at that head contained 47 central catalogue entries and 28 evidence records. The latest subsequent changes to this audit document are documentation-only and do not change the validated catalogue, evidence register, schemas or validators. PR #19 remains Draft/open/unmerged.
+
+
+## 2026-12-31 follow-up — FM-1 display-equipped G2 diagnostic
+
+Roland PR #37 remains Draft/open/unmerged. The current Roland branch head after the documentation and diagnostic follow-up is `f4f31e77db5d78c14a8f83858b629a22c594f72a`. The functional source used by the new isolated build is exact commit `c0d94bb20d29944d2e2750fb472ae63216048940`.
+
+The FM-1 display-equipped isolated PI32v2 probe compile/link workflow [#52961845342](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845342) passed. The same exact PR head passed G1 parser workflow [#52961845356](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845356) and G2 host workflow [#52961845351](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52961845351).
+
+The new exact-head target-toolchain build record is `s760.g2-lcd-isolated-target.52961845342` in the central evidence register. It retains the run and artifact references, observed timestamp, toolchain and source identity, hashes, expected/observed results, and explicit limitations.
+
+- Artifact ID: `18329345232`.
+- Artifact ZIP SHA-256: `713a077aa7f1da861ad65c64f180fcf8f0c3a19f4fd90436283220b3df864a1e`.
+- ELF SHA-256: `e4492e5a365b505f6a9b68c65888fbfbcea94e16021b3517321b7cceeedee59b`.
+- All 13 embedded SHA-256 manifest entries independently verified; undefined-symbol report empty.
+
+Evidence remains **isolated target-toolchain compile/link only**. The LCD code has not been run on physical hardware. IRQ-1 is not invoked by `app_main()`; the readiness and shared-state checks still use probe-owned objects, not production G2 objects. No target execution, flash, merge, production app link, timing, physical playback or hardware acceptance is claimed. Roland remains authoritative for all project-specific evidence.
