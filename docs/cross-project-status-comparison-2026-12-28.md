@@ -160,7 +160,7 @@ PR #20's cross-project engineering-research branch includes the status compariso
 
 The earlier Roland snapshot and PR #37 source-presence note in this comparison are historical. The authoritative current Roland audit is [ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/3c4fd89f486aed141ee18f5933672c0ddd0cd610/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md).
 
-- PR #37 current head: `a815695d92539a6e2e0fa222f50807f31c18e743`, Draft/open/unmerged.
+- PR #37 current head: `efd17a63064378d6d13ee3d794ff435451442f0a`, Draft/open/unmerged.
 - Latest functional G2 diagnostic source: `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b`; three later commits are documentation-only.
 - G2 host run #52868202363 and isolated PI32v2 diagnostic compile/link run #52868202395 passed on the exact functional source baseline and are now recorded in the central evidence register.
 - The isolated target build is not a full production application link or target-runtime/hardware proof.
@@ -169,3 +169,6 @@ The earlier Roland snapshot and PR #37 source-presence note in this comparison a
 
 The Interspecs evidence register update is [commit 4250a9893eb1a92da730a16609d26d532b512a49](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/4250a9893eb1a92da730a16609d26d532b512a49). The Interspecs-side authoritative index is [commit de4ec6502b72a24d69ab82ff89f481d369035cee](https://github.com/d5vnphr62h-lang/fm1-interop-specs/commit/de4ec6502b72a24d69ab82ff89f481d369035cee).
 
+
+
+The Roland audit added two documentation-only commits after the earlier `a815695...` snapshot. Current PR #37 head is `efd17a63064378d6d13ee3d794ff435451442f0a`; functional G2 source remains `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b`. The current head is five documentation-only commits ahead of that functional source. No Roland product-code change is implied.
