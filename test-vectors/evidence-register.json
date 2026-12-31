@@ -572,6 +572,49 @@
         "Validates the central Interspecs catalogue/schema/vector workflow only; it does not execute downstream project suites.",
         "This run predates the new catalogue/evidence-register records in this commit and must not be used as validation of the updated files."
       ]
+    },
+    {
+      "record_id": "s760.g2-isolated-target.52868202395",
+      "test_id": "S760-PAGE-TARGET-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "HARDWARE-BUILD",
+      "commit_sha": "fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b",
+      "workflow": "S-760 G2 isolated PI32v2 diagnostic compile/link",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52868202395",
+      "environment": {
+        "kind": "TARGET-TOOLCHAIN",
+        "host": "GitHub Actions hosted runner; pinned PI32v2 LLVM 23.1.7-2",
+        "firmware": null,
+        "transport": null
+      },
+      "limitations": [
+        "This is an isolated diagnostic probe build, not a complete S-760 production application link or proof of live G2 object allocation/call sites.",
+        "The probe exercises the production readiness helper with probe-owned sentinel/test objects; it does not prove that the production queue, cache, directory and consumer workspace are initialized and safely accessed by the live audio ISR.",
+        "Compile/link, disassembly, symbol and section inspection do not establish target runtime interrupt arbitration, CLI masking, byte/word atomicity, memory ordering, WCET, storage latency, physical playback or hardware acceptance.",
+        "Artifact ZIP SHA-256 35ad6da37d97644e43d29e7ced19334d5a5d7e1366553f72c2cf29ce59f82a39; ELF SHA-256 4c63f2e30ddbfe60dfdee229a3140828e3f2a222522e415e10dc5f7dc1b08987. The Roland-local report is authoritative for artifact detail."
+      ]
+    },
+    {
+      "record_id": "s760.g2-host.52868202363",
+      "test_id": "S760-PAGE-001",
+      "project": "rs760-for-fm1",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b",
+      "workflow": "S-760 G2 page-pipeline host contract tests",
+      "run_url": "https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/52868202363",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub Actions hosted runner; strict C99 and ASan/UBSan",
+        "firmware": null,
+        "transport": null
+      },
+      "limitations": [
+        "This is host-side test evidence for the exact functional source commit fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; it is not target runtime or physical FM-1 evidence.",
+        "Host tests do not establish real interrupt preemption, target memory atomicity/order, ISR WCET, storage timing, live PCM playback or physical hardware compatibility.",
+        "The current Roland PR #37 head a815695d92539a6e2e0fa222f50807f31c18e743 is three documentation-only commits ahead of this functional source SHA."
+      ]
     }
   ]
 }
