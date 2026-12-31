@@ -58,3 +58,10 @@ The subsequent evidence-semantic run also exposed incomplete extended campaign m
 Central workflow run [#52871518454](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871518454) passed the catalogue structure and semantic steps, then failed the extended evidence-semantic step because four HARDWARE-BUILD records lacked required `campaign_details` and exact `observed_at` metadata. The affected records were three historical Moog/Roland/FM1UNE target-build records and the new Roland G2 isolated-probe record.
 
 The missing metadata has now been supplied for all four records in evidence-register commit `a171c47d0eaab6934a0a0d48b15738a9b48b5dde`, using workflow-log start timestamps and retained artifact references. A subsequent source-level semantic recheck of all 28 records found no missing campaign fields, no missing observed timestamps, no unknown test references, and no project-scope errors. The evidence schema's required fields are also present in each record. **A fresh green GitHub Actions run after this correction has not yet been observed**, so the central workflow remains unconfirmed at the latest head.
+
+
+## Final central validation result for the reconciled data
+
+GitHub Actions [run #52871768844](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871768844) completed **SUCCESS** on the exact PR #19 data/catalogue head `30e0e2115f3027e8ba6b23abe01d479cf7c5acde`. All workflow steps passed, including central catalogue semantics, evidence-register schema, mapping/evidence semantic validation and the Python suite (**114/114**).
+
+The validated data at that head contained 47 central catalogue entries and 28 evidence records. The latest subsequent changes to this audit document are documentation-only and do not change the validated catalogue, evidence register, schemas or validators. PR #19 remains Draft/open/unmerged.
