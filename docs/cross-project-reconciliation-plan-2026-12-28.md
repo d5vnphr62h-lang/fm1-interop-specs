@@ -422,4 +422,4 @@ No product source, firmware, physical storage, license or deployment was changed
 
 ### Exact-head refresh after the Roland audit documentation update
 
-The Roland PR #37 branch advanced to `efd17a63064378d6d13ee3d794ff435451442f0a` after two new documentation-only commits added the 2026-12-31 cross-repository audit and linked it from the Roland reconciliation note. Comparing that head with functional G2 source `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b` shows five commits ahead and changes only in the two G2 validation documents plus the new audit and cross-reference documents. No product source changed. The Roland PR remains Draft/open/unmerged.
+The Roland PR #37 branch advanced to `7bd6ed4406fba26ee3c2402c0fdfac1b1bd212a3` after two new documentation-only commits added the 2026-12-31 cross-repository audit and linked it from the Roland reconciliation note. Comparing that head with functional G2 source `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b` shows five commits ahead and changes only in the two G2 validation documents plus the new audit and cross-reference documents. No product source changed. The Roland PR remains Draft/open/unmerged.
