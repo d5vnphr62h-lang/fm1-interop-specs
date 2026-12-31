@@ -418,3 +418,8 @@ Important boundaries remain unchanged:
 Shared principles remain generation-scoped validity, publish-after-validation, bounded handoff/backpressure, explicit ownership lifetime, real-time separation and evidence-layer separation. Roland-specific capacities, IRQ priorities, storage conventions, format semantics and voice/page lifecycle must not be promoted into universal numeric or runtime requirements.
 
 No product source, firmware, physical storage, license or deployment was changed. No merge or flash was performed.
+
+
+### Exact-head refresh after the Roland audit documentation update
+
+The Roland PR #37 branch advanced to `efd17a63064378d6d13ee3d794ff435451442f0a` after two new documentation-only commits added the 2026-12-31 cross-repository audit and linked it from the Roland reconciliation note. Comparing that head with functional G2 source `fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b` shows five commits ahead and changes only in the two G2 validation documents plus the new audit and cross-reference documents. No product source changed. The Roland PR remains Draft/open/unmerged.
