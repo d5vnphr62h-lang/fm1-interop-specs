@@ -108,3 +108,8 @@ These documents index existing tests and define a shared test/evidence model. Th
 ## WebPlayer-first shared-core architecture study
 
 The cross-project architecture review is available in [docs/webplayer-first-shared-core-architecture-study-2026-12-27.md](docs/webplayer-first-shared-core-architecture-study-2026-12-27.md). It compares Moog Modeler 55, FM Tune and Roland S-760 × FM-1, proposes a shared FM-1 platform/control/validation foundation, and recommends WebPlayer-first development backed by portable project-specific cores. It does not merge the instrument engines or claim a common HAL already exists.
+
+
+## Moog-first interoperability pilot
+
+- [Moog FM-1 Remote Controller and Audio Unit interoperability audit](docs/moog-fm1-remote-controller-auv3-interoperability-audit-2026-12-31.md) — consolidates source-reviewed Moog RemoteFM1 work, the external RemoteFM1 AUv3 instrument/effect reference, project boundaries and evidence gates. This is documentation only; it does not imply product integration or hardware acceptance.
