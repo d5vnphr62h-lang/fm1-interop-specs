@@ -98,7 +98,7 @@ See [SPEC.md](SPEC.md), [docs/test-matrix.md](docs/test-matrix.md), and [docs/pr
 - [Moog FM1LINK source-reviewed adapter contract](docs/moog-fm1link-adapter-contract.md)
 - [FM1UNE MIDI adapter source review](docs/fm1une-midi-adapter-source-review.md)
 - [Roland FM-1 MIDI key-routing source review](docs/rs760-midi-key-routing-source-review.md)
-- [Roland S-760 authoritative reconciliation and 2026-12-31 audit index](docs/roland-s760-authoritative-reconciliation-2026-12-31.md) — Roland-specific status is subordinate to the exact-source audit in `rs760-for-fm1`; the central evidence register indexes only bounded evidence claims.
+- [Roland S-760 authoritative reconciliation and 2026-12-31 audit index](docs/roland-s760-authoritative-reconciliation-2026-12-31.md) — Roland-specific status is subordinate to the exact-source audit in `rs760-for-fm1`; the central evidence register indexes only bounded evidence claims; extended target-build records retain exact campaign metadata.
 
 - [Moog WebPlayer/firmware parity post-mortem and cross-project lessons](docs/moog55-webplayer-firmware-parity-review-2026-12-27.md)
 
