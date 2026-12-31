@@ -848,7 +848,7 @@
       "execution": "Run the Roland PR #37 exact-functional-source page-pipeline host workflow on commit fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; retain the exact SHA and workflow evidence.",
       "status": "EXISTING-CI",
       "expected": "Strict C99 and ASan/UBSan host tests validate the Roland page request queue, consumer, cache, readiness helper and directory parser on the declared exact source commit.",
-      "limitations": "The latest recorded functional source commit is fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; current PR #37 head a815695d92539a6e2e0fa222f50807f31c18e743 is three documentation-only commits ahead. Host tests do not establish target interrupt preemption, target memory atomicity/order, ISR WCET, storage timing, live PCM playback or physical hardware compatibility.",
+      "limitations": "The latest recorded functional source commit is fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; current PR #37 head efd17a63064378d6d13ee3d794ff435451442f0a is five documentation-only commits ahead. Host tests do not establish target interrupt preemption, target memory atomicity/order, ISR WCET, storage timing, live PCM playback or physical hardware compatibility.",
       "runner_project": "rs760-for-fm1"
     },
     {
