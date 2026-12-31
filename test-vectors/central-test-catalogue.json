@@ -175,7 +175,8 @@
       "execution": "Run the isolated FM1UNE PI32v2 bring-up workflow and retain ELF, section, symbol and helper reports.",
       "status": "EXISTING-CI",
       "expected": "The isolated silence/tone probe profiles compile with retained target evidence and no release/signing step.",
-      "limitations": "Probe-only target build. It intentionally excludes dsp-core and Fm1FirmwareRuntime; it is not a full FM Tune image, live audio path, hardware boot or flash."
+      "limitations": "Probe-only target build. It intentionally excludes dsp-core and Fm1FirmwareRuntime; it is not a full FM Tune image, live audio path, hardware boot or flash.",
+      "runner_project": "fm1une"
     },
     {
       "id": "FM1UNE-WEB-001",
@@ -220,7 +221,8 @@
       "execution": "Run the decimated-YIN O2 benchmark workflow, including host parity and sanitizer checks.",
       "status": "EXISTING-CI",
       "expected": "The active Worklet decimated-YIN path and portable-C counterpart pass the declared parity and O2 benchmark checks.",
-      "limitations": "Host benchmark/parity evidence only. It does not prove target firmware integration, PI32v2 WCET/RAM fit, end-to-end audio latency or physical-device performance."
+      "limitations": "Host benchmark/parity evidence only. It does not prove target firmware integration, PI32v2 WCET/RAM fit, end-to-end audio latency or physical-device performance.",
+      "runner_project": "fm1une"
     },
     {
       "id": "FWBUILD-001",
@@ -451,7 +453,8 @@
       "execution": "Run the Validate Specification Vectors workflow on the exact Interspecs branch head.",
       "status": "EXISTING-CI",
       "expected": "Central catalogue and evidence-register schemas plus the declared specification/vector validation suite pass.",
-      "limitations": "Central Interspecs validation only. It does not execute downstream project suites or establish physical FM-1 USB/BLE conformance."
+      "limitations": "Central Interspecs validation only. It does not execute downstream project suites or establish physical FM-1 USB/BLE conformance.",
+      "runner_project": "fm1-interop-specs"
     },
     {
       "id": "M55-952-001",
@@ -475,7 +478,8 @@
       "execution": "Run the exact-head M55 FM-1 host validation workflow, including canonical 911/952 C tests, app owner routing and panic ownership harnesses.",
       "status": "EXISTING-CI",
       "expected": "Patch-local OFF/MONO RETRIG settings, priority/retrigger behavior, pitch-only handoff, final release and cross-source ownership isolation pass.",
-      "limitations": "Host CI only. No physical FM-1 MIDI, target WCET, live hardware audio or firmware flash is established."
+      "limitations": "Host CI only. No physical FM-1 MIDI, target WCET, live hardware audio or firmware flash is established.",
+      "runner_project": "moog55"
     },
     {
       "id": "M55-AUDIT-001",
@@ -494,7 +498,8 @@
       "execution": "Run the FM1Kit static package and recovery audit against the exact package emitted by the M55 target workflow.",
       "status": "EXISTING-CI",
       "expected": "The exact M55 target package is downloaded, statically audited and the audit report is retained.",
-      "limitations": "Static package/recovery audit only. It is not a physical recovery exercise, device installation, runtime test or authorization to flash."
+      "limitations": "Static package/recovery audit only. It is not a physical recovery exercise, device installation, runtime test or authorization to flash.",
+      "runner_project": "moog55"
     },
     {
       "id": "M55-ENG-001",
@@ -567,7 +572,8 @@
       "execution": "Run the M55 FM-1 target package workflow on the exact PR head; retain package metadata and SHA-256 manifest.",
       "status": "EXISTING-CI",
       "expected": "The exact source revision produces a target package with a retained package size and SHA-256 manifest.",
-      "limitations": "Target-toolchain build/package evidence only. It does not establish physical FM-1 runtime, WCET, hardware audio or firmware installation."
+      "limitations": "Target-toolchain build/package evidence only. It does not establish physical FM-1 runtime, WCET, hardware audio or firmware installation.",
+      "runner_project": "moog55"
     },
     {
       "id": "M55-PERSIST-001",
@@ -587,7 +593,8 @@
       "execution": "Run the exact-head M55 user-patch persistence harness.",
       "status": "EXISTING-CI",
       "expected": "Schema-4 round-trip, schema-1/2/3 migration defaults, corruption rejection and fail-closed behavior pass.",
-      "limitations": "Host storage harness only. It does not establish physical flash behavior, power-loss recovery or hardware storage endurance."
+      "limitations": "Host storage harness only. It does not establish physical flash behavior, power-loss recovery or hardware storage endurance.",
+      "runner_project": "moog55"
     },
     {
       "id": "MAP-001",
@@ -838,10 +845,11 @@
         "rs760-for-fm1:validation/s760_page_request_pipeline_extended_test.c",
         "rs760-for-fm1:validation/s760_page_request_parser_512_benchmark.c"
       ],
-      "execution": "Run the PR #37 exact-revision host workflow for queue, consumer, directory tests and the 512-page benchmark characterization.",
+      "execution": "Run the Roland PR #37 exact-functional-source page-pipeline host workflow on commit fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; retain the exact SHA and workflow evidence.",
       "status": "EXISTING-CI",
-      "expected": "The declared host queue/consumer/directory tests and benchmark characterization complete successfully against the checked-out source revision.",
-      "limitations": "The workflow is triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567 but checks out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80. The current PR #37 tree does not contain s760_page_request_queue.c, s760_sample_page_request_consumer.c, s760_sample_page_cache.c or s760_sample_directory.c; changing only the checkout ref would therefore not test this pipeline. A selective source integration/port is required before exact-head tests. No PI32v2 WCET or live PCM playback is established."
+      "expected": "Strict C99 and ASan/UBSan host tests validate the Roland page request queue, consumer, cache, readiness helper and directory parser on the declared exact source commit.",
+      "limitations": "The latest recorded functional source commit is fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b; current PR #37 head a815695d92539a6e2e0fa222f50807f31c18e743 is three documentation-only commits ahead. Host tests do not establish target interrupt preemption, target memory atomicity/order, ISR WCET, storage timing, live PCM playback or physical hardware compatibility.",
+      "runner_project": "rs760-for-fm1"
     },
     {
       "id": "S760-PAGE-CACHE-001",
@@ -922,7 +930,7 @@
       "execution": "PROPOSED: on one exact source SHA, retain PI32v2 link/map, sizeof/RAM report, helper audit, audio ISR WCET and main-loop storage-read timing.",
       "status": "PROPOSED",
       "expected": "The paged path links on the target without unexpected helpers, fits the approved RAM budget, performs no storage I/O in the ISR and meets measured render and prefetch deadlines.",
-      "limitations": "Design-stage definition. A successful link alone is not WCET, storage-latency, physical runtime or playback evidence."
+      "limitations": "Design-stage full paged-audio target/timing acceptance. The isolated G2 PI32v2 diagnostic compile/link run on fdec0e8845f3a7a0e5286c8ac9e0e8771c71662b is recorded separately as HARDWARE-BUILD evidence; it does not constitute a full production application link, live ISR integration, WCET, storage-latency, physical runtime or playback evidence. This test is specific to the Roland S-760 × FM-1 project firmware profile; no stock FM-1 mapping is asserted."
     },
     {
       "id": "S760-PAGED-PCM-001",
