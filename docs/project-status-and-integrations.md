@@ -28,6 +28,17 @@ Potential scope: controlled parameter, patch, and matrix transfer, subject to it
 
 **Status: Proposal — Not Implemented / Not Hardware-Validated**
 
+## Cross-project firmware engineering research — 2026-12-27
+
+The reusable FM-1 platform, real-time audio, SRAM, concurrency, stereo-FX and M55 candidate findings are recorded in [fm1-firmware-engineering-research-2026-12-27.md](fm1-firmware-engineering-research-2026-12-27.md).
+
+This is a shared engineering reference only:
+- **Moog Modeler 55:** direct relevance to its current stereo renderer, voice-limit decision, PI32v2 timing gap, hot-path profiling and compact stereo-FX feasibility.
+- **FM Tune / FM1UNE:** relevant platform practices for callback deadlines, block-size verification, DSP profiling, SPSC ownership and keeping control/transport work outside the audio callback. Pitch-tracking and audio-ingress acceptance remain FM Tune-specific.
+- **Roland S-760 × FM-1:** relevant platform practices for bounded audio work, SRAM and memory budgeting, single-core baseline and target profiling. Sample streaming, sample conversion, sampler voices and S7 transfer remain Roland-specific.
+
+These findings are review prompts, not approved product requirements. Do not copy another firmware's voice limit, effect algorithm, compiler assumptions, timing numbers or CPU2 design without project-specific analysis and target evidence.
+
 ## Reverse cross-reference audit — 2026-12-25
 
 The central README and this document link to all three product repositories. The reverse-link check reviewed the downstream default-branch READMEs and relevant MIDI/protocol documentation, plus the selected open documentation/protocol PRs listed below. No direct link back to `fm1-interop-specs` was found in the reviewed downstream material. This is a bounded audit, not a claim that every historical branch and every file in every open PR was exhaustively searched.
@@ -69,3 +80,23 @@ The central README and this document link to all three product repositories. The
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
 
 No automatic cross-repository PR, push, merge, or dependency is authorized by a link in this repository. Do not modify product repositories as part of this proposal work.
+
+
+## Downstream FM-1 transport observations — 2026-12-28
+
+The cross-project firmware research note now indexes the FM-1 BLE-MIDI GATT/Note On-Off observation and the separate STRANGER SYNTH USB-audio capability lead recorded in Moog55 PRs #114 and #135. These are platform research leads only: they do not establish equivalent support in FM1UNE, Moog55 or Roland, and do not replace each project's own adapter, target-build or physical acceptance tests. The same note records that Roland's `__divdi3` finding must be reproduced independently before it is treated as a Moog55 or FM1UNE issue.
+
+
+The same downstream audit also indexes Moog55 PR #158's distinction between source identity, logical event identity and transport-delivery identity. This is a reusable design consideration for FM1UNE and Roland as well as Moog, but is not yet a shared wire-protocol requirement. MIDI 1.0 payloads alone do not provide general origin correlation, so no pitch/time-based cross-transport deduplication is implied.
+
+
+A further shared test consideration has been indexed from an owner-observed FM1UNE Android/Arturia MiniLab session: CC120 and CC123 were assigned to separate pads, and the WebPlayer stopped sounding when both were used while a note was held. The observation is not a raw capture and does not isolate either controller. The cross-project note therefore calls for separate CC120/CC123 tests, source/channel isolation and audible release-vs-immediate-silence checks; it does not prescribe an implementation.
+
+
+## Downstream Moog55 event-ownership and queue audit — 2026-12-28
+
+Moog55's source reconciliation found a 128-slot/127-usable SPSC event ring with a 16-entry critical Note Off reserve, a 96-token app source-owner table, and a two-sided global panic barrier (main-loop ownership/output reset plus audio-side queue discard and voice release). The PI32v2 implementation explicitly assumes one main-loop producer and one audio consumer; CPU2 or extra producers require a different synchronization design.
+
+The reusable Interspecs findings are identity separation, source-scoped ownership, critical-release admission, explicit overflow recovery and RESYNC convergence. **The Moog numeric queue capacity/reserve and its panic implementation are not shared requirements.** FM1UNE and Roland must independently review their own queue/owner models and retain their own platform constraints.
+
+Moog's new per-patch 952-inspired mono retrigger feature is project-specific and remains in Draft PR #165; no FM Tune pitch-recovery logic is shared or imported. See [Moog reconciliation PR #164](https://github.com/d5vnphr62h-lang/moog55/pull/164) and [implementation PR #165](https://github.com/d5vnphr62h-lang/moog55/pull/165).

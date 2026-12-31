@@ -44,7 +44,7 @@ v0.2 is superseded by v0.3 and is not compatible with it.
 - `schemas/` — JSON Schema for the fixture catalogue.
 - `test-vectors/` — reviewed test-vector fixtures; not production-parser test results.
 - `scripts/` — catalogue-level semantic checks, not parser conformance tests.
-- `docs/` — architecture, transport, concurrency, test matrix, and integration boundaries.
+- `docs/` — architecture, transport, concurrency, test matrix, integration boundaries, and [cross-project FM-1 firmware engineering research](docs/fm1-firmware-engineering-research-2026-12-27.md).
 - `.github/workflows/` — schema/catalogue validation only.
 
 ## Validation language
@@ -64,6 +64,8 @@ All integrations below are **Proposal — Not Implemented / Not Hardware-Validat
 - [FM Tune / FM1UNE](https://github.com/d5vnphr62h-lang/fm1une) — transport boundaries and compatibility notes only; no SysEx RX buffer or protocol implementation is implied.
 - [Roland S-760 × FM-1](https://github.com/d5vnphr62h-lang/rs760-for-fm1) — potential future consumer for controlled sample, patch, and configuration transfer.
 - [Moog Modeler 55](https://github.com/d5vnphr62h-lang/moog55) — potential future consumer for controlled parameter, patch, and matrix transfer.
+
+Cross-project firmware engineering observations are collected separately in [docs/fm1-firmware-engineering-research-2026-12-27.md](docs/fm1-firmware-engineering-research-2026-12-27.md). They are review prompts, not shared implementation requirements.
 
 Any future adoption must be proposed and validated separately in the relevant product repository, with its own CI, review, hardware acceptance, and explicit owner approval. No cross-repository writes or merges are authorized by this specification.
 
