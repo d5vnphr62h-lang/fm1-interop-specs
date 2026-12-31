@@ -51,3 +51,10 @@ A local semantic recheck of all 47 catalogue entries and 28 evidence records ret
 
 
 The subsequent evidence-semantic run also exposed incomplete extended campaign metadata in three older target-build records (Moog, earlier Roland and FM1UNE) and the new Roland G2 record. These records were retained and completed with exact workflow-start timestamps, workflow/source revisions, artifact references, observed results and explicit reviewer dispositions in evidence-register commit `a171c47d0eaab6934a0a0d48b15738a9b48b5dde`. No test result or hardware claim was broadened.
+
+
+## Evidence semantic validation follow-up
+
+Central workflow run [#52871518454](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52871518454) passed the catalogue structure and semantic steps, then failed the extended evidence-semantic step because four HARDWARE-BUILD records lacked required `campaign_details` and exact `observed_at` metadata. The affected records were three historical Moog/Roland/FM1UNE target-build records and the new Roland G2 isolated-probe record.
+
+The missing metadata has now been supplied for all four records in evidence-register commit `a171c47d0eaab6934a0a0d48b15738a9b48b5dde`, using workflow-log start timestamps and retained artifact references. A subsequent source-level semantic recheck of all 28 records found no missing campaign fields, no missing observed timestamps, no unknown test references, and no project-scope errors. The evidence schema's required fields are also present in each record. **A fresh green GitHub Actions run after this correction has not yet been observed**, so the central workflow remains unconfirmed at the latest head.
