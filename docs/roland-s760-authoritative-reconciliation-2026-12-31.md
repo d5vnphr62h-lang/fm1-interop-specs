@@ -5,7 +5,7 @@
 
 ## Authoritative Roland audit
 
-See the [Roland-local cross-repository audit](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/3c4fd89f486aed141ee18f5933672c0ddd0cd610/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md) and its companion [Roland/Interspecs reconciliation note](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/efd17a63064378d6d13ee3d794ff435451442f0a/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
+See the [Roland-local cross-repository audit](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/3c4fd89f486aed141ee18f5933672c0ddd0cd610/docs/validation/ROLAND_INTERSPECS_CROSS_REPO_AUDIT_2026-12-31.md) and its companion [Roland/Interspecs reconciliation note](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/7bd6ed4406fba26ee3c2402c0fdfac1b1bd212a3/docs/architecture/interspecs-roland-s760-cross-project-reconciliation-2026-12-28.md).
 
 ## Current identity and evidence
 
