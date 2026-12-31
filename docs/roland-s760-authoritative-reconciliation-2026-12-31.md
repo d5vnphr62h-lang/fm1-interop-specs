@@ -81,3 +81,6 @@ The new exact-head target-toolchain build record is `s760.g2-lcd-isolated-target
 - All 13 embedded SHA-256 manifest entries independently verified; undefined-symbol report empty.
 
 Evidence remains **isolated target-toolchain compile/link only**. The LCD code has not been run on physical hardware. IRQ-1 is not invoked by `app_main()`; the readiness and shared-state checks still use probe-owned objects, not production G2 objects. No target execution, flash, merge, production app link, timing, physical playback or hardware acceptance is claimed. Roland remains authoritative for all project-specific evidence.
+
+
+The subsequent Roland documentation-only audit update moved PR #37 to head `c4fcec7b9bee35f087bec2e3772765fde6e00edd`. The latest build run remains tied to exact head `f4f31e77db5d78c14a8f83858b629a22c594f72a`; the later changes only extend the audit/report documents and do not change the diagnostic source or workflow. The new current-head evidence record is preserved as `s760.g2-lcd-isolated-target.52962275914`. This Interspecs PR #19 branch currently carries the corresponding evidence-register update at head `62c60a312f09bb7abd4639e3b8cadc509d3f5d48`; its central validation is running and must not be called passed until GitHub reports success.
