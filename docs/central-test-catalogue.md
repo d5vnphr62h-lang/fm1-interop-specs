@@ -47,16 +47,18 @@ Every test entry should eventually be machine-readable with these fields:
 | ROUTE-001 | Note ownership and Note Off pairing model | ROUTING / L1–L2 | NONE | Note Off returns to captured route/channel after config changes | FM1UNE/Moog/Roland adapters where applicable |
 | ROUTE-002 | Echo/duplicate prevention | ROUTING / L1–L2 | NONE | Intentional Thru distinguished from accidental loop; duplicate count zero | All MIDI projects |
 | ROUTE-003 | Port state and disconnect state machine | ROUTING / L1–L2 | NONE | disconnect clears stale ownership; reconnect doesn't silently switch endpoint | All MIDI projects |
+| ROUTE-004 | Source-scoped disconnect and queue-overflow resynchronization | ROUTING / L1–L2 | NONE | source parser/notes are cleared without releasing other sources; overflow recovery converges router and runtime ownership | All MIDI projects |
 | HOST-001 | Browser API capability probe | PLATFORM / L0–L3 | HOST optional | API presence/permission/runtime reported, not inferred from browser label | FM1UNE, Moog, webplayer |
 | HOST-002 | Native MIDI API capability matrix | PLATFORM / L0–L3 | NONE for documentation; HOST for execution | CoreMIDI/Android MIDI/Windows/macOS claims tied to version/source | All projects |
 | HOST-003 | Virtual MIDI loopback | PLATFORM / L3 | HOST | Host can send/receive exact event sequence through named virtual ports | Host adapters; not FM-1 evidence |
 | HOST-004 | DAW input/output routing | PLATFORM / L3 | HOST | Named DAW/app route passes each direction independently | Exact app integration only |
+| HOST-005 | Native MIDI host bridge permission, endpoint and teardown lifecycle | PLATFORM / L1–L3 | HOST | permission, enumeration, selection, hot-plug, send failure and teardown are independently observable | Native-host projects |
 
 ### Current baseline links
 
 - PRO-001/002 and MIDI/USB/BLE fixtures: Interspecs PR #18 files `scripts/validate_v03_vectors.py`, `scripts/validate_midi_vectors.py`, `scripts/validate_midi_transport_vectors.py`, `scripts/validate_midi_transport_encoder_vectors.py` and their test-vector catalogues.
-- ROUTE-001/002/003: project implementations and tests exist in FM1UNE and Moog; Interspecs currently defines procedures and shared contracts, not production router conformance.
-- HOST-001/002/003/004: documented capability and proposed procedures; physical/host execution is not established by the current fixture CI.
+- ROUTE-001/002/003/004: project implementations and tests exist in FM1UNE and Moog; Interspecs defines shared synthetic contracts, not production router conformance. ROUTE-004 is generalized from FM1UNE PR #77 with source-scoped disconnect and global overflow-recovery cases.
+- HOST-001/002/003/004/005: documented capability and proposed procedures; physical/host execution is not established by the current fixture CI. HOST-005 is a proposed native-bridge lifecycle procedure, not an iOS implementation.
 
 ## 3. Project-local tests to index, not centralize
 
