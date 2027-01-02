@@ -1147,6 +1147,29 @@
       "expected": "A source disconnect clears router ownership and delivers a source-wide release event to the firmware runtime; parser partial state is reset; queue overflow delivers a global panic/resync to runtime state.",
       "limitations": "Draft consolidated candidate only; exact-head CI is pending. No physical target concurrency, transport or FM-1 hardware behavior is established.",
       "runner_project": "fm1une"
+    },
+    {
+      "id": "FM1UNE-PARAM-001",
+      "title": "FM1UNE WebPlayer parameter registry and MIDI CC source consistency",
+      "class": "MAPPING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:schemas/fm1une-parameter-registry-candidate-2027-01-02.json",
+        "fm1une:web-player/app.js",
+        "fm1une:web-player/tests/parameter-registry.test.mjs",
+        "fm1une:docs/MIDI_PROTOCOL.md",
+        "fm1-interop-specs:docs/fm1une-parameter-registry-source-review.md"
+      ],
+      "execution": "PR #78 exact head ee0d1620071d2a386b037b17da2690dccecb0090: `node --test web-player/tests/parameter-registry.test.mjs`; exact-head CI pending.",
+      "status": "NOT-RUN",
+      "expected": "Registry CC IDs and values match the current WebPlayer CC object, CC assignments are unique, raw parameter ranges/defaults are valid, and state/command domains are separate from continuous DSP parameters.",
+      "limitations": "Source-derived Draft candidate only; exact-head CI is pending and registry is not owner-approved. No physical FM-1 mapping, firmware binding, target persistence or hardware behavior is inferred."
     }
   ]
 }
