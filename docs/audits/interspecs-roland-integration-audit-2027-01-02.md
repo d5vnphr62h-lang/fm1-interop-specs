@@ -126,3 +126,25 @@ The protocol boundary remains correct and must be preserved:
 ## 6. Change-control
 
 This audit is a read-only assessment of GitHub state and recorded evidence. It does not authorize or perform merges, branch rewrites/deletions, firmware flashes, physical flash writes, deployment, license changes or physical hardware tests. All passing results remain bound to the exact source SHA and environment listed above.
+
+
+## 7. Exact-head validation refresh — 2027-01-02
+
+| PR | Current HEAD | Exact-head workflow | Result |
+|---|---|---|---|
+| #13 Phase A | `1b9caac8e11e0ae92bcc13aae79ee121ac358b63` | [Tests #51871861566](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51871861566); [Pages #51871857012](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51871857012) | Both SUCCESS. Test job passed syntax and protocol/metrics tests. Software/mock only. |
+| #16 Android BLE-MIDI peer | `0822ee21f31067f50b037b92cab554ff32d6b033` | [PR #51943270494](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51943270494); [push #51943265435](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/51943265435) | Both SUCCESS on exact current head. Android debug APK assembled and uploaded. Physical Nubia ↔ iPhone Bluefy and transport measurements remain NOT RUN. |
+| #18 standard MIDI/USB/BLE boundary | `77bd48adaaafa49b9297bcdd23a53f3ace1da1a6` | [PR #52032289961](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/52032289961) | SUCCESS on exact current head. Fixture/schema/vector validation only; no physical transport proof. |
+| #19 central validation hub | `1f571bd222ca70d66598cf0efc5e4b90497f5523` | [PR #53229822321](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/53229822321) | SUCCESS on exact current head. Catalogue, preflight, mapping profiles, synthetic adapter lifecycle and evidence validation passed. Does not certify downstream or hardware. |
+
+This refresh corrects the older PR #16 row above: its current documentation head now has fresh exact-head Android build evidence. It also confirms fresh exact-head validation for PR #18 and PR #19. All four PRs remain Open/Draft/unmerged.
+
+### Physical transport boundary remains NOT RUN
+
+- Real Nubia Z2462N / Android 16 BLE-MIDI peripheral ↔ iPhone Bluefy central pairing and bidirectional transfer.
+- Negotiated ATT MTU, GATT characteristic payload size, connection interval and timing distribution on the real devices.
+- Physical disconnect/reconnect, partial SysEx loss, timeout, retry/backoff, pause-between-frame and manual replay/conflict fault injection.
+- Actual FM-1 USB-MIDI enumeration and host interoperability with firmware identity explicitly recorded (stock V16 vs RemoteFM1).
+- GarageBand/iOS per-message compatibility and any requirement for a native CoreMIDI bridge.
+
+No physical test was run as part of this follow-up. No firmware, downstream product source, licence, deployment or device state was changed.
