@@ -150,7 +150,6 @@
             "note": 60
           }
         ],
-        "parser_reset_source": "USB",
         "runtime_release_event": {
           "type": "ALL_NOTES_OFF",
           "source": "USB",
