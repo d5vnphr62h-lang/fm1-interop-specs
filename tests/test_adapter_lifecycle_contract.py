@@ -40,7 +40,10 @@ class AdapterLifecycleContractTests(unittest.TestCase):
         actual = MODULE.evaluate(case)
         self.assertEqual(actual["released"], [{"source": "USB", "channel": 0, "note": 60}])
         self.assertEqual(actual["retained"], [{"source": "BLE", "channel": 0, "note": 60}])
-        self.assertEqual(actual["parser_reset_source"], "USB")
+        self.assertEqual(actual["parser_states"], [
+            {"source": "USB", "running_status": None, "data_count": 0, "in_sysex": False},
+            {"source": "BLE", "running_status": 144, "data_count": 0, "in_sysex": False}
+        ])
         self.assertEqual(actual["runtime_release_event"], {
             "type": "ALL_NOTES_OFF", "source": "USB", "channel": "ALL"
         })
@@ -56,9 +59,9 @@ class AdapterLifecycleContractTests(unittest.TestCase):
         }
         self.assertEqual(MODULE.evaluate(case), {
             "recovery": "GLOBAL_PANIC",
-            "router_owners": "CLEARED",
+            "router_owners": [],
             "runtime_release_event": {"type": "ALL_NOTES_OFF", "source": "ALL", "channel": "ALL"},
-            "runtime_owners": "CLEARED"
+            "runtime_owners": []
         })
 
     def test_disconnect_does_not_fail_over(self):
