@@ -27,13 +27,19 @@ def evaluate(case):
         held = data["held_notes"]
         released = [item for item in held if item["source"] == source]
         retained = [item for item in held if item["source"] != source]
-        parser_sources = {item["source"] for item in data["parser_states"]}
+        parser_states = data["parser_states"]
+        parser_sources = {item["source"] for item in parser_states}
         if source not in parser_sources:
             raise ValueError(f"unknown parser source: {source}")
+        reset_states = [
+            {"source": item["source"], "running_status": None, "data_count": 0, "in_sysex": False}
+            if item["source"] == source else item
+            for item in parser_states
+        ]
         return {
             "released": released,
             "retained": retained,
-            "parser_reset_source": source,
+            "parser_states": reset_states,
             "runtime_release_event": {
                 "type": "ALL_NOTES_OFF", "source": source, "channel": "ALL"
             }
@@ -45,11 +51,11 @@ def evaluate(case):
             raise ValueError("overflow vector requires the dropped event type")
         return {
             "recovery": "GLOBAL_PANIC",
-            "router_owners": "CLEARED",
+            "router_owners": [],
             "runtime_release_event": {
                 "type": "ALL_NOTES_OFF", "source": "ALL", "channel": "ALL"
             },
-            "runtime_owners": "CLEARED"
+            "runtime_owners": []
         }
     raise ValueError(f"unsupported operation: {op}")
 
