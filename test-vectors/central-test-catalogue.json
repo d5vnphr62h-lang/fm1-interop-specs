@@ -151,10 +151,10 @@
         "fm1une:.github/workflows/fm1u-ci.yml",
         "fm1-interop-specs:docs/fm1une-midi-adapter-source-review.md"
       ],
-      "execution": "DOCUMENTED-ONLY: source review; no dedicated Web MIDI adapter test file or browser integration test exists in the inspected tree",
+      "execution": "DOCUMENTED-ONLY on fm1une main at 5234384030888fe8ec7c127a6da5972d382341a0: the main-branch Web MIDI path has no dedicated MIDI adapter test files; PR #68/#70 candidate evidence is recorded separately.",
       "status": "DOCUMENTED-ONLY",
-      "expected": "Documented channel-1 note/CC behavior, first-output/all-input selection, input CC UI updates, on-screen note output and explicit unimplemented/proposal-only controls are traceable to source.",
-      "limitations": "Source review only. No automated MIDI adapter test, browser runtime test, physical FM-1 capture, USB/BLE transport validation or stock firmware mapping is established. App CC constants 20-37 exceed the documented protocol table and require reconciliation."
+      "expected": "Current-main channel-1 note/CC behavior and its first-output/all-input limitations are traceable to exact source; unmerged native-host and firmware router candidates are not counted as main implementation.",
+      "limitations": "Main source review only. No dedicated MIDI adapter tests or native CoreMIDI host are integrated on main. PR #68/#70 have separate exact-head CI records. No physical FM-1 capture, USB/BLE validation or stock firmware mapping is established."
     },
     {
       "id": "FM1UNE-PROBE-001",
@@ -1071,6 +1071,58 @@
       "expected": "Supported packet bytes and fixture decodes match the declared profile.",
       "limitations": "Bounded fixture profile; not a full USB-MIDI conformance suite or physical endpoint test.",
       "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "FM1UNE-MIDI-002",
+      "title": "FM1UNE native iOS CoreMIDI bridge and source-aware WebPlayer router candidate",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:web-player/midi-bridge.js",
+        "fm1une:web-player/midi-router.js",
+        "fm1une:web-player/tests/midi-bridge.test.mjs",
+        "fm1une:web-player/tests/midi-router.test.mjs",
+        "fm1une:web-player/tests/midi-app-integration.test.mjs",
+        "fm1une:ios/NativeHost/FM1UNEHost/CoreMIDIService.swift",
+        "fm1une:ios/NativeHost/Shared/MIDIMessageValidator.swift",
+        "fm1une:.github/workflows/ios-native-host.yml"
+      ],
+      "execution": "PR #68 exact head 25d2faf9fe559e96bfd7b63603d2392dc46b7227: node --test web-player/tests/midi-bridge.test.mjs web-player/tests/midi-router.test.mjs web-player/tests/midi-app-integration.test.mjs; swift test --package-path ios/NativeHost; iOS Simulator build workflow.",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "Native bridge bootstrap, validated MIDI messages, port lifecycle, source-port/channel/note ownership, disconnect cleanup, scoped echo suppression and WebPlayer integration tests pass on the recorded PR head.",
+      "limitations": "Draft PR candidate only; not in fm1une main. Exact-head CI is not physical iPhone/CoreMIDI/FM-1 acceptance. Native host does not establish a paired groupId, so multi-output selection remains unset when ambiguous.",
+      "runner_project": "fm1une"
+    },
+    {
+      "id": "FM1UNE-MIDI-003",
+      "title": "FM1UNE portable firmware MIDI parser, router and runtime ownership candidate",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:firmware/portable/fm1_midi_router.c",
+        "fm1une:firmware/portable/fm1_midi_router.h",
+        "fm1une:firmware/tests/test_fm1_midi_router.c",
+        "fm1une:firmware/portable/fm1_firmware_runtime.c",
+        "fm1une:firmware/tests/test_fm1_firmware_runtime.c",
+        "fm1une:Makefile"
+      ],
+      "execution": "PR #70 exact head 780173316404025a96f24963f154a22ee6f7030d: make clean test wasm; includes firmware/tests/test_fm1_midi_router.c and firmware/tests/test_fm1_firmware_runtime.c.",
+      "status": "EXISTING-PROJECT-TESTS",
+      "expected": "Portable C parser/router and firmware runtime tests pass for running status, realtime messages, bounded queue overflow panic, source/channel/note ownership, CC120/123 release and held-note overflow resync.",
+      "limitations": "Draft PR candidate only; not in fm1une main. Source identity is USB/BLE/LOCAL class, not physical endpoint ID. Disconnect cleanup and overflow resync still need an end-to-end router-to-runtime integration test and defined queue concurrency ownership. No target firmware or physical MIDI test is established.",
+      "runner_project": "fm1une"
     }
   ]
 }
