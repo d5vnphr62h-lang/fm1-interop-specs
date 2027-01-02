@@ -4,7 +4,7 @@
 
 | Project | Reviewed branch | Exact source commit |
 |---|---|---|
-| FM1UNE | `main` | `796fe6083d746f2aca02d141c886bba8e4957194` |
+| FM1UNE | `main` | `5234384030888fe8ec7c127a6da5972d382341a0` |
 | Moog Modeler 55 | `main` | `1d26a9df839d86fc3f7d576098d504b62ca99c76` |
 | Roland S-760 × FM-1 | `main` | `04d502291ac5858332b512bccf198064a9c63f97` |
 
@@ -20,7 +20,7 @@
 
 ## FM1UNE — source and gap
 
-Reviewed sources:
+Current-main sources (snapshot `5234384030888fe8ec7c127a6da5972d382341a0`):
 - `web-player/app.js`
 - `docs/MIDI_PROTOCOL.md`
 - `.github/workflows/ci.yml` and `.github/workflows/fm1u-ci.yml`
@@ -35,9 +35,29 @@ Observed behavior:
 Consequences for central coverage:
 - The implementation does not satisfy the central no-guess port-selection contract as written: all inputs are bound and the first output is selected.
 - A port reorder or output disconnect/reconnect could change which first output is selected. There is no selected-output ID persistence or explicit no-port state.
-- No dedicated Web MIDI adapter unit/integration suite was found in the inspected tree. Existing DSP/runtime tests do not establish this adapter behavior.
+- No dedicated Web MIDI adapter unit/integration suite or native CoreMIDI host is integrated on current main. Existing DSP/runtime tests do not establish this adapter behavior. New adapter tests exist on Draft PR #68 and #70 and are catalogued separately; they must not be counted as main-branch coverage.
 
 These are source-level gaps against the proposed central contract, not claims that the current app is malfunctioning. Any downstream change requires a separate product-repository task and approval.
+
+## FM1UNE — Draft candidate evidence (not integrated)
+
+Two exact-head candidate snapshots were inspected separately from main:
+
+| Candidate | Exact head | Scope | Exact-head CI | Boundary |
+|---|---|---|---|---|
+| PR #68 | `25d2faf9fe559e96bfd7b63603d2392dc46b7227` | Native iOS CoreMIDI host, JS bridge, source-aware WebPlayer router and tests | WebPlayer CI, WebPlayer checks, Native iOS Host, CodeQL and isolated target probe all PASS | Host/Simulator tests only; no physical iPhone/FM-1 acceptance |
+| PR #70 | `780173316404025a96f24963f154a22ee6f7030d` | Contains all #68 files and adds portable C MIDI router, runtime ownership and pitch profiles | WebPlayer CI, WebPlayer checks, Native iOS Host, CodeQL and isolated target probe all PASS | Draft stacked candidate; not current main or physical firmware |
+
+PR #70 contains the full #68 file set (25 files) plus firmware/DSP/test/build changes. Treat it as a consolidated candidate; do not merge #68 followed by unchanged #70.
+
+### PR #70 firmware source-review gaps
+
+- C firmware ownership is keyed by USB/BLE/LOCAL source class + channel + note, while the JavaScript router keys by concrete input port ID + channel + note. Multiple same-transport endpoints cannot be isolated by the C ownership table as currently defined.
+- `fm1_midi_router_release_source_channel()` clears router ownership but does not itself enqueue a runtime release event. The disconnect adapter must deliver a matching `FM1_MIDI_EVENT_ALL_NOTES_OFF` to `fm1_fw_runtime_apply_midi_event()`.
+- Queue overflow clears router ownership and enqueues a global panic; runtime held-note overflow has its own resync path. A combined router-to-runtime overflow/disconnect integration test is still needed.
+- Queue producer/consumer concurrency ownership is not established by the current API. Do not assume multiple callback contexts may call the router concurrently.
+
+These are source-level integration gaps, not reproduced hardware failures. The new exact-head tests prove their declared isolated contracts only. See `docs/fm1une-midi-adapter-source-review.md` and the FM1UNE-MIDI-002/-003 catalogue entries.
 
 ## Moog Modeler 55 — source and test coverage
 
