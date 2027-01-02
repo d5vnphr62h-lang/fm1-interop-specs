@@ -34,3 +34,8 @@ On exact PR #78 head, the parameter-registry test step passed in FM1U WebPlayer 
 
 See FM1UNE PR #78 and its source audit document:
 `docs/architecture/WEBPLAYER_PARAMETER_REGISTRY_SOURCE_AUDIT_2027-01-02.md`.
+
+
+## Interspecs validation
+
+The updated central catalogue, source-review and evidence-register branch passed its exact-head validation: PR #19 head `73cde2340d7489f120fd5db4f4f7e6047f99b4c6`, workflow run [53230392199](https://github.com/d5vnphr62h-lang/fm1-interop-specs/actions/runs/53230392199). This validates Interspecs schemas/catalogue consistency only; it is not FM1UNE product or hardware evidence.
