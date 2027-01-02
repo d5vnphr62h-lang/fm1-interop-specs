@@ -1,72 +1,105 @@
-# FM1UNE WebPlayer MIDI adapter — source review
+# FM1UNE WebPlayer and firmware MIDI adapter — source review
 
-**Evidence class:** PROJECT-SOURCE / DOCUMENTED-ONLY  
-**Reviewed repository:** `d5vnphr62h-lang/fm1une`, default branch `main`. **Exact source snapshot:** `796fe6083d746f2aca02d141c886bba8e4957194`.  
+**Evidence class:** PROJECT-SOURCE, with separate exact-head PROJECT-CI records for unmerged candidates  
+**Reviewed repository:** `d5vnphr62h-lang/fm1une`  
+**Current main snapshot:** `5234384030888fe8ec7c127a6da5972d382341a0`  
+**PR #68 candidate:** `25d2faf9fe559e96bfd7b63603d2392dc46b7227`  
+**PR #70 candidate:** `780173316404025a96f24963f154a22ee6f7030d`  
 **Physical hardware status:** NOT VERIFIED.
 
-## Sources reviewed
+## 1. Current main behavior
 
-- `docs/MIDI_PROTOCOL.md`
-- `web-player/app.js`
-- `.github/workflows/ci.yml`
-- `.github/workflows/fm1u-ci.yml`
-- `Makefile`
-- `firmware/README.md`
-- `firmware/portable/fm1_firmware_runtime.c`
-- `firmware/tests/test_fm1_firmware_runtime.c`
+The main-branch WebPlayer still uses the original browser Web MIDI path:
+- requests `navigator.requestMIDIAccess({sysex:false})`;
+- attaches the same handler to every enumerated input;
+- automatically selects the first enumerated output;
+- filters incoming control/note handling to channel 1 (zero-based index 0);
+- sends on-screen keyboard Note On/Off and project-specific CC messages;
+- refreshes ports on `onstatechange`, without a stable selected-port/no-failover contract.
 
-## Browser MIDI behavior established by source
+The project CC map remains proposal v0. It is not a stock FM-1 mapping. The protocol document and app constants require reconciliation before a normative profile is published. The existing mapping profile therefore remains PROPOSED with an empty mapping array.
 
-| Area | Source behavior | Evidence boundary |
-|---|---|---|
-| Web MIDI access | Calls `navigator.requestMIDIAccess({sysex:false})`; reports unavailable API and permission failure in the UI. | Source review only; no browser/device test claimed |
-| Input selection | Attaches the same handler to every enumerated input. | No chooser or per-port selection |
-| Output selection | Selects the first enumerated output. | No explicit output chooser; selection order is browser-provided |
-| Channel | Uses MIDI channel 1 (zero-based channel index 0); other input channels are ignored. | Prototype behavior |
-| Note input | Note On with velocity > 0 selects/holds a target note; Note Off and Note On velocity 0 release it. | WebPlayer target-note control path, not audio input |
-| Note output | On-screen keyboard sends Note On on pointer-down and paired Note Off on pointer-up/cancel. | WebPlayer-originated MIDI output |
-| CC output | Sends the declared implemented parameter CCs on channel 1. | Project-specific prototype mapping |
-| CC input | Recognized CCs update corresponding UI controls; bypass updates without echoing the incoming message. | No robust multi-source arbitration |
-| Connection state | Re-enumerates inputs/outputs on `onstatechange`, detaches old input handlers and reattaches to all current inputs. | No explicit per-port lifecycle or stable selected-port ownership |
-| SysEx | No SysEx handshake or implementation. | Future proposal only |
+## 2. PR #68 — native iOS CoreMIDI host and WebPlayer adapter candidate
 
-## CC mapping boundary
+Exact head: `25d2faf9fe559e96bfd7b63603d2392dc46b7227`.
 
-The project document calls this **proposal v0**. The browser source implements a subset, but the documentation also identifies controls that are metadata-only, outbound-only or proposal-only. In particular:
+Source adds:
+- Swift WKWebView/CoreMIDI host scaffold and strict message validator;
+- JavaScript native bridge adapter and source-aware WebPlayer MIDI router;
+- explicit host bootstrap and port lifecycle tests;
+- test steps in the WebPlayer CI workflows and a macOS/iOS Simulator host workflow.
 
-- CC 20–25 are implemented browser controls for root, scale, retune, flex, humanize and vibrato.
-- CC 27 and 28 are sent by the prototype, but the protocol document labels them control metadata only, without corresponding audio gain stages.
-- CC 29 is outbound-only in the documented prototype; inbound UI synchronization is not implemented.
-- CC 26 and CC 30 are proposal-only in the protocol document.
-- The app source additionally declares CC 30–37 for EQ and sequencer controls. This source/documentation divergence must be resolved before treating the document's table as a complete normative map.
+The native host injects a version-1 object API and uses CoreMIDI. The JavaScript adapter prefers that API, then falls back to Web MIDI. The router owns held notes by input port ID + channel + note, releases notes on input disconnect/replacement/disposal, scopes channel-mode messages, and suppresses only exact paired-port echoes.
 
-Therefore the existing `fm1une.cc-map.proposed` mapping profile remains **PROPOSED** and its mapping array remains empty. No CC map is attributed to stock FM-1 firmware.
+The native host generates session-scoped endpoint IDs. It does not currently establish a paired `groupId`; therefore the WebPlayer can use the single-output fallback, but deliberately leaves output unselected when multiple outputs cannot be paired unambiguously. This is safer than guessing.
 
-## Firmware adapter boundary
+Exact-head workflow evidence:
+- FM1U WebPlayer CI: PASS, run [53056835707](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835707).
+- FM1U WebPlayer checks: PASS, run [53056835765](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835765).
+- Native iOS Host: PASS, run [53056835725](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835725).
+- CodeQL: PASS, run [53056835676](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835676).
+- Isolated PI32v2 bring-up: PASS, run [53056835687](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835687); this is only the isolated probe, not full FM Tune firmware.
 
-The portable firmware runtime and its test cover shared DSP/runtime behavior such as sequence advancement, note/tie/rest resolution, pitch guard, pitch ratio, dynamics and EQ. They do not implement USB-MIDI/BLE-MIDI port handling or a physical FM-1 MIDI control map.
+These are PR-head CI results, not current-main evidence and not physical iPhone/FM-1 acceptance.
 
-The Makefile's `test` target explicitly builds and runs `firmware/tests/test_fm1_firmware_runtime.c`. The main CI workflow invokes `make clean test wasm`, so this firmware-runtime host test is in that CI path. It remains a host-buildable portable adapter test, not a vendor-target or hardware test.
+## 3. PR #70 — consolidated native host plus portable firmware MIDI candidate
 
-## CI and test coverage
+Exact head: `780173316404025a96f24963f154a22ee6f7030d`.
 
-The primary `.github/workflows/ci.yml` workflow checks WebPlayer syntax, preset schema, native C/WASM build, sanitizer tests, WASM parity and selected WebPlayer behavior tests. The separate `fm1u-ci.yml` workflow overlaps with a narrower set of checks; neither workflow contains a dedicated MIDI adapter test file or browser Web MIDI integration test.
+PR #70 includes the complete #68 native-host/WebPlayer file set, then adds:
+- portable C MIDI byte-stream parser/router;
+- running-status and interleaved realtime handling;
+- bounded 64-event queue and overflow panic/resync;
+- bit-packed note ownership for 3 logical source classes × 16 channels × 128 notes (768 bytes);
+- portable runtime held-note identity by source class + channel + note;
+- CC120/123 source/channel release;
+- pitch-profile controls and native tests.
 
-No dedicated automated tests for the WebPlayer MIDI input/output path were found in the reviewed tree. This row is therefore documented/source-reviewed, not EXISTING-CI.
+Exact-head workflow evidence:
+- FM1U WebPlayer CI: PASS, run [53194767956](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194767956).
+- FM1U WebPlayer checks: PASS, run [53194767994](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194767994).
+- Native iOS Host: PASS, run [53194768000](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194768000).
+- CodeQL: PASS, run [53194768003](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194768003).
+- Isolated PI32v2 bring-up: PASS, run [53194767962](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194767962); this remains probe-only.
 
-## Non-claims and follow-up
+### Firmware router limitations found in source review
+
+1. The portable C router identifies sources as USB, BLE and LOCAL classes. It does not preserve a distinct physical endpoint/port ID. Two simultaneous USB MIDI endpoints therefore share the same firmware ownership namespace. The JavaScript router is finer-grained (port ID + channel + note). This is a parity/integration gap to resolve if multiple same-transport endpoints are supported.
+2. `fm1_midi_router_release_source_channel()` clears the router's internal bitset. It does not itself enqueue a synthetic `ALL_NOTES_OFF` event for the firmware runtime. The disconnect adapter must explicitly deliver a matching source-wide runtime release event; current unit tests cover the router bitset and runtime event behavior separately, not one end-to-end disconnect path.
+3. Queue overflow resets router ownership and enqueues a global panic event. The runtime has a separate held-note overflow resync counter. The caller must ensure both state owners receive the same panic/resync transition; this cross-component path should have an integration test.
+4. The C router's queue/parser synchronization model is not a documented concurrent producer/consumer contract. Do not assume it is safe for callbacks on multiple contexts without a serialized owner or a proven lock-free queue.
+5. The native CoreMIDI bridge and JS router have host tests, but no physical iPhone/CoreMIDI/FM-1 cable test is recorded.
+
+These are source-level gaps/risks, not claims of a reproduced hardware malfunction. The exact-head test pass does not close them.
+
+## 4. Integration topology
+
+PR #70 contains all 25 files changed by PR #68 and adds 11 firmware/DSP/test/build changes. It is therefore a consolidated stacked candidate, not an independent feature branch.
+
+Recommended review topology:
+- Treat #70 as the candidate that supersedes the standalone #68 integration path, subject to owner review.
+- Do not merge #68 and then merge #70 unchanged; that would duplicate the #68 changes in the history.
+- Before integration, resolve the source-class versus endpoint-ID gap and add an end-to-end disconnect/overflow resync test.
+- Rerun all exact-head workflows after any change.
+- Keep both PRs unmerged until the owner selects the integration path.
+
+## 5. Main-branch classification and non-claims
+
+The current main snapshot still has no dedicated MIDI adapter tests or native CoreMIDI host. Keep `FM1UNE-MIDI-001` classified as DOCUMENTED-ONLY for main. Record #68/#70 as separate Draft candidate evidence; do not promote the main row or mapping profile to implemented.
 
 This review does not establish:
+- physical FM-1 USB-MIDI/BLE-MIDI connectivity;
+- BLE-MIDI GATT, MTU, timestamp or reconnect behavior;
+- exact stock FM-1 key, encoder or button messages;
+- physical iPhone/CoreMIDI/FM-1 compatibility;
+- full FM Tune target firmware, audio DMA or DSP real-time performance;
+- stock firmware CC mappings or a verified device-side port pairing.
 
-- physical FM-1 USB-MIDI or BLE-MIDI connectivity;
-- BLE-MIDI GATT, MTU, reconnect or timestamp behavior;
-- actual stock FM-1 key, encoder or button messages;
-- browser port enumeration order on a particular host;
-- MIDI loopback or end-to-end GarageBand behavior;
-- flashable firmware or vendor-target MIDI support.
+## 6. Follow-up
 
-Follow-up before promoting the profile:
-1. reconcile the protocol table with the app's complete CC constant map;
-2. add isolated Web MIDI adapter tests with fake input/output ports;
-3. test selected-port lifecycle and multi-input behavior;
-4. capture actual FM-1 messages for the exact firmware identity before assigning device-side mappings.
+1. Resolve PR #68/#70 integration topology; #70 is the consolidated candidate.
+2. Decide whether firmware source identity needs a stable endpoint token beyond USB/BLE/LOCAL class.
+3. Add end-to-end tests that connect router ownership, disconnect cleanup, runtime held-note release and overflow panic.
+4. Define and test the queue's producer/consumer ownership before target callbacks are connected.
+5. Reconcile project CC constants and the parameter registry independently of the transport bridge.
+6. Capture physical MIDI traces only after an exact firmware identity and a safe test setup are available.
