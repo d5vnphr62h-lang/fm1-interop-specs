@@ -95,7 +95,19 @@ This review does not establish:
 - full FM Tune target firmware, audio DMA or DSP real-time performance;
 - stock firmware CC mappings or a verified device-side port pairing.
 
-## 6. Follow-up
+
+
+## 4. PR #77 — consolidated candidate with disconnect/resync follow-up
+
+Exact head at review: `d6187db9481a4584629780b17a5e237f03459dbb`. PR #77 is retargeted to `main` and consolidates the #68/#70 stack with additional router/runtime lifecycle fixes.
+
+New portable C API `fm1_midi_router_disconnect_source()` resets the disconnected source's partial parser state, clears that source's router ownership and enqueues a source-wide `ALL_NOTES_OFF` event for the firmware runtime. The header now states that router operations are single-owner/single-thread confined; no lock-free or ISR-safe behavior is claimed.
+
+New native tests connect the router queue to `fm1_fw_runtime_apply_midi_event()` and cover source-specific disconnect release, partial parser reset, and global queue-overflow panic propagation. Exact-head PR workflows were queued/running at the time of this update; no PASS is recorded here yet. The earlier #68/#70 workflow evidence remains tied to those exact older heads.
+
+The candidate still does not resolve the USB/BLE/LOCAL source-class versus physical endpoint-ID distinction. It does not claim physical FM-1 MIDI, full target firmware, or hardware acceptance.
+
+## 5. Follow-up
 
 1. Resolve PR #68/#70 integration topology; #70 is the consolidated candidate.
 2. Decide whether firmware source identity needs a stable endpoint token beyond USB/BLE/LOCAL class.
