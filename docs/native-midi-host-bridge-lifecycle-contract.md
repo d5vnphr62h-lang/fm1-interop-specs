@@ -44,7 +44,7 @@ FM1UNE's candidate uses a versioned WKWebView bridge, Swift CoreMIDI service, as
 - The WebPlayer therefore permits a single-output fallback but leaves multiple unpaired outputs unset.
 - Native messages are constrained to the expected page origin/main frame and validated channel-voice bytes.
 - The host must not interpolate page data into JavaScript source; it calls a fixed receiver with safely serialized data.
-- The Swift/simulator workflow on the reviewed PR #77 head had a successful simulator-build job but a cancelled Swift-core-test job. The overall run concluded failure; this is inconclusive test evidence, not a reproduced Swift test assertion failure.
+- The first Swift/simulator workflow attempt on the reviewed PR #77 head had a cancelled Swift-core-test job while the simulator build succeeded. The cancelled job was rerun; Swift-core tests, JavaScript bridge bootstrap, shared MIDI validator and the iOS Simulator build all completed successfully. The final workflow run concluded SUCCESS. This remains simulator/host evidence, not physical iPhone/FM-1 acceptance.
 
 These are attributed FM1UNE source observations, not universal CoreMIDI requirements. A M55 host adapter needs its own security review, lifecycle tests and exact-head native build/test evidence.
 
