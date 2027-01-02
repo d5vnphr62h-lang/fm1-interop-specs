@@ -845,6 +845,48 @@
         "The target workflow is an isolated probe and does not link the full FM Tune runtime.",
         "No physical FM-1 MIDI, USB/BLE or target callback validation is established."
       ]
+    },
+    {
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "d6187db9481a4584629780b17a5e237f03459dbb",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #77 head only; this commit is not integrated into fm1une main.",
+        "The evidence is host CI; no physical FM-1 transport or target concurrency test is included.",
+        "Native iOS Host Swift/simulator workflow was still queued at the evidence check; no physical iPhone/CoreMIDI acceptance is claimed."
+      ],
+      "record_id": "fm1une.midi-pr77.web-ci.53229692669",
+      "test_id": "FM1UNE-MIDI-004",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692669"
+    },
+    {
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "d6187db9481a4584629780b17a5e237f03459dbb",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #77 head only; this commit is not integrated into fm1une main.",
+        "The evidence is host CI; no physical FM-1 transport or target concurrency test is included.",
+        "Native iOS Host Swift/simulator workflow was still queued at the evidence check; no physical iPhone/CoreMIDI acceptance is claimed."
+      ],
+      "record_id": "fm1une.midi-pr77.checks.53229692690",
+      "test_id": "FM1UNE-MIDI-004",
+      "workflow": "FM1U WebPlayer checks",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692690"
     }
   ]
 }
