@@ -1171,6 +1171,57 @@
       "expected": "Registry CC IDs and values match the current WebPlayer CC object, CC assignments are unique, raw parameter ranges/defaults are valid, and state/command domains are separate from continuous DSP parameters.",
       "limitations": "Source-derived Draft candidate only; exact-head CI is pending and registry is not owner-approved. No physical FM-1 mapping, firmware binding, target persistence or hardware behavior is inferred.",
       "runner_project": "fm1une"
+    },
+    {
+      "id": "ROUTE-004",
+      "title": "Source-scoped MIDI disconnect and queue-overflow resynchronization",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "shared",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1-interop-specs",
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:schemas/adapter-lifecycle-vectors.schema.json",
+        "fm1-interop-specs:test-vectors/adapter-lifecycle-vectors.json",
+        "fm1-interop-specs:scripts/adapter_lifecycle_contract.py",
+        "fm1une:firmware/portable/fm1_midi_router.c",
+        "fm1une:firmware/tests/test_fm1_midi_router.c",
+        "fm1une:firmware/tests/test_fm1_firmware_runtime.c"
+      ],
+      "execution": "check-jsonschema --schemafile schemas/adapter-lifecycle-vectors.schema.json test-vectors/adapter-lifecycle-vectors.json && python scripts/adapter_lifecycle_contract.py",
+      "status": "EXISTING-CI",
+      "expected": "A source disconnect resets its parser and releases only that source's held notes while preserving other sources; bounded-queue overflow triggers an explicit recovery that converges router and runtime ownership.",
+      "limitations": "Central vectors are synthetic reference evidence only. FM1UNE PR #77 source tests are product-local and do not certify M55/Roland. Endpoint identity within a transport and concurrency topology remain product-specific.",
+      "runner_project": "fm1-interop-specs"
+    },
+    {
+      "id": "HOST-005",
+      "title": "Native MIDI host bridge permission, endpoint and teardown lifecycle",
+      "class": "PLATFORM",
+      "layer": "L1-L3",
+      "equipment": "HOST",
+      "scope": "shared-procedure",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une",
+        "moog55",
+        "rs760-for-fm1"
+      ],
+      "source_paths": [
+        "fm1-interop-specs:docs/native-midi-host-bridge-lifecycle-contract.md",
+        "fm1une:docs/IOS_COREMIDI_BRIDGE_CONTRACT.md",
+        "fm1une:ios/NativeHost/FM1UNEHost/CoreMIDIService.swift"
+      ],
+      "execution": "PROPOSED: run project-specific host tests for permission/access state, endpoint identity/selection, hot-plug, failed send, trust boundary and idempotent teardown.",
+      "status": "PROPOSED",
+      "expected": "Access, enumeration, selection and active data flow are distinguishable; ambiguous endpoints are not guessed; disconnect and teardown invalidate stale routes and resources.",
+      "limitations": "Procedure only. FM1UNE PR #77 is source evidence, not M55 implementation or physical iPhone/FM-1 acceptance."
     }
   ]
 }
