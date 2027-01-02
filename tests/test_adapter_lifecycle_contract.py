@@ -22,6 +22,45 @@ class AdapterLifecycleContractTests(unittest.TestCase):
         case = {"operation":"select","input":{"candidates":["A","B"]}}
         self.assertEqual(MODULE.evaluate(case), {"selected":None,"reason":"ambiguous"})
 
+    def test_source_disconnect_releases_only_that_source_and_resets_parser(self):
+        case = {
+            "operation": "disconnect_source",
+            "input": {
+                "source": "USB",
+                "held_notes": [
+                    {"source": "USB", "channel": 0, "note": 60},
+                    {"source": "BLE", "channel": 0, "note": 60}
+                ],
+                "parser_states": [
+                    {"source": "USB", "running_status": 144, "data_count": 1, "in_sysex": False},
+                    {"source": "BLE", "running_status": 144, "data_count": 0, "in_sysex": False}
+                ]
+            }
+        }
+        actual = MODULE.evaluate(case)
+        self.assertEqual(actual["released"], [{"source": "USB", "channel": 0, "note": 60}])
+        self.assertEqual(actual["retained"], [{"source": "BLE", "channel": 0, "note": 60}])
+        self.assertEqual(actual["parser_reset_source"], "USB")
+        self.assertEqual(actual["runtime_release_event"], {
+            "type": "ALL_NOTES_OFF", "source": "USB", "channel": "ALL"
+        })
+
+    def test_queue_overflow_converges_router_and_runtime_ownership(self):
+        case = {
+            "operation": "queue_overflow_resync",
+            "input": {
+                "capacity": 64, "queued": 64, "dropped_event": "NOTE_OFF",
+                "router_held_notes": [{"source": "USB", "channel": 0, "note": 60}],
+                "runtime_held_notes": [{"source": "USB", "channel": 0, "note": 60}]
+            }
+        }
+        self.assertEqual(MODULE.evaluate(case), {
+            "recovery": "GLOBAL_PANIC",
+            "router_owners": "CLEARED",
+            "runtime_release_event": {"type": "ALL_NOTES_OFF", "source": "ALL", "channel": "ALL"},
+            "runtime_owners": "CLEARED"
+        })
+
     def test_disconnect_does_not_fail_over(self):
         case = {"operation":"disconnect_no_failover","input":{"selected":"A","disconnect":"A","other_connected":["B"]}}
         self.assertEqual(MODULE.evaluate(case), {"selected":None,"state":"detached_no_failover"})
