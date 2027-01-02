@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v0.3 test receiver</title>
+<style>body{font:16px system-ui;margin:1rem;max-width:40rem}label{display:block;margin:.4rem 0}button{margin:.3rem .3rem .3rem 0;padding:.5rem}pre{white-space:pre-wrap;word-break:break-all;font-size:12px}</style>
+<h1>v0.3 test receiver</h1>
+<p><strong>Test tool. Do not connect an FM-1 (phase B is not approved).</strong></p>
+<button id="midi">List MIDI ports</button>
+<label>Input <select id="in"></select></label>
+<label>Output <select id="out"></select></label>
+<button id="connectMidi">Start receiving</button>
+<label>Reassembly timeout, gap between frames (ms, test setting) <input id="timeout" type="number" value="2000"></label>
+<label>Drop every Nth ACK, 0 = none <input id="drop" type="number" value="0" min="0"></label>
+<button id="save">Download raw JSON</button>
+<button id="saveCsv">Download CSV</button>
+<p id="summary">No frames recorded.</p>
+<p id="status">Not connected</p>
+<pre id="log"></pre>
+<script type="module">
+import { Receiver } from './protocol.js';
+import { midiPorts, midiLink } from './transport.js';
+import { makeLog, fillPorts, summarize } from './log.js';
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value);
+let access, link;
+$('midi').onclick = () => guard(async () => { access = await midiPorts(); fillPorts($('in'), access.inputs); fillPorts($('out'), access.outputs); });
+const guard = fn => fn().catch(e => { $('status').textContent = e.message; log.add({ event: 'error', message: e.message }); });
+const receiver = new Receiver();
+let timer, lastFrame = null, acks = 0;
+const tally = {};
+const log = makeLog($('log'), () => ({ role: 'receiver', link: link?.name, reassemblyTimeoutMs: num('timeout'), dropEveryNthAck: num('drop'), realtimeBytes: link?.decoder.realtime, streamErrors: link?.decoder.errors, streamOverflows: link?.decoder.overflows, tally }));
+function handle(result, gapMs) {
+  const { tx, commit, counter, event, msgId, reason, size } = result;
+  tally[event] = (tally[event] ?? 0) + 1;
+  if (counter) tally[counter] = (tally[counter] ?? 0) + 1;
+  log.add({ event, counter, msgId, reason, size, commit, gapMs });
+  for (const reply of tx) {
+    if (reply[3] === 2 && num('drop') && ++acks % num('drop') === 0) { log.add({ event: 'ack_dropped_on_purpose', msgId }); continue; }
+    link.send(reply);
+    log.add({ event: 'reply_sent', msgId, type: reply[3] });
+  }
+  $('status').textContent = JSON.stringify(tally);
+  $('summary').textContent = JSON.stringify(summarize(log.events), null, 2);
+}
+function onMessage(bytes) {
+  const now = performance.now();
+  const gapMs = receiver.active ? Math.round((now - lastFrame) * 10) / 10 : undefined;
+  lastFrame = now;
+  const result = receiver.rx(bytes, now);
+  handle(result, gapMs);
+  if (result.event === 'stored' || !receiver.active) clearTimeout(timer);
+  if (result.event === 'stored') timer = setTimeout(() => { const r = receiver.timeout(); if (r) handle(r); }, num('timeout'));
+}
+const onClose = () => { clearTimeout(timer); receiver.disconnect(); log.add({ event: 'disconnect' }); };
+$('connectMidi').onclick = () => guard(async () => { link = await midiLink(access, $('in').value, $('out').value, onMessage, onClose); log.add({ event: 'connect', link: link.name }); $('status').textContent = `Receiving on ${link.name}`; });
+$('save').onclick = () => log.download('receiver');
+$('saveCsv').onclick = () => log.downloadCsv('receiver');
+</script>
