@@ -69,3 +69,10 @@ The central README and this document link to all three product repositories. The
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
 
 No automatic cross-repository PR, push, merge, or dependency is authorized by a link in this repository. Do not modify product repositories as part of this proposal work.
+
+
+## Cross-project firmware acceptance follow-up — 2026-12-27
+
+The M55 physical FM-1 observation is now linked to a reusable, proposed validation procedure: [FM-1 firmware build, control-surface and installation acceptance gates](fm1-firmware-acceptance-and-flash-gates.md). The procedure separates exact-SHA host/target build evidence, package identity, install/recovery readiness, physical encoder-to-DSP/audio behavior and physical display feedback. It is a transfer of validation method only; M55-specific controls, UI, DSP and update assumptions must not be copied into FM Tune or Roland.
+
+The central catalogue adds four proposed entries (`FWBUILD-001`, `FWFLASH-001`, `HWCONTROL-001`, `HWDISPLAY-001`). They are definitions only, not executed tests. No downstream product source or firmware is changed, and no flash is authorized.

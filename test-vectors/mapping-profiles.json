@@ -1,0 +1,101 @@
+{
+  "profiles": [
+    {
+      "profile_id": "fm1une.cc-map.proposed",
+      "project": "fm1une",
+      "profile_version": "0.1.0-draft",
+      "status": "PROPOSED",
+      "firmware_scope": {
+        "family": "FM-1 firmware",
+        "version": null,
+        "identity_status": "UNKNOWN"
+      },
+      "transport_scope": [
+        "SYNTHETIC",
+        "USB-MIDI",
+        "BLE-MIDI"
+      ],
+      "provenance": {
+        "kind": "DOCUMENTED-PROPOSAL",
+        "references": [
+          "docs/MIDI_PROTOCOL.md",
+          "web-player/app.js",
+          "Interspecs: docs/fm1une-midi-adapter-source-review.md"
+        ],
+        "source_commit_sha": "5234384030888fe8ec7c127a6da5972d382341a0"
+      },
+      "mappings": [],
+      "limitations": [
+        "The project protocol labels the CC map proposal v0; it is not stock FM-1 firmware behavior.",
+        "The WebPlayer main source declares controls beyond the complete documented protocol table; exact CC semantics and DSP conversion remain to be reconciled before mappings are populated.",
+        "PR #68 adds a native iOS CoreMIDI bridge and source-aware WebPlayer routing; PR #70 adds a portable C firmware MIDI router. Both are Draft candidates, not current-main implementation.",
+        "PR #70 firmware source ownership is USB/BLE/LOCAL class, not physical endpoint ID; disconnect and overflow state propagation require end-to-end integration tests.",
+        "No physical FM-1 message capture or USB/BLE hardware validation is available."
+      ]
+    },
+    {
+      "profile_id": "moog55.fm1link.adapter",
+      "project": "moog55",
+      "profile_version": "0.1.0-draft",
+      "status": "SOURCE-REVIEWED",
+      "firmware_scope": {
+        "family": "FM1LINK adapter contract",
+        "version": null,
+        "identity_status": "NOT-APPLICABLE"
+      },
+      "transport_scope": [
+        "SYNTHETIC",
+        "VIRTUAL-MIDI"
+      ],
+      "provenance": {
+        "kind": "PROJECT-SOURCE",
+        "references": [
+          "web/fm1link.js",
+          "tests/fm1link.test.js",
+          "tests/fm1link.integration.test.js",
+          "tests/fm1link.autoselect.test.js",
+          "tests/run_all.sh",
+          ".github/workflows/ci.yml",
+          "Interspecs: docs/moog-fm1link-adapter-contract.md"
+        ],
+        "source_commit_sha": "1d26a9df839d86fc3f7d576098d504b62ca99c76"
+      },
+      "mappings": [],
+      "limitations": [
+        "Host-side adapter/profile tests use simulated Web MIDI ports; they do not establish physical FM-1 port enumeration or USB/BLE data-path behavior.",
+        "RemoteFM1-derived key/button/encoder conventions are explicitly unverified on hardware; no stock FM-1 firmware mapping is asserted.",
+        "Stock FM-1 V16 panel messages require observed MIDI and/or user MIDI learn; this profile does not define a universal stock mapping.",
+        "No physical capture or firmware identity is associated with this source-reviewed adapter profile."
+      ]
+    },
+    {
+      "profile_id": "rs760.fm1.project-proposal",
+      "project": "rs760-for-fm1",
+      "profile_version": "0.1.0-draft",
+      "status": "PROPOSED",
+      "firmware_scope": {
+        "family": "FM-1 firmware",
+        "version": null,
+        "identity_status": "UNKNOWN"
+      },
+      "transport_scope": [
+        "SYNTHETIC",
+        "USB-MIDI",
+        "BLE-MIDI"
+      ],
+      "provenance": {
+        "kind": "DOCUMENTED-PROPOSAL",
+        "references": [
+          "Roland S-760 × FM-1 project; mapping contract pending"
+        ],
+        "source_commit_sha": "04d502291ac5858332b512bccf198064a9c63f97"
+      },
+      "mappings": [],
+      "limitations": [
+        "No Roland project-specific control mapping is asserted by this placeholder.",
+        "Physical capture and owner-approved mapping specification are prerequisites."
+      ]
+    }
+  ],
+  "catalogue_version": "0.1.0-draft"
+}

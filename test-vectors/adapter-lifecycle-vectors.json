@@ -1,0 +1,218 @@
+{
+  "catalogue_version": "0.1.0-draft",
+  "scope": "SYNTHETIC-ONLY",
+  "cases": [
+    {
+      "id": "ADAPTER-SELECT-001",
+      "operation": "select",
+      "input": {
+        "candidates": [
+          "port-A"
+        ]
+      },
+      "expected": {
+        "selected": "port-A",
+        "reason": "sole_candidate"
+      }
+    },
+    {
+      "id": "ADAPTER-SELECT-002",
+      "operation": "select",
+      "input": {
+        "candidates": [
+          "port-A",
+          "port-B"
+        ]
+      },
+      "expected": {
+        "selected": null,
+        "reason": "ambiguous"
+      }
+    },
+    {
+      "id": "ADAPTER-SELECT-003",
+      "operation": "select",
+      "input": {
+        "candidates": [
+          "port-A"
+        ],
+        "explicit_selection": null
+      },
+      "expected": {
+        "selected": null,
+        "reason": "explicit_none"
+      }
+    },
+    {
+      "id": "ADAPTER-NOTE-001",
+      "operation": "note_pair",
+      "input": {
+        "note_on": {
+          "port": "out-A",
+          "channel": 1,
+          "note": 60
+        },
+        "current_route": {
+          "port": "out-B",
+          "channel": 2
+        }
+      },
+      "expected": {
+        "note_off": {
+          "port": "out-A",
+          "channel": 1,
+          "note": 60
+        }
+      }
+    },
+    {
+      "id": "ADAPTER-LIFECYCLE-001",
+      "operation": "disconnect_reconnect",
+      "input": {
+        "selected": "port-A",
+        "disconnect": "port-A",
+        "reconnect": "port-A"
+      },
+      "expected": {
+        "selected": "port-A",
+        "state": "rebound_same_id"
+      }
+    },
+    {
+      "id": "ADAPTER-LIFECYCLE-002",
+      "operation": "disconnect_no_failover",
+      "input": {
+        "selected": "port-A",
+        "disconnect": "port-A",
+        "other_connected": [
+          "port-B"
+        ]
+      },
+      "expected": {
+        "selected": null,
+        "state": "detached_no_failover"
+      }
+    },
+    {
+      "id": "ADAPTER-DISCONNECT-001",
+      "operation": "disconnect_source",
+      "input": {
+        "source": "USB",
+        "held_notes": [
+          {
+            "source": "USB",
+            "channel": 0,
+            "note": 60
+          },
+          {
+            "source": "USB",
+            "channel": 1,
+            "note": 64
+          },
+          {
+            "source": "BLE",
+            "channel": 0,
+            "note": 60
+          }
+        ],
+        "parser_states": [
+          {
+            "source": "USB",
+            "running_status": 144,
+            "data_count": 1,
+            "in_sysex": false
+          },
+          {
+            "source": "BLE",
+            "running_status": 144,
+            "data_count": 0,
+            "in_sysex": false
+          }
+        ]
+      },
+      "expected": {
+        "released": [
+          {
+            "source": "USB",
+            "channel": 0,
+            "note": 60
+          },
+          {
+            "source": "USB",
+            "channel": 1,
+            "note": 64
+          }
+        ],
+        "retained": [
+          {
+            "source": "BLE",
+            "channel": 0,
+            "note": 60
+          }
+        ],
+        "runtime_release_event": {
+          "type": "ALL_NOTES_OFF",
+          "source": "USB",
+          "channel": "ALL"
+        },
+        "parser_states": [
+          {
+            "source": "USB",
+            "running_status": null,
+            "data_count": 0,
+            "in_sysex": false
+          },
+          {
+            "source": "BLE",
+            "running_status": 144,
+            "data_count": 0,
+            "in_sysex": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADAPTER-OVERFLOW-001",
+      "operation": "queue_overflow_resync",
+      "input": {
+        "capacity": 64,
+        "queued": 64,
+        "dropped_event": "NOTE_OFF",
+        "router_held_notes": [
+          {
+            "source": "USB",
+            "channel": 0,
+            "note": 60
+          },
+          {
+            "source": "BLE",
+            "channel": 0,
+            "note": 60
+          }
+        ],
+        "runtime_held_notes": [
+          {
+            "source": "USB",
+            "channel": 0,
+            "note": 60
+          },
+          {
+            "source": "BLE",
+            "channel": 0,
+            "note": 60
+          }
+        ]
+      },
+      "expected": {
+        "recovery": "GLOBAL_PANIC",
+        "router_owners": [],
+        "runtime_release_event": {
+          "type": "ALL_NOTES_OFF",
+          "source": "ALL",
+          "channel": "ALL"
+        },
+        "runtime_owners": []
+      }
+    }
+  ]
+}
