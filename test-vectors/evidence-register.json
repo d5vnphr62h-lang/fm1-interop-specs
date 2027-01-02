@@ -452,9 +452,9 @@
       "observed_at": null,
       "limitations": [
         "Workflow run was triggered by PR #37 head 2384775f6ec37b4d5777f2da1e0e2f432ff34567, but checked out production source a5cd4a67a901b884a444a4987e9e725ccf9b7b80 into s760-source.",
-        "The current PR #37 tree does not contain s760_page_request_queue.c, s760_sample_page_request_consumer.c, s760_sample_page_cache.c or s760_sample_directory.c. The passing run therefore tests the pinned a5cd production modules plus the PR #37 validation harness, not a pipeline integrated into current PR #37 source.",
-        "Changing only the workflow checkout ref would not be sufficient; the missing production modules and their integration must first be reconciled into the current branch.",
-        "No PI32v2 WCET, current-PR-head production-source validation or live PCM playback is established."
+        "At the time of this historical run, the checked-out a5cd source did not contain the later queue/cache/consumer/directory modules subsequently added to PR #37. The pass therefore applies only to the pinned a5cd production modules plus the then-current validation harness.",
+        "Later PR #37 exact-head runs validate the subsequent G1 parser and G2 host/isolated diagnostic work on c4fcec7b9bee35f087bec2e3772765fde6e00edd; see docs/audits/interspecs-roland-integration-audit-2027-01-02.md. Those later runs still do not establish production application integration, target runtime or physical playback.",
+        "No PI32v2 WCET, live PCM playback or physical hardware acceptance is established."
       ]
     },
     {
