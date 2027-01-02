@@ -111,3 +111,8 @@ Boundary:
 3. Roland: keep port lifecycle outside this app-level contract unless the selected platform API exposes explicit port identity; retain existing key/channel ownership tests as the relevant coverage.
 
 No downstream repository changes are made by this traceability document.
+
+
+### PR #77 consolidated disconnect/resync candidate
+
+PR #77 (head `d6187db9481a4584629780b17a5e237f03459dbb`) consolidates the #68/#70 native host and firmware router stack on main and adds a portable disconnect API plus end-to-end router-to-runtime tests. The new API resets parser state and queues a source-wide release event; the router is explicitly single-owner/single-thread confined. The tests cover the router/runtime transition for disconnect and global queue-overflow panic. Exact-head workflows were pending at the time of this traceability update, so this is a source-reviewed candidate and not yet PROJECT-CI evidence. See catalogue entry `FM1UNE-MIDI-004`.
