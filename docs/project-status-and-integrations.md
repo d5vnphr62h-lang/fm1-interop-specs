@@ -77,3 +77,22 @@ Moog55 WebPlayer PR [#213](https://github.com/d5vnphr62h-lang/moog55/pull/213) a
 **Interop boundary:** this is not an adoption of the generic framing/SysEx proposal in this repository. It uses ordinary MIDI 1.0 Note/CC semantics already defined by the M55 firmware; it does not implement, depend on, or modify the generic DATA/ACK/NACK framing proposal, SysEx transport, packet reassembly, or shared test vectors. Therefore no normative spec/schema/vector change is made here. Keep the M55 profile and its tests in the Moog55 repository; keep this repository's generic framing rules unchanged.
 
 **Evidence limitation:** CI is software/browser evidence only. No physical FM-1 USB/BLE acceptance is claimed. PR #213 remains Draft/open and unmerged.
+
+## Downstream check — Roland S-760 WebPlayer playback ownership (2027-01-02)
+
+The Roland repository has a separate, isolated candidate branch:
+[`integration/s760-interspecs-generation-ownership-2027-01-02`](https://github.com/d5vnphr62h-lang/rs760-for-fm1/tree/integration/s760-interspecs-generation-ownership-2027-01-02), exact head `8135964afd598f3ab4d5a30a16026f54ba4ed153`.
+
+Project-local record:
+[Interspecs applicability — Roland S-760 WebPlayer playback ownership](https://github.com/d5vnphr62h-lang/rs760-for-fm1/blob/integration/s760-interspecs-generation-ownership-2027-01-02/docs/architecture/INTERSPECS_ROLAND_PLAYBACK_OWNERSHIP_2027-01-02.md).
+
+The candidate applies only the reusable principles of generation-scoped asynchronous validity, explicit per-request voice ownership and publish-after-validation:
+
+- Pointer Note On requests are invalidated on pointer release, STOP, octave changes and sample-source replacement.
+- A late `ensureAudio()`, file-read or decode completion cannot start a voice after its request becomes stale.
+- A started voice is released by its exact voice object, preventing a same-note pointer release from releasing a different activation.
+- The decoded cache is updated only after the request passes the epoch check.
+
+Exact-head host workflow [run #53239477730](https://github.com/d5vnphr62h-lang/rs760-for-fm1/actions/runs/53239477730) passed: 44 WebPlayer tests, 7 CD-ROM graph Python tests, 5 portable PCM/key-state/sample-packer Python tests and the associated C host checks. This is host-only evidence; no iPhone, physical FM-1, USB-MIDI or BLE-MIDI acceptance is claimed. The candidate is not merged.
+
+**Interop boundary unchanged:** generic SysEx v0.3 is not adopted. Roland S7 v1 uses a different signature, a 16 KiB slot-image transfer and CRC16/CRC32; generic v0.3 has a 2,032-byte assembled-message ceiling and XOR checksum. No shared runtime dependency or numeric protocol/cache policy is introduced. MIDI session/port/channel lifecycle remains a separate follow-up against the current WebPlayer branch.
