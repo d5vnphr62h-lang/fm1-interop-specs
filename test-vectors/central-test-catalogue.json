@@ -1123,6 +1123,29 @@
       "expected": "Portable C parser/router and firmware runtime tests pass for running status, realtime messages, bounded queue overflow panic, source/channel/note ownership, CC120/123 release and held-note overflow resync.",
       "limitations": "Draft PR candidate only; not in fm1une main. Source identity is USB/BLE/LOCAL class, not physical endpoint ID. Disconnect cleanup and overflow resync still need an end-to-end router-to-runtime integration test and defined queue concurrency ownership. No target firmware or physical MIDI test is established.",
       "runner_project": "fm1une"
+    },
+    {
+      "id": "FM1UNE-MIDI-004",
+      "title": "FM1UNE firmware MIDI router-to-runtime disconnect and overflow resync candidate",
+      "class": "ROUTING",
+      "layer": "L1-L2",
+      "equipment": "NONE",
+      "scope": "project-specific",
+      "direction": "bidirectional",
+      "projects": [
+        "fm1une"
+      ],
+      "source_paths": [
+        "fm1une:firmware/portable/fm1_midi_router.c",
+        "fm1une:firmware/portable/fm1_midi_router.h",
+        "fm1une:firmware/tests/test_fm1_firmware_runtime.c",
+        "fm1une:firmware/tests/test_fm1_midi_router.c",
+        "fm1une:firmware/portable/fm1_firmware_runtime.c"
+      ],
+      "execution": "PR #77 exact head d6187db9481a4584629780b17a5e237f03459dbb: `make clean test wasm`; tests cover router-to-runtime source disconnect, parser reset and global queue-overflow panic propagation. Exact-head CI is pending.",
+      "status": "NOT-RUN",
+      "expected": "A source disconnect clears router ownership and delivers a source-wide release event to the firmware runtime; parser partial state is reset; queue overflow delivers a global panic/resync to runtime state.",
+      "limitations": "Draft consolidated candidate only; exact-head CI is pending. No physical target concurrency, transport or FM-1 hardware behavior is established."
     }
   ]
 }
