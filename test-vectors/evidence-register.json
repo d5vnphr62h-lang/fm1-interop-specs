@@ -887,6 +887,27 @@
       "test_id": "FM1UNE-MIDI-004",
       "workflow": "FM1U WebPlayer checks",
       "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692690"
+    },
+    {
+      "record_id": "fm1une.parameter-registry-pr78.web-ci.53230214573",
+      "test_id": "FM1UNE-PARAM-001",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "ee0d1620071d2a386b037b17da2690dccecb0090",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53230214573",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted Ubuntu; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #78 head only; this commit is not integrated into fm1une main.",
+        "The registry test validates source consistency and registry structure, not the physical correctness of any FM-1 MIDI control mapping.",
+        "The registry remains a Draft source-derived candidate; no owner-approved firmware parameter registry or physical hardware mapping is established."
+      ]
     }
   ]
 }
