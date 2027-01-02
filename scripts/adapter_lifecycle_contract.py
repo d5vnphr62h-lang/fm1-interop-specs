@@ -22,6 +22,35 @@ def evaluate(case):
         return {"selected": data["reconnect"], "state": "rebound_same_id"} if data["disconnect"] == data["selected"] == data["reconnect"] else {"selected": None, "state": "not_rebound"}
     if op == "disconnect_no_failover":
         return {"selected": None, "state": "detached_no_failover"} if data["disconnect"] == data["selected"] else {"selected": data["selected"], "state": "unchanged"}
+    if op == "disconnect_source":
+        source = data["source"]
+        held = data["held_notes"]
+        released = [item for item in held if item["source"] == source]
+        retained = [item for item in held if item["source"] != source]
+        parser_sources = {item["source"] for item in data["parser_states"]}
+        if source not in parser_sources:
+            raise ValueError(f"unknown parser source: {source}")
+        return {
+            "released": released,
+            "retained": retained,
+            "parser_reset_source": source,
+            "runtime_release_event": {
+                "type": "ALL_NOTES_OFF", "source": source, "channel": "ALL"
+            }
+        }
+    if op == "queue_overflow_resync":
+        if data["queued"] < data["capacity"]:
+            raise ValueError("overflow vector requires a full queue")
+        if not data.get("dropped_event"):
+            raise ValueError("overflow vector requires the dropped event type")
+        return {
+            "recovery": "GLOBAL_PANIC",
+            "router_owners": "CLEARED",
+            "runtime_release_event": {
+                "type": "ALL_NOTES_OFF", "source": "ALL", "channel": "ALL"
+            },
+            "runtime_owners": "CLEARED"
+        }
     raise ValueError(f"unsupported operation: {op}")
 
 
