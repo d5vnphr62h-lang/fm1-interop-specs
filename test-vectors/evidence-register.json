@@ -761,6 +761,90 @@
         ],
         "reviewer_disposition": "Accept as exact-current-head isolated target-toolchain compile/link evidence only. Not physical display execution, production application integration, target runtime, WCET or hardware playback."
       }
+    },
+    {
+      "record_id": "fm1une.midi-pr68.web-ci.53056835707",
+      "test_id": "FM1UNE-MIDI-002",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "25d2faf9fe559e96bfd7b63603d2392dc46b7227",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835707",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #68 head only; this commit is not integrated into fm1une main.",
+        "Node and iOS Simulator/Swift host tests do not establish physical iPhone/CoreMIDI/FM-1 compatibility.",
+        "No physical USB-MIDI/BLE-MIDI trace or stock FM-1 mapping is established."
+      ]
+    },
+    {
+      "record_id": "fm1une.midi-pr68.native-host.53056835725",
+      "test_id": "FM1UNE-MIDI-002",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "25d2faf9fe559e96bfd7b63603d2392dc46b7227",
+      "workflow": "FM1UNE Native iOS Host",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53056835725",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #68 head only; this commit is not integrated into fm1une main.",
+        "Node and iOS Simulator/Swift host tests do not establish physical iPhone/CoreMIDI/FM-1 compatibility.",
+        "No physical USB-MIDI/BLE-MIDI trace or stock FM-1 mapping is established."
+      ]
+    },
+    {
+      "record_id": "fm1une.midi-pr70.web-ci.53194767956",
+      "test_id": "FM1UNE-MIDI-003",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "780173316404025a96f24963f154a22ee6f7030d",
+      "workflow": "FM1U WebPlayer CI",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194767956",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #70 head only; this commit is not integrated into fm1une main.",
+        "The target workflow is an isolated probe and does not link the full FM Tune runtime.",
+        "No physical FM-1 MIDI, USB/BLE or target callback validation is established."
+      ]
+    },
+    {
+      "record_id": "fm1une.midi-pr70.native-host.53194768000",
+      "test_id": "FM1UNE-MIDI-003",
+      "project": "fm1une",
+      "result": "PASS",
+      "evidence_class": "PROJECT-CI",
+      "commit_sha": "780173316404025a96f24963f154a22ee6f7030d",
+      "workflow": "FM1UNE Native iOS Host",
+      "run_url": "https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53194768000",
+      "environment": {
+        "kind": "CI",
+        "host": "GitHub-hosted CI; exact pull-request head",
+        "firmware": null,
+        "transport": "SYNTHETIC/HOST"
+      },
+      "limitations": [
+        "Exact PR #70 head only; this commit is not integrated into fm1une main.",
+        "The target workflow is an isolated probe and does not link the full FM Tune runtime.",
+        "No physical FM-1 MIDI, USB/BLE or target callback validation is established."
+      ]
     }
   ]
 }
