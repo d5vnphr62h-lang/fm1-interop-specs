@@ -22,14 +22,14 @@
           "web-player/app.js",
           "Interspecs: docs/fm1une-midi-adapter-source-review.md"
         ],
-        "source_commit_sha": "796fe6083d746f2aca02d141c886bba8e4957194"
+        "source_commit_sha": "5234384030888fe8ec7c127a6da5972d382341a0"
       },
       "mappings": [],
       "limitations": [
         "The project protocol labels the CC map proposal v0; it is not stock FM-1 firmware behavior.",
-        "The WebPlayer implements a subset of the documented controls, while app source declares additional CC values 30–37 not fully reconciled with the protocol table.",
-        "CC 26 and CC 30 are marked proposal-only in docs/MIDI_PROTOCOL.md; CC 27 and CC 28 are documented as metadata-only and CC 29 as outbound-only.",
-        "No dedicated Web MIDI adapter automated test or browser integration test was found in the inspected project tree.",
+        "The WebPlayer main source declares controls beyond the complete documented protocol table; exact CC semantics and DSP conversion remain to be reconciled before mappings are populated.",
+        "PR #68 adds a native iOS CoreMIDI bridge and source-aware WebPlayer routing; PR #70 adds a portable C firmware MIDI router. Both are Draft candidates, not current-main implementation.",
+        "PR #70 firmware source ownership is USB/BLE/LOCAL class, not physical endpoint ID; disconnect and overflow state propagation require end-to-end integration tests.",
         "No physical FM-1 message capture or USB/BLE hardware validation is available."
       ]
     },
