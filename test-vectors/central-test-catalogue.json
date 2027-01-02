@@ -1142,10 +1142,11 @@
         "fm1une:firmware/tests/test_fm1_midi_router.c",
         "fm1une:firmware/portable/fm1_firmware_runtime.c"
       ],
-      "execution": "PR #77 exact head d6187db9481a4584629780b17a5e237f03459dbb: `make clean test wasm`; tests cover router-to-runtime source disconnect, parser reset and global queue-overflow panic propagation. Exact-head CI is pending.",
-      "status": "NOT-RUN",
+      "execution": "PR #77 exact head d6187db9481a4584629780b17a5e237f03459dbb: `make clean test wasm`; router-to-runtime disconnect, parser reset and global queue-overflow panic tests passed in FM1U WebPlayer CI run 53229692669 and FM1U WebPlayer checks run 53229692690.",
+      "status": "EXISTING-PROJECT-TESTS",
       "expected": "A source disconnect clears router ownership and delivers a source-wide release event to the firmware runtime; parser partial state is reset; queue overflow delivers a global panic/resync to runtime state.",
-      "limitations": "Draft consolidated candidate only; exact-head CI is pending. No physical target concurrency, transport or FM-1 hardware behavior is established."
+      "limitations": "Draft consolidated candidate only; exact-head CI is pending. No physical target concurrency, transport or FM-1 hardware behavior is established.",
+      "runner_project": "fm1une"
     }
   ]
 }
