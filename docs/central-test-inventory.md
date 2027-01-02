@@ -426,3 +426,14 @@ The design recommends retaining S7DR v1 raw PCM16 pages (maximum 512 frames / 1,
 Six project-specific acceptance definitions were added to the central catalogue: `S760-FORMAT-001`, `S760-PAGE-QUEUE-001`, `S760-PAGE-CACHE-001`, `S760-PAGE-IO-001`, `S760-PAGED-PCM-001` and `S760-PAGE-TARGET-001`. All are `PROPOSED`; no evidence records were created and none is marked as implemented or passed.
 
 The proposed implementation gates are: canonical format decision; directory/parser reconciliation; queue/cache/consumer host tests; paged PCM resolver and voice pin lifetime; exact-SHA PI32v2 link/RAM/WCET; then separately authorized hardware validation. No product code or workflow was changed.
+
+
+## MIDI router resynchronization follow-up — 2027-01-02
+
+FM1UNE Draft PR #77 (head `d6187db9481a4584629780b17a5e237f03459dbb`) adds a portable C disconnect operation that resets partial parser state, clears ownership for one logical source and queues a source-wide runtime `ALL_NOTES_OFF`. Its native tests also connect queue overflow to a global panic/resynchronization path. These behaviours are generalized into central synthetic ROUTE-004 vectors; the FM1UNE implementation remains product-local.
+
+The candidate C router identifies USB/BLE/LOCAL source classes rather than distinct physical endpoint IDs and declares a serialized single-owner/single-thread contract. Those are not universal shared numeric or concurrency requirements. Projects must state their endpoint granularity and producer/consumer topology explicitly.
+
+FM1UNE PR #77 exact-head workflow observation: WebPlayer CI, WebPlayer checks/native C tests, CodeQL and isolated PI32v2 probe passed. Native iOS Host run `53229692807` concluded failure because the Swift-core-test job was cancelled; the iOS Simulator build job succeeded. No Swift test assertion failure was observed in the available job metadata. Treat native host tests as INCONCLUSIVE pending a clean rerun; no physical iPhone/FM-1 test is claimed.
+
+FM1UNE PR #78's source-derived parameter registry and CC-source consistency method are already documented in `docs/fm1une-parameter-registry-source-review.md`. Exact-head registry tests passed in both WebPlayer CI workflows. The registry remains unapproved and FM1UNE-specific; no CC numbers or meanings are transferred to M55.
