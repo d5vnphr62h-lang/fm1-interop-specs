@@ -30,7 +30,7 @@ PR #78 adds:
 - `web-player/tests/parameter-registry.test.mjs`, checking that registry MIDI CC assignments match the actual app `CC` object and that parameter/state domains remain distinct;
 - workflow steps in the two WebPlayer CI workflows.
 
-Exact-head PR #78 CI was pending at this source-review update. No test PASS is claimed here. The candidate is not an owner-approved firmware registry and assigns no physical FM-1 control IDs.
+On exact PR #78 head, the parameter-registry test step passed in FM1U WebPlayer CI run [53230214573](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53230214573). The separate WebPlayer checks and C/C++ CodeQL jobs were still running at this source-review update. This is exact-head PROJECT-CI evidence only; no physical mapping claim is made. The candidate is not an owner-approved firmware registry and assigns no physical FM-1 control IDs.
 
 See FM1UNE PR #78 and its source audit document:
 `docs/architecture/WEBPLAYER_PARAMETER_REGISTRY_SOURCE_AUDIT_2027-01-02.md`.
