@@ -69,3 +69,11 @@ The central README and this document link to all three product repositories. The
 Any product adoption must be a separate, explicit proposal in the target repository. It requires project-specific architecture review, independent code/security review, CI on the exact candidate commit, hardware acceptance where applicable, and explicit owner approval before merge, release, or firmware action.
 
 No automatic cross-repository PR, push, merge, or dependency is authorized by a link in this repository. Do not modify product repositories as part of this proposal work.
+
+## Downstream check — Moog M55 WebPlayer FM-1 controller profile (2027-01-02)
+
+Moog55 WebPlayer PR [#213](https://github.com/d5vnphr62h-lang/moog55/pull/213) adds a product-specific decoder/profile for the M55 firmware's existing MIDI panel messages. The implementation is source-checked against the M55 firmware mapping (keys on channel 1; panel buttons and encoder CCs on channel 15) and keeps the distinct RemoteFM1 profile isolated. Its corrected exact-head WebPlayer CI run [53227491248](https://github.com/d5vnphr62h-lang/moog55/actions/runs/53227491248) passed, including FM1LINK integration and standalone browser validation.
+
+**Interop boundary:** this is not an adoption of the generic framing/SysEx proposal in this repository. It uses ordinary MIDI 1.0 Note/CC semantics already defined by the M55 firmware; it does not implement, depend on, or modify the generic DATA/ACK/NACK framing proposal, SysEx transport, packet reassembly, or shared test vectors. Therefore no normative spec/schema/vector change is made here. Keep the M55 profile and its tests in the Moog55 repository; keep this repository's generic framing rules unchanged.
+
+**Evidence limitation:** CI is software/browser evidence only. No physical FM-1 USB/BLE acceptance is claimed. PR #213 remains Draft/open and unmerged.
