@@ -1166,10 +1166,11 @@
         "fm1une:docs/MIDI_PROTOCOL.md",
         "fm1-interop-specs:docs/fm1une-parameter-registry-source-review.md"
       ],
-      "execution": "PR #78 exact head ee0d1620071d2a386b037b17da2690dccecb0090: `node --test web-player/tests/parameter-registry.test.mjs`; exact-head CI pending.",
-      "status": "NOT-RUN",
+      "execution": "PR #78 exact head ee0d1620071d2a386b037b17da2690dccecb0090: `node --test web-player/tests/parameter-registry.test.mjs`; step passed in FM1U WebPlayer CI run 53230214573. The separate FM1U WebPlayer checks workflow remained in progress at the evidence check.",
+      "status": "EXISTING-PROJECT-TESTS",
       "expected": "Registry CC IDs and values match the current WebPlayer CC object, CC assignments are unique, raw parameter ranges/defaults are valid, and state/command domains are separate from continuous DSP parameters.",
-      "limitations": "Source-derived Draft candidate only; exact-head CI is pending and registry is not owner-approved. No physical FM-1 mapping, firmware binding, target persistence or hardware behavior is inferred."
+      "limitations": "Source-derived Draft candidate only; exact-head CI is pending and registry is not owner-approved. No physical FM-1 mapping, firmware binding, target persistence or hardware behavior is inferred.",
+      "runner_project": "fm1une"
     }
   ]
 }
