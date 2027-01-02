@@ -1,0 +1,507 @@
+{
+  "fixture_version": "1.0.0",
+  "status": "Proposed — fixture-level transport decoding only; not production or hardware conformance",
+  "scope": {
+    "usb": "USB-MIDI 1.0 four-octet Event Packets; supported channel voice CINs 8, 9, B, C, D, E and single-byte real-time CIN F",
+    "ble": "BLE-MIDI 1.0 GATT packet header and per-message timestamps; channel voice messages and selected System Real-Time subset",
+    "excluded": [
+      "USB CIN 0-7 including SysEx and System Common",
+      "USB CIN A Poly-KeyPress",
+      "BLE-MIDI SysEx and System Common",
+      "BLE-MIDI timestamp clock synchronization",
+      "BLE-MIDI packet fragmentation/reassembly",
+      "USB endpoint descriptors and enumeration",
+      "physical USB/BLE I/O"
+    ]
+  },
+  "usb_midi": [
+    {
+      "id": "USB-01",
+      "logical_case": "NOTE_ON",
+      "packet_hex": "19 90 3C 64",
+      "expected": {
+        "cable": 1,
+        "event": {
+          "message": "note_on",
+          "channel": 1,
+          "note": 60,
+          "velocity": 100
+        }
+      }
+    },
+    {
+      "id": "USB-02",
+      "logical_case": "NOTE_OFF",
+      "packet_hex": "18 80 3C 40",
+      "expected": {
+        "cable": 1,
+        "event": {
+          "message": "note_off",
+          "channel": 1,
+          "note": 60,
+          "velocity": 64
+        }
+      }
+    },
+    {
+      "id": "USB-03",
+      "logical_case": "CONTROL_CHANGE",
+      "packet_hex": "2B B0 01 40",
+      "expected": {
+        "cable": 2,
+        "event": {
+          "message": "control_change",
+          "channel": 1,
+          "controller": 1,
+          "value": 64
+        }
+      }
+    },
+    {
+      "id": "USB-04",
+      "logical_case": "PITCH_BEND",
+      "packet_hex": "3E E0 7F 7F",
+      "expected": {
+        "cable": 3,
+        "event": {
+          "message": "pitch_bend",
+          "channel": 1,
+          "value_14bit": 16383
+        }
+      }
+    },
+    {
+      "id": "USB-05",
+      "logical_case": "PROGRAM_CHANGE",
+      "packet_hex": "4C C0 05 00",
+      "expected": {
+        "cable": 4,
+        "event": {
+          "message": "program_change",
+          "channel": 1,
+          "program": 5
+        }
+      }
+    },
+    {
+      "id": "USB-06",
+      "logical_case": "CHANNEL_PRESSURE",
+      "packet_hex": "5D D0 20 00",
+      "expected": {
+        "cable": 5,
+        "event": {
+          "message": "channel_pressure",
+          "channel": 1,
+          "pressure": 32
+        }
+      }
+    },
+    {
+      "id": "USB-07",
+      "logical_case": "CLOCK",
+      "packet_hex": "6F F8 00 00",
+      "expected": {
+        "cable": 6,
+        "event": {
+          "message": "timing_clock"
+        }
+      }
+    }
+  ],
+  "ble_midi": [
+    {
+      "id": "BLE-01",
+      "logical_case": "NOTE_ON",
+      "packet_hex": "80 80 90 3C 64",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 0,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-02",
+      "logical_case": "NOTE_OFF",
+      "packet_hex": "81 81 80 3C 40",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 129,
+          "event": {
+            "message": "note_off",
+            "channel": 1,
+            "note": 60,
+            "velocity": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-03",
+      "logical_case": "CONTROL_CHANGE",
+      "packet_hex": "82 82 B0 01 40",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 258,
+          "event": {
+            "message": "control_change",
+            "channel": 1,
+            "controller": 1,
+            "value": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-04",
+      "logical_case": "CLOCK",
+      "packet_hex": "83 83 F8",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 387,
+          "event": {
+            "message": "timing_clock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-05",
+      "logical_case": "RUNNING_STATUS",
+      "packet_hex": "84 84 90 3C 64 85 3E 5A",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 516,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        },
+        {
+          "timestamp_13bit_ms": 517,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 62,
+            "velocity": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-06",
+      "logical_case": "TIMESTAMP_LOW_ROLLOVER",
+      "packet_hex": "80 FF 90 3C 64 80 90 3D 5A",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 127,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        },
+        {
+          "timestamp_13bit_ms": 128,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 61,
+            "velocity": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-07",
+      "logical_case": "RUNNING_STATUS_NO_TIMESTAMP",
+      "packet_hex": "80 80 90 3C 64 3D 50",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 0,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        },
+        {
+          "timestamp_13bit_ms": 0,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 61,
+            "velocity": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-08",
+      "logical_case": "RUNNING_STATUS_AFTER_REALTIME",
+      "packet_hex": "80 80 90 3C 64 81 F8 82 3D 50",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 0,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        },
+        {
+          "timestamp_13bit_ms": 1,
+          "event": {
+            "message": "timing_clock"
+          }
+        },
+        {
+          "timestamp_13bit_ms": 2,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 61,
+            "velocity": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-09",
+      "logical_case": "TIMESTAMP_FULL_WRAP",
+      "packet_hex": "BF FF 90 3C 64 80 90 3D 5A",
+      "expected": [
+        {
+          "timestamp_13bit_ms": 8191,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 60,
+            "velocity": 100
+          }
+        },
+        {
+          "timestamp_13bit_ms": 0,
+          "event": {
+            "message": "note_on",
+            "channel": 1,
+            "note": 61,
+            "velocity": 90
+          }
+        }
+      ]
+    }
+  ],
+  "usb_sysex_sequences": [
+    {
+      "id": "USB-SYX-01",
+      "packets_hex": [
+        "06 F0 F7 00"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "USB-SYX-02",
+      "packets_hex": [
+        "14 F0 01 02",
+        "16 03 F7 00"
+      ],
+      "expected": [
+        {
+          "cable": 1,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "USB-SYX-03",
+      "packets_hex": [
+        "04 F0 01 02",
+        "04 03 04 05",
+        "07 06 07 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "USB-SYX-04",
+      "packets_hex": [
+        "04 F0 01 02",
+        "0F F8 00 00",
+        "06 03 F7 00"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              247
+            ]
+          }
+        },
+        {
+          "cable": 0,
+          "event": {
+            "message": "timing_clock"
+          }
+        }
+      ]
+    }
+  ],
+  "ble_sysex_sequences": [
+    {
+      "id": "BLE-SYX-01",
+      "packets_hex": [
+        "80 80 F0 01 02 83 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-02",
+      "packets_hex": [
+        "80 80 F0 01 02 03",
+        "80 04 05 86 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              4,
+              5,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-03",
+      "packets_hex": [
+        "80 80 F0 01 02",
+        "80 03 04 05",
+        "80 06 87 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              247
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "BLE-SYX-04",
+      "packets_hex": [
+        "80 80 F0 01 02",
+        "80 03 84 F8 05",
+        "80 06 87 F7"
+      ],
+      "expected": [
+        {
+          "cable": 0,
+          "event": {
+            "message": "sysex",
+            "data": [
+              240,
+              1,
+              2,
+              3,
+              5,
+              6,
+              247
+            ]
+          }
+        },
+        {
+          "cable": 0,
+          "event": {
+            "message": "timing_clock"
+          },
+          "timestamp_13bit_ms": 4
+        }
+      ]
+    }
+  ]
+}
