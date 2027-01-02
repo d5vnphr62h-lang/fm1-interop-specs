@@ -26,7 +26,7 @@ Open product boundary: the FM1UNE C router uses USB/BLE/LOCAL source classes, no
 - FM1U WebPlayer checks/native C tests run [53229692690](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692690): PASS.
 - CodeQL run [53229692678](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692678): PASS.
 - Isolated PI32v2 probe run [53229692654](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692654): PASS; probe only, not full runtime.
-- Native iOS Host run [53229692807](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692807): overall FAILURE. Job metadata shows `swift-core-tests` CANCELLED and `ios-simulator-build` SUCCESS. No failed Swift assertion/log was available. Classify native host test evidence as INCONCLUSIVE pending clean rerun, not PASS and not a reproduced code failure.
+- Native iOS Host run [53229692807](https://github.com/d5vnphr62h-lang/fm1une/actions/runs/53229692807): final **SUCCESS** after rerunning the cancelled Swift-core-test job. Swift core tests, JavaScript bridge bootstrap, shared MIDI validator and iOS Simulator build all completed successfully. This is native host/simulator evidence only; no physical iPhone/FM-1 test is claimed.
 
 ## iOS native bridge lifecycle
 
